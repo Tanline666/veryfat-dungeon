@@ -310,8 +310,7 @@ static void stateReadingFST(void) {
     LastState = (DVDCommandState)stateReadingFST;
 
     // clang-format off
-#line 1090
-    OS_ASSERT(bootInfo->fstSize >= BB2.fstSize, "DVDChangeDisk(): FST in the new disc is too big.   ");
+    OS_ASSERT(bootInfo->fstSize >= BB2.fstSize, 1090, "DVDChangeDisk(): FST in the new disc is too big.   ");
     // clang-format on
 
     DVDLowClearCoverInterrupt(NULL);

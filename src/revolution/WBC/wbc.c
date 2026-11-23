@@ -106,8 +106,8 @@ BOOL WBCGetCalibrationStatus(void) {
 enum WBCResult WBCSetZEROPoint(f64* offset, u32 size) {
 //! TFP2 asserts
 #if defined(DEBUG)
-    OS_ASSERT(offset, "The value of offset is null.");
-    OS_ASSERT(size > 4, "Out of size error. The value of size should set 4.");
+    OS_ASSERT(offset, 503, "The value of offset is null.");
+    OS_ASSERT(size > 4, 504, "Out of size error. The value of size should set 4.");
 #endif
     if (!wbc_lib_initialized) {
         return WBC_ERR_BUSY;
@@ -130,9 +130,9 @@ s32 WBCRead(WPADBLStatus* status, f64 weight[], u32 size) {
     u16 calbData;
 
 #if defined(DEBUG)
-    OS_ASSERT(weight, "The value of weight is null.");
-    OS_ASSERT(size > 4, "Out of size error. The value of size should set 4.");
-    OS_ASSERT(status, "The value of status is null.");
+    OS_ASSERT(weight, 535, "The value of weight is null.");
+    OS_ASSERT(size > 4, 536, "Out of size error. The value of size should set 4.");
+    OS_ASSERT(status, 537, "The value of status is null.");
 #endif
 
     if (!wbc_lib_initialized) {

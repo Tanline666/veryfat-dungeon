@@ -21,6 +21,9 @@ typedef enum {
     DVD_IOCTL_RESET = 0x8A,
     DVD_IOCTL_CLOSE_PARTITION = 0x8C,
     DVD_IOCTL_UNENCRYPTED_READ = 0x8D,
+    DVD_IOCTL_GET_STATUS_REGISTER = 0x95,
+    DVD_IOCTL_PREPARE_CONTROL_REGISTER = 0x96,
+    DVD_IOCTL_REPORT_KEY = 0xA4,
     DVD_IOCTL_SEEK = 0xAB,
     DVD_IOCTL_SET_MAX_ROTATION = 0xDD,
     DVD_IOCTL_REQUEST_ERROR = 0xE0,
@@ -30,6 +33,9 @@ typedef enum {
 
 typedef enum {
     DVD_IOCTLV_OPEN_PARTITION = 0x8B,
+    DVD_IOCTLV_GET_NO_DISC_OPEN_PARAMS = 0x90,
+    DVD_IOCTLV_GET_NO_DISC_BUFFER_SIZES = 0x92,
+    DVD_IOCTLV_OPEN_PART_TMD_TICKET_VIEW = 0x94,
 } DVDLowIoctlv;
 
 typedef struct DVDLowContext {
@@ -80,8 +86,12 @@ static u8 requestInProgress;
 static DVDLowContext dvdContexts[DVD_LOW_CTX_MAX] ALIGN(32);
 static DVDLowDiRegs diRegValCache ALIGN(32);
 static DVDLowRegBuffer registerBuf ALIGN(32);
-static IPCIOVector ioVec[5] ALIGN(32);
-static u8 lastTicketError[32] ALIGN(32);
+static IPCIOVector ioVec[10] ALIGN(32);
+static s32 lastTicketError[8] ALIGN(32);
+static u32 coverStatus[8] ALIGN(32);
+static u32 coverRegister[8] ALIGN(32);
+static u32 statusRegister[8] ALIGN(32);
+static u32 controlRegister[8] ALIGN(32);
 
 DECOMP_FORCEACTIVE(dvd_broadway_c, dvdContexts);
 
@@ -195,6 +205,18 @@ static s32 doPrepareCoverRegisterCallback(s32 intType, void* arg) {
 
     ctx->inUse = FALSE;
     return IPC_RESULT_OK;
+}
+
+BOOL DVDLowFinalize(void) {
+    IPCResult ret = IOS_Close(DiFD);
+
+    if (ret != IPC_RESULT_OK) {
+        OSReport("(DVDLowFinish) Error: IOS_Close failed\n");
+        return FALSE;
+    }
+
+    DVDLowInitCalled = FALSE;
+    return TRUE;
 }
 
 BOOL DVDLowInit(void) {
@@ -388,6 +410,216 @@ BOOL DVDLowOpenPartition(u32 offset, const ESPTicket* ticket, u32 certsSize,
 
     return TRUE;
 }
+
+//! @~english dummy function for strings. Credits to Twilight Princess team for
+//! method
+//! @~japanese 文字列のためのダミー関数。方法を提供するトワイライトプリンセス
+//! 逆コンチームにありがとう
+BOOL DVDLowOpenPartitionWithTmdAndTicket() {
+    OSReport("(%s) eTicket memory is unaligned\n", __FUNCTION__);
+    OSReport("(%s) tmd parameter cannot be NULL\n", __FUNCTION__);
+    OSReport("(%s) tmd memory is unaligned\n", __FUNCTION__);
+    OSReport("(%s) eTicket parameter cannot be NULL\n", __FUNCTION__);
+    return TRUE;
+}
+
+BOOL DVDLowOpenPartitionWithTmdAndTicketView(u32 offset,
+                                             const ESPTicket* eTicketView,
+                                             u32 tmdSize, const ESPTmd* tmd,
+                                             u32 certsSize, const void* certs,
+                                             DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult rv;
+
+    if (certs != NULL && (u32)certs % 32 != 0) {
+        return FALSE;
+    }
+
+    if (!tmd) {
+        OSReport("(%s) tmd parameter cannot be NULL\n", __FUNCTION__);
+        return FALSE;
+    } else if ((u32)tmd % 32 != 0) {
+        OSReport("(%s) tmd memory is unaligned\n", __FUNCTION__);
+        return FALSE;
+    }
+
+    if (!eTicketView) {
+        OSReport("(%s) eTicketView parameter cannot be NULL\n", __FUNCTION__);
+        return FALSE;
+    } else if ((u32)eTicketView % 32 != 0) {
+        OSReport("(%s) eTicketView memory is unaligned\n", __FUNCTION__);
+        return FALSE;
+    }
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, 1);
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTLV_OPEN_PART_TMD_TICKET_VIEW;
+    diCommand[freeCommandBuf].arg1 = offset;
+
+    // Input vector 1: DI command
+    ioVec[0].base = &diCommand[freeCommandBuf];
+    ioVec[0].length = sizeof(DVDLowDICommand);
+
+    // Input vector 2: eTicket
+    ioVec[1].base = (void*)eTicketView;
+    ioVec[1].length = 0xD8; //!< ticket view size
+
+    // Input vector 3: TMD
+    ioVec[2].base = (void*)tmd;
+    ioVec[2].length = tmdSize;
+
+    // Input vector 4: Shared certificates
+    ioVec[3].base = (void*)certs;
+    if (!certs) {
+        ioVec[3].length = NULL;
+    } else {
+        ioVec[3].length = certsSize;
+    }
+
+    // Output vector
+    ioVec[4].base = &lastTicketError[0];
+    ioVec[4].length = sizeof(lastTicketError);
+
+    rv = IOS_IoctlvAsync(DiFD, DVD_IOCTLV_OPEN_PART_TMD_TICKET_VIEW, 4, 1,
+                         ioVec, doTransactionCallback, ctx);
+    if (rv != IPC_RESULT_OK) {
+        OSReport(
+            "@@@ (DVDLowOpenPartition) IOS_IoctlvAsync returned error: %d\n",
+            rv);
+        ctx->inUse = FALSE;
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+BOOL DVDLowGetNoDiscBufferSizes(const u32 offset, u32* numTmdBytes,
+                                u32* certsSize, DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult rv;
+
+    if (!numTmdBytes || !certsSize) {
+        OSReport("(%s) Error: NULL pointer argument\n", __FUNCTION__);
+        return FALSE;
+    }
+    if ((u32)numTmdBytes % 32 != 0) {
+        OSReport("(%s) numTmdBytes memory is unaligned\n", __FUNCTION__);
+        return FALSE;
+    }
+    if ((u32)certsSize % 32 != 0) {
+        OSReport("(%s) certificates memory is unaligned\n", __FUNCTION__);
+        return FALSE;
+    }
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, 1);
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTLV_GET_NO_DISC_BUFFER_SIZES;
+    diCommand[freeCommandBuf].arg1 = offset;
+
+    // Input vector
+    ioVec[0].base = &diCommand[freeCommandBuf];
+    ioVec[0].length = sizeof(DVDLowDICommand);
+
+    // Output vector 1: TMD
+    ioVec[1].base = (void*)numTmdBytes;
+    ioVec[1].length = sizeof(u32);
+
+    // Output vector 2: Shared certificates
+    ioVec[2].base = (void*)certsSize;
+    ioVec[2].length = sizeof(u32);
+
+    rv = IOS_IoctlvAsync(DiFD, DVD_IOCTLV_GET_NO_DISC_BUFFER_SIZES, 1, 2, ioVec,
+                         doTransactionCallback, ctx);
+    if (rv != IPC_RESULT_OK) {
+        OSReport("@@@ (%s) IOS_IoctlvAsync returned error: %d\n", __FUNCTION__,
+                 rv);
+        ctx->inUse = FALSE;
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+BOOL DVDLowGetNoDiscOpenPartitionParams(const u32 partOffset, ESPTicket* ticket,
+                                        u32* numTmdBytes, ESPTmd* tmd,
+                                        u32* numCertBytes, u8* certs,
+                                        u32* dataOffset, u8* hash,
+                                        DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult rv;
+
+    if (!ticket || !numTmdBytes || !tmd || !numCertBytes || !certs ||
+        !dataOffset || !hash) {
+        OSReport("(%s) Error: NULL pointer argument\n", __FUNCTION__);
+        return FALSE;
+    }
+
+    if ((u32)ticket % 32 != 0 || (u32)numTmdBytes % 32 != 0 ||
+        (u32)tmd % 32 != 0 || (u32)numCertBytes % 32 != 0 ||
+        (u32)certs % 32 != 0 || (u32)dataOffset % 32 != 0 ||
+        (u32)hash % 32 != 0) {
+        OSReport("(%s) pointer argument is unaligned\n", __FUNCTION__);
+        return FALSE;
+    }
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, 1);
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTLV_GET_NO_DISC_OPEN_PARAMS;
+    diCommand[freeCommandBuf].arg1 = partOffset;
+
+    // Input vector 1: DI command
+    ioVec[0].base = &diCommand[freeCommandBuf];
+    ioVec[0].length = sizeof(DVDLowDICommand);
+
+    // Input vector 2: TMD size
+    ioVec[1].base = numTmdBytes;
+    ioVec[1].length = sizeof(u32);
+
+    // Input vector 3: Shared certificates size
+    ioVec[2].base = numCertBytes;
+    ioVec[2].length = sizeof(u32);
+
+    // Output vector 1: Ticket
+    ioVec[3].base = ticket;
+    ioVec[3].length = sizeof(ESPTicket);
+
+    ioVec[4].base = numTmdBytes;
+    ioVec[4].length = sizeof(u32);
+
+    ioVec[5].base = tmd;
+    ioVec[5].length = *numTmdBytes;
+
+    ioVec[6].base = numCertBytes;
+    ioVec[6].length = sizeof(u32);
+
+    ioVec[7].base = certs;
+    ioVec[7].length = *numCertBytes;
+
+    ioVec[8].base = dataOffset;
+    ioVec[8].length = sizeof(u32);
+
+    ioVec[9].base = hash;
+    ioVec[9].length = 98304;
+
+    rv = IOS_IoctlvAsync(DiFD, DVD_IOCTLV_GET_NO_DISC_OPEN_PARAMS, 3, 7, ioVec,
+                         doTransactionCallback, ctx);
+    if (rv != IPC_RESULT_OK) {
+        OSReport("@@@ (%s) IOS_IoctlvAsync returned error: %d\n", __FUNCTION__,
+                 rv);
+        ctx->inUse = FALSE;
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+DECOMP_FORCEACTIVE(dvd_broadway_c, "DVDLowNoDiscOpenPartition");
 
 BOOL DVDLowClosePartition(DVDLowCallback callback) {
     DVDLowContext* ctx;
@@ -592,15 +824,42 @@ BOOL DVDLowAudioBufferConfig(BOOL enable, u32 size, DVDLowCallback callback) {
     return TRUE;
 }
 
-DECOMP_FORCEACTIVE(dvd_broadway_c,
+DECOMP_FORCEACTIVE(dvd_broadway_c, coverStatus,
                    "(DVDLowGetCoverStatus): Synch functions can't be called in callbacks\n",
                    "@@@ (DVDLowGetCoverStatus) IOS_Ioctl returned error: %d\n",
                    "@@@ (DVDLowReadDVD) IOS_IoctlAsync returned error: %d\n",
                    "@@@ (DVDLowReadDVDConfig) IOS_IoctlAsync returned error: %d\n",
                    "@@@ (DVDLowReadDvdCopyright) IOS_IoctlAsync returned error: %d\n",
                    "@@@ (DVDLowReadDvdPhysical) IOS_IoctlAsync returned error: %d\n",
-                   "@@@ (DVDLowReadDvdDiscKey) IOS_IoctlAsync returned error: %d\n",
-                   "@@@ (DVDLowReportKey) IOS_IoctlAsync returned error: %d\n",
+                   "@@@ (DVDLowReadDvdDiscKey) IOS_IoctlAsync returned error: %d\n");
+
+BOOL DVDLowReportKey(DVDVideoReportKey* key, u32 format, u32 sec,
+                     DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult rv;
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, 1);
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_REPORT_KEY;
+    diCommand[freeCommandBuf].arg1 = format >> 16;
+    diCommand[freeCommandBuf].arg2 = sec;
+
+    rv = IOS_IoctlAsync(DiFD, DVD_IOCTL_REPORT_KEY, &diCommand[freeCommandBuf],
+                        sizeof(DVDLowDICommand), key, sizeof(DVDVideoReportKey),
+                        doTransactionCallback, ctx);
+    if (rv != IPC_RESULT_OK) {
+        OSReport("@@@ (DVDLowReportKey) IOS_IoctlAsync returned error: %d\n",
+                 rv);
+        ctx->inUse = FALSE;
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+DECOMP_FORCEACTIVE(dvd_broadway_c,
                    "@@@ (DVDLowOffset) IOS_IoctlAsync returned error: %d\n",
                    "@@@ (DVDLowStopLaser) IOS_IoctlAsync returned error: %d\n",
                    "@@@ (DVDLowReadDiskBca) IOS_IoctlAsync returned error: %d\n",
@@ -696,12 +955,20 @@ BOOL DVDLowSeek(u32 offset, DVDLowCallback callback) {
     return TRUE;
 }
 
-DECOMP_FORCEACTIVE(dvd_broadway_c,
+DECOMP_FORCEACTIVE(dvd_broadway_c, coverRegister,
                    "(DVDLowGetCoverReg): Synch functions can't be called in callbacks\n",
                    "@@@ (DVDLowGetCoverReg) IOS_Ioctl returned error: %d\n");
 
 u32 DVDLowGetCoverRegister(void) {
     return diRegValCache.dicvr;
+}
+
+u32 DVDLowGetStatusRegister(void) {
+    return statusRegister[0];
+}
+
+u32 DVDLowGetControlRegister(void) {
+    return controlRegister[0];
 }
 
 BOOL DVDLowPrepareCoverRegister(DVDLowCallback callback) {
@@ -725,6 +992,63 @@ BOOL DVDLowPrepareCoverRegister(DVDLowCallback callback) {
                  result);
         ctx->inUse = FALSE;
 
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+BOOL DVDLowPrepareStatusRegister(DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult rv;
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_GET_STATUS_REGISTER;
+
+    requestInProgress = TRUE;
+    ctx = newContext(callback, 1);
+
+    rv = IOS_IoctlAsync(DiFD, DVD_IOCTL_GET_STATUS_REGISTER,
+                        &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                        statusRegister, sizeof(statusRegister),
+                        doTransactionCallback, ctx);
+    if (rv != IPC_RESULT_OK) {
+        //! @~english Typo
+        //! @~japanese タイプミス
+#if defined(BUG_FIX)
+        OSReport("@@@ (DVDLowPrepareStatusRegister) IOS_IoctlAsync returned "
+                 "error: %d\n",
+                 rv);
+#else
+        OSReport("@@@ (DVDLowPrepareStatusRegsiter) IOS_IoctlAsync returned "
+                 "error: %d\n",
+                 rv);
+#endif
+        ctx->inUse = FALSE;
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+BOOL DVDLowPrepareControlRegister(DVDLowCallback callback) {
+    DVDLowContext* ctx;
+    IPCResult rv;
+
+    nextCommandBuf();
+    diCommand[freeCommandBuf].command = DVD_IOCTL_PREPARE_CONTROL_REGISTER;
+    requestInProgress = TRUE;
+    ctx = newContext(callback, 1);
+    rv = IOS_IoctlAsync(DiFD, DVD_IOCTL_PREPARE_CONTROL_REGISTER,
+                        &diCommand[freeCommandBuf], sizeof(DVDLowDICommand),
+                        controlRegister, sizeof(controlRegister),
+                        doTransactionCallback, ctx);
+
+    if (rv != IPC_RESULT_OK) {
+        OSReport("@@@ (DVDLowPrepareControlRegister) IOS_IoctlAsync returned "
+                 "error: %d\n",
+                 rv);
+        ctx->inUse = FALSE;
         return FALSE;
     }
 

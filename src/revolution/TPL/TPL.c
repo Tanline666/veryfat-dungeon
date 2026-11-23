@@ -7,8 +7,7 @@ void TPLBind(TPLPalette* pal) {
     u16 i;
 
     // clang-format off
-#line 25
-    OS_ASSERT(pal->versionNumber == TPL_VERSION, "invalid version number for texture palette");
+    OS_ASSERT(pal->versionNumber == TPL_VERSION, 25, "invalid version number for texture palette");
     // clang-format on
 
     pal->descriptorArray =

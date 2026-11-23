@@ -333,8 +333,8 @@ u32 LCStoreData(void* destAddr, const void* srcAddr, u32 len) {
     u32 ret = (blocks + 127) / 128;
 
 #if defined(DEBUG)
-    OS_ASSERT(!((u32)srcAddr & 0x1F), "LCStoreData(): srcAddr not 32 byte aligned");
-    OS_ASSERT(!((u32)destAddr & 0x1F), "LCStoreData(): destAddr not 32 byte aligned");
+    OS_ASSERT(!((u32)srcAddr & 0x1F), 1532, "LCStoreData(): srcAddr not 32 byte aligned");
+    OS_ASSERT(!((u32)destAddr & 0x1F), 1534, "LCStoreData(): destAddr not 32 byte aligned");
 #endif
 
     while (blocks > 0) {

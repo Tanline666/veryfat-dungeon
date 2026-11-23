@@ -201,7 +201,7 @@ static u32 SetInterruptMask(u32 type, u32 mask) {
     case OS_INTR_EXI_0_EXI:
     case OS_INTR_EXI_0_TC:
     case OS_INTR_EXI_0_EXT:
-        exi0Mask = EXI_CHAN_PARAMS[EXI_CHAN_0].cpr;
+        exi0Mask = EXI_CHAN_PARAMS[CHAN_0].cpr;
         exi0Mask &= ~(EXI_CPR_EXIINTMASK | EXI_CPR_EXIINT | EXI_CPR_TCINTMASK |
                       EXI_CPR_TCINT | EXI_CPR_EXTINTMASK | EXI_CPR_EXTINT |
                       EXI_CPR_ROMDIS);
@@ -216,7 +216,7 @@ static u32 SetInterruptMask(u32 type, u32 mask) {
             exi0Mask |= EXI_CPR_EXTINTMASK;
         }
 
-        EXI_CHAN_PARAMS[EXI_CHAN_0].cpr = exi0Mask;
+        EXI_CHAN_PARAMS[CHAN_0].cpr = exi0Mask;
         return type & ~(OS_INTR_MASK(OS_INTR_EXI_0_EXI) |
                         OS_INTR_MASK(OS_INTR_EXI_0_TC) |
                         OS_INTR_MASK(OS_INTR_EXI_0_EXT));
@@ -226,7 +226,7 @@ static u32 SetInterruptMask(u32 type, u32 mask) {
     case OS_INTR_EXI_1_EXI:
     case OS_INTR_EXI_1_TC:
     case OS_INTR_EXI_1_EXT:
-        exi1Mask = EXI_CHAN_PARAMS[EXI_CHAN_1].cpr;
+        exi1Mask = EXI_CHAN_PARAMS[CHAN_1].cpr;
         exi1Mask &= ~(EXI_CPR_EXIINTMASK | EXI_CPR_EXIINT | EXI_CPR_TCINTMASK |
                       EXI_CPR_TCINT | EXI_CPR_EXTINTMASK | EXI_CPR_EXTINT);
 
@@ -240,7 +240,7 @@ static u32 SetInterruptMask(u32 type, u32 mask) {
             exi1Mask |= EXI_CPR_EXTINTMASK;
         }
 
-        EXI_CHAN_PARAMS[EXI_CHAN_1].cpr = exi1Mask;
+        EXI_CHAN_PARAMS[CHAN_1].cpr = exi1Mask;
         return type & ~(OS_INTR_MASK(OS_INTR_EXI_1_EXI) |
                         OS_INTR_MASK(OS_INTR_EXI_1_TC) |
                         OS_INTR_MASK(OS_INTR_EXI_1_EXT));
@@ -249,7 +249,7 @@ static u32 SetInterruptMask(u32 type, u32 mask) {
      */
     case OS_INTR_EXI_2_EXI:
     case OS_INTR_EXI_2_TC:
-        exi2Mask = EXI_CHAN_PARAMS[EXI_CHAN_2].cpr;
+        exi2Mask = EXI_CHAN_PARAMS[CHAN_2].cpr;
         exi2Mask &= ~(EXI_CPR_EXIINTMASK | EXI_CPR_EXIINT | EXI_CPR_TCINTMASK |
                       EXI_CPR_TCINT);
 
@@ -260,7 +260,7 @@ static u32 SetInterruptMask(u32 type, u32 mask) {
             exi2Mask |= EXI_CPR_TCINTMASK;
         }
 
-        EXI_CHAN_PARAMS[EXI_CHAN_2].cpr = exi2Mask;
+        EXI_CHAN_PARAMS[CHAN_2].cpr = exi2Mask;
         return type & ~(OS_INTR_MASK(OS_INTR_EXI_2_EXI) |
                         OS_INTR_MASK(OS_INTR_EXI_2_TC));
     /**
@@ -429,7 +429,7 @@ void __OSDispatchInterrupt(u8 intr, OSContext* ctx) {
      * EXI interrupts
      */
     if (intsr & PI_INTSR_EXI) {
-        exi0Cause = EXI_CHAN_PARAMS[EXI_CHAN_0].cpr;
+        exi0Cause = EXI_CHAN_PARAMS[CHAN_0].cpr;
         if (exi0Cause & EXI_CPR_EXIINT) {
             mask |= OS_INTR_MASK(OS_INTR_EXI_0_EXI);
         }
@@ -440,7 +440,7 @@ void __OSDispatchInterrupt(u8 intr, OSContext* ctx) {
             mask |= OS_INTR_MASK(OS_INTR_EXI_0_EXT);
         }
 
-        exi1Cause = EXI_CHAN_PARAMS[EXI_CHAN_1].cpr;
+        exi1Cause = EXI_CHAN_PARAMS[CHAN_1].cpr;
         if (exi1Cause & EXI_CPR_EXIINT) {
             mask |= OS_INTR_MASK(OS_INTR_EXI_1_EXI);
         }
@@ -451,7 +451,7 @@ void __OSDispatchInterrupt(u8 intr, OSContext* ctx) {
             mask |= OS_INTR_MASK(OS_INTR_EXI_1_EXT);
         }
 
-        exi2Cause = EXI_CHAN_PARAMS[EXI_CHAN_2].cpr;
+        exi2Cause = EXI_CHAN_PARAMS[CHAN_2].cpr;
         if (exi2Cause & EXI_CPR_EXIINT) {
             mask |= OS_INTR_MASK(OS_INTR_EXI_2_EXI);
         }

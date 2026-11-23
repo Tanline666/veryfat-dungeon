@@ -38,9 +38,8 @@ static u32 __AXCheckStacks(void) {
 }
 
 AXVPB* __AXGetStackHead(u32 priority) {
-#if defined(DEBUG)
-    OS_DEFAULT_ASSERT(priority < AX_PRIORITY_STACKS)
-#endif
+    OS_DEFAULT_ASSERT(priority < AX_PRIORITY_STACKS, 110);
+
     return __AXStackHead[priority];
 }
 
@@ -79,9 +78,8 @@ void __AXAllocInit(void) {
 }
 
 void __AXPushFreeStack(AXVPB* p) {
-#if defined(DEBUG)
-    OS_DEFAULT_ASSERT(p->priority);
-#endif
+    OS_DEFAULT_ASSERT(p->priority, 181);
+
     p->next = __AXStackHead[AX_PRIORITY_FREE];
     __AXStackHead[AX_PRIORITY_FREE] = p;
     p->priority = AX_PRIORITY_FREE;
@@ -113,9 +111,8 @@ AXVPB* __AXPopCallbackStack(void) {
 }
 
 void __AXRemoveFromStack(AXVPB* p) {
-#if defined(DEBUG)
-    OS_DEFAULT_ASSERT(p->priority);
-#endif
+    OS_DEFAULT_ASSERT(p->priority, 232);
+
     u32 prio = p->priority;
     AXVPB* head = __AXStackHead[prio];
     AXVPB* tail = __AXStackTail[prio];
@@ -138,10 +135,9 @@ void __AXRemoveFromStack(AXVPB* p) {
 }
 
 void __AXPushStackHead(AXVPB* vpb, u32 priority) {
-#if defined(DEBUG)
-    OS_DEFAULT_ASSERT(priority);
-    OS_DEFAULT_ASSERT(priority < AX_PRIORITY_STACKS);
-#endif
+    OS_DEFAULT_ASSERT(priority, 274);
+    OS_DEFAULT_ASSERT(priority < AX_PRIORITY_STACKS, 275);
+
     vpb->next = __AXStackHead[priority];
     vpb->prev = NULL;
 
@@ -157,10 +153,9 @@ void __AXPushStackHead(AXVPB* vpb, u32 priority) {
 }
 
 AXVPB* __AXPopStackFromBottom(u32 priority) {
-#if defined(DEBUG)
-    OS_DEFAULT_ASSERT(priority);
-    OS_DEFAULT_ASSERT(priority < AX_PRIORITY_STACKS);
-#endif
+    OS_DEFAULT_ASSERT(priority, 300);
+    OS_DEFAULT_ASSERT(priority < AX_PRIORITY_STACKS, 301);
+
     AXVPB* vpb = NULL;
 
     if (__AXStackHead[priority] != NULL) {
@@ -179,9 +174,9 @@ AXVPB* __AXPopStackFromBottom(u32 priority) {
 }
 
 void AXFreeVoice(AXVPB* p) {
+    OS_DEFAULT_ASSERT(p, 335);
 #if defined(DEBUG)
-    OS_DEFAULT_ASSERT(p);
-    OS_ASSERT(p->priority, "Calling AXFreeVoice() for a voice that is already free\n");
+    OS_ASSERT(p->priority, 339, "Calling AXFreeVoice() for a voice that is already free\n");
 #endif
     BOOL enabled = OSDisableInterrupts();
 
@@ -195,7 +190,7 @@ void AXFreeVoice(AXVPB* p) {
     __AXPushFreeStack(p);
 
 #if defined(DEBUG)
-    OS_ASSERT(__AXCheckStacks(), "Voice list is trashed!\n");
+    OS_ASSERT(__AXCheckStacks(), 356, "Voice list is trashed!\n");
 #endif
 
     OSRestoreInterrupts(enabled);

@@ -125,10 +125,10 @@ void* OSAllocFromHeap(s32 handle, s32 size) {
 #if defined(DEBUG)
     s32 usedSize = size;
 
-    OS_ASSERT(HeapArray, "OSAllocFromHeap(): heap is not initialized.");
-    OS_ASSERT(0 < size, "OSAllocFromHeap(): invalid size.");
-    OS_ASSERT(0 <= handle && handle < NumHeaps, "OSAllocFromHeap(): invalid heap handle.");
-    OS_ASSERT(0 <= HeapArray[handle].size, "OSAllocFromHeap(): invalid heap handle.");
+    OS_ASSERT(HeapArray, 349, "OSAllocFromHeap(): heap is not initialized.");
+    OS_ASSERT(0 < size, 350, "OSAllocFromHeap(): invalid size.");
+    OS_ASSERT(0 <= handle && handle < NumHeaps, 351, "OSAllocFromHeap(): invalid heap handle.");
+    OS_ASSERT(0 <= HeapArray[handle].size, 352, "OSAllocFromHeap(): invalid heap handle.");
 #endif
 
     hd = &HeapArray[handle];
@@ -149,8 +149,8 @@ void* OSAllocFromHeap(s32 handle, s32 size) {
     }
 
 #if defined(DEBUG)
-    OS_ASSERT(!OFFSET(cell, 32), "OSAllocFromHeap(): heap is broken.");
-    OS_ASSERT(!cell->hd, "OSAllocFromHeap(): heap is broken.");
+    OS_ASSERT(!OFFSET(cell, 32), 376, "OSAllocFromHeap(): heap is broken.");
+    OS_ASSERT(!cell->hd, 377, "OSAllocFromHeap(): heap is broken.");
 #endif
 
     avail = cell->size - size;
@@ -176,7 +176,7 @@ void* OSAllocFromHeap(s32 handle, s32 size) {
             adj->prev->next = adj;
         } else {
 #if defined(DEBUG)
-            OS_ASSERT(hd->free == cell, "OSAllocFromHeap(): heap is broken.");
+            OS_ASSERT(hd->free == cell, 406, "OSAllocFromHeap(): heap is broken.");
 #endif
             hd->freeList = adj;
         }
@@ -195,18 +195,18 @@ void* OSAllocFromHeap(s32 handle, s32 size) {
 
 void OSFreeToHeap(s32 handle, void* p) {
 #if defined(DEBUG)
-    OS_ASSERT(HeapArray, "OSFreeToHeap(): heap is not initialized.");
-    OS_ASSERT(((s8*) ArenaStart + sizeof(OSHeapCell)) <= p < ((s8*)ArenaEnd), "OSFreeToHeap(): invalid pointer.");
-    OS_ASSERT(!OFFSET(p, 32), "OSFreeToHeap(): invalid pointer.");
-    OS_ASSERT(0 <= HeapArray[handle].size, "OSFreeToHeap(): invalid heap handle.");
+    OS_ASSERT(HeapArray, 589, "OSFreeToHeap(): heap is not initialized.");
+    OS_ASSERT(((s8*) ArenaStart + sizeof(OSHeapCell)) <= p < ((s8*)ArenaEnd), 591, "OSFreeToHeap(): invalid pointer.");
+    OS_ASSERT(!OFFSET(p, 32), 592, "OSFreeToHeap(): invalid pointer.");
+    OS_ASSERT(0 <= HeapArray[handle].size, 593, "OSFreeToHeap(): invalid heap handle.");
 #endif
 
     OSHeapDescriptor* hd = &HeapArray[handle];
     OSHeapCell* cell = (OSHeapCell*)((u8*)p - sizeof(OSHeapCell));
 
 #if defined(DEBUG)
-    OS_ASSERT(cell->hd == hd, "OSFreeToHeap(): invalid pointer.");
-    OS_ASSERT(DLLookup(hd->usedList, cell), "OSFreeToHeap(): invalid pointer.");
+    OS_ASSERT(cell->hd == hd, 598, "OSFreeToHeap(): invalid pointer.");
+    OS_ASSERT(DLLookup(hd->usedList, cell), 599, "OSFreeToHeap(): invalid pointer.");
 
     cell->hd = NULL;
     hd->headerSize -= sizeof(OSHeapCell);
@@ -220,9 +220,9 @@ void OSFreeToHeap(s32 handle, void* p) {
 
 s32 OSSetCurrentHeap(s32 handle) {
 #if defined(DEBUG)
-    OS_ASSERT(HeapArray, "OSSetCurrentHeap(): heap is not initialized.");
-    OS_ASSERT(0 <= handle && handle < NumHeaps, "OSSetCurrentHeap(): invalid heap handle.");
-    OS_ASSERT(0 <= HeapArray[handle].size, "OSSetCurrentHeap(): invalid heap handle.");
+    OS_ASSERT(HeapArray, 631, "OSSetCurrentHeap(): heap is not initialized.");
+    OS_ASSERT(0 <= handle && handle < NumHeaps, 632, "OSSetCurrentHeap(): invalid heap handle.");
+    OS_ASSERT(0 <= HeapArray[handle].size, 633, "OSSetCurrentHeap(): invalid heap handle.");
 #endif
     s32 old = __OSCurrHeap;
     __OSCurrHeap = handle;
@@ -258,22 +258,22 @@ s32 OSCreateHeap(void* start, void* end) {
     s32 handle;
 
 #if defined(DEBUG)
-    OS_ASSERT(HeapArray, "OSCreateHeap(): heap is not initialized.");
-    OS_ASSERT(start < end, "OSCreateHeap(): invalid range.");
+    OS_ASSERT(HeapArray, 717, "OSCreateHeap(): heap is not initialized.");
+    OS_ASSERT(start < end, 718, "OSCreateHeap(): invalid range.");
 #endif
     start = ROUND_UP_PTR(start, 32);
     end = ROUND_DOWN_PTR(end, 32);
 #if defined(DEBUG)
-    OS_ASSERT(start < end, "OSCreateHeap(): invalid range.");
-    OS_ASSERT((u32)ArenaStart <= (u32)start && (u32)end <= (u32)ArenaEnd, "OSCreateHeap(): invalid range.");
-    OS_ASSERT(sizeof(OSHeapCell) + 32 <= (s8*)end - (s8*)start, "OSCreateHeap(): too small range.");
+    OS_ASSERT(start < end, 721, "OSCreateHeap(): invalid range.");
+    OS_ASSERT((u32)ArenaStart <= (u32)start && (u32)end <= (u32)ArenaEnd, 723, "OSCreateHeap(): invalid range.");
+    OS_ASSERT(sizeof(OSHeapCell) + 32 <= (s8*)end - (s8*)start, 725, "OSCreateHeap(): too small range.");
 
     for (handle = 0; handle < NumHeaps; handle++) {
         if (HeapArray[handle].size < 0) {
             continue;
         }
-        OS_ASSERT(!DLOverlap(HeapArray[handle].freeList, start, end), "OSCreateHeap(): invalid range.");
-        OS_ASSERT(!DLOverlap(HeapArray[handle].usedList, start, end), "OSCreateHeap(): invalid range.");
+        OS_ASSERT(!DLOverlap(HeapArray[handle].freeList, start, end), 735, "OSCreateHeap(): invalid range.");
+        OS_ASSERT(!DLOverlap(HeapArray[handle].usedList, start, end), 737, "OSCreateHeap(): invalid range.");
     }
 #endif
 

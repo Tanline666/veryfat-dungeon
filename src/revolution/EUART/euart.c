@@ -23,16 +23,14 @@ BOOL EUARTInit(void) {
     enabled = OSDisableInterrupts();
 
     data = 0xF2;
-    if (!EXIWriteReg(EXI_CHAN_0, EXI_DEV_INT, 0xB0000000, &data,
-                     sizeof(data))) {
+    if (!EXIWriteReg(CHAN_0, EXI_DEV_INT, 0xB0000000, &data, sizeof(data))) {
         __EUARTLastErrorCode = EUART_ERROR_EXI;
         OSRestoreInterrupts(enabled);
         return FALSE;
     }
 
     data = 0xF3;
-    if (!EXIWriteReg(EXI_CHAN_0, EXI_DEV_INT, 0xB0000000, &data,
-                     sizeof(data))) {
+    if (!EXIWriteReg(CHAN_0, EXI_DEV_INT, 0xB0000000, &data, sizeof(data))) {
         __EUARTLastErrorCode = EUART_ERROR_EXI;
         OSRestoreInterrupts(enabled);
         return FALSE;
@@ -59,17 +57,17 @@ static s32 QueueLength(void) {
     u32 cmd;
     u32 imm;
 
-    if (!EXISelect(EXI_CHAN_0, EXI_DEV_INT, __EXIFreq)) {
+    if (!EXISelect(CHAN_0, EXI_DEV_INT, __EXIFreq)) {
         return -1;
     }
 
     cmd = 0x30000100;
-    EXIImm(EXI_CHAN_0, &cmd, sizeof(u32), EXI_WRITE, NULL);
-    EXISync(EXI_CHAN_0);
+    EXIImm(CHAN_0, &cmd, sizeof(u32), EXI_WRITE, NULL);
+    EXISync(CHAN_0);
 
-    EXIImm(EXI_CHAN_0, &imm, sizeof(u32), EXI_READ, NULL);
-    EXISync(EXI_CHAN_0);
-    EXIDeselect(EXI_CHAN_0);
+    EXIImm(CHAN_0, &imm, sizeof(u32), EXI_READ, NULL);
+    EXISync(CHAN_0);
+    EXIDeselect(CHAN_0);
 
     return 32 - ((imm >> 24) % 64);
 }
@@ -96,7 +94,7 @@ EUARTError WriteUARTN(const char* msg, u32 n) {
         return EUART_ERROR_INVALID;
     }
 
-    if (!EXILock(EXI_CHAN_0, EXI_DEV_INT, NULL)) {
+    if (!EXILock(CHAN_0, EXI_DEV_INT, NULL)) {
         return EUART_ERROR_OK;
     }
 
@@ -121,23 +119,23 @@ EUARTError WriteUARTN(const char* msg, u32 n) {
             continue;
         }
 
-        if (!EXISelect(EXI_CHAN_0, EXI_DEV_INT, __EXIFreq)) {
+        if (!EXISelect(CHAN_0, EXI_DEV_INT, __EXIFreq)) {
             err = EUART_ERROR_BUSY;
             break;
         }
 
-        EXIImm(EXI_CHAN_0, &cmd, sizeof(u32), EXI_WRITE, NULL);
-        EXISync(EXI_CHAN_0);
+        EXIImm(CHAN_0, &cmd, sizeof(u32), EXI_WRITE, NULL);
+        EXISync(CHAN_0);
 
         for (; length > 0 && n > 0; p++, length--, n--) {
             u32 ch = *p << 24;
-            EXIImm(EXI_CHAN_0, &ch, sizeof(u32), EXI_WRITE, NULL);
-            EXISync(EXI_CHAN_0);
+            EXIImm(CHAN_0, &ch, sizeof(u32), EXI_WRITE, NULL);
+            EXISync(CHAN_0);
         }
 
-        EXIDeselect(EXI_CHAN_0);
+        EXIDeselect(CHAN_0);
     }
 
-    EXIUnlock(EXI_CHAN_0);
+    EXIUnlock(CHAN_0);
     return err;
 }

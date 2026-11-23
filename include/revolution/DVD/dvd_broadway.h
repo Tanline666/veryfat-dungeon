@@ -15,15 +15,19 @@ typedef struct ESPTicket ESPTicket;
 typedef struct ESPTmd ESPTmd;
 typedef struct OSAlarm OSAlarm;
 
+/**
+ * @~english @brief Low-level DVD interrupts.
+ * @~japanese @brief DVDの低位割り込み。
+ */
 typedef enum {
-    DVD_INTTYPE_TC = (1 << 0),   // Transaction callback?
-    DVD_INTTYPE_DE = (1 << 1),   // Drive error
-    DVD_INTTYPE_CVR = (1 << 2),  // Something with DVD cover
-    DVD_INTTYPE_BR = (1 << 3),   // Break requested
-    DVD_INTTYPE_TIME = (1 << 4), // Time out
-    DVD_INTTYPE_SERR = (1 << 5), // Security error
-    DVD_INTTYPE_VERR = (1 << 6), // Verify error
-    DVD_INTTYPE_ARGS = (1 << 7), // Bad arguments
+    DVD_INTTYPE_TC = (1 << 0),   //!< Timer counter
+    DVD_INTTYPE_DE = (1 << 1),   //!< Drive error
+    DVD_INTTYPE_CVR = (1 << 2),  //!< DVD cover
+    DVD_INTTYPE_BR = (1 << 3),   //!< Break requested
+    DVD_INTTYPE_TIME = (1 << 4), //!< Time out
+    DVD_INTTYPE_SERR = (1 << 5), //!< Security error
+    DVD_INTTYPE_VERR = (1 << 6), //!< Verify error
+    DVD_INTTYPE_ARGS = (1 << 7), //!< Bad arguments
 } DVDLowIntType;
 
 // DICVR - DI Cover Register (via DVDLowGetCoverRegister)
@@ -52,6 +56,10 @@ BOOL DVDLowRead(void* dst, u32 size, u32 offset, DVDLowCallback callback);
 BOOL DVDLowSeek(u32 offset, DVDLowCallback callback);
 u32 DVDLowGetCoverRegister(void);
 BOOL DVDLowPrepareCoverRegister(DVDLowCallback callback);
+u32 DVDLowGetStatusRegister(void);
+BOOL DVDLowPrepareStatusRegister(DVDLowCallback callback);
+u32 DVDLowGetControlRegister(void);
+BOOL DVDLowPrepareControlRegister(DVDLowCallback callback);
 u32 DVDLowGetImmBufferReg(void);
 BOOL DVDLowUnmaskStatusInterrupts(void);
 BOOL DVDLowMaskCoverInterrupt(void);

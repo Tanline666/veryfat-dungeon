@@ -200,7 +200,6 @@ void CoreController::beginFrame(PADStatus* pStatus) {
         mFSStickTrig = mFSStickHold & ~stickHoldPrev;
         mFSStickRelease = stickHoldPrev & ~mFSStickHold;
 
-#line 539
         EGG_ASSERT((coreStatus->hold & cCORE_FSSTICK_BUTTONS) == 0);
         EGG_ASSERT((coreStatus->trig & cCORE_FSSTICK_BUTTONS) == 0);
         EGG_ASSERT((coreStatus->release & cCORE_FSSTICK_BUTTONS) == 0);

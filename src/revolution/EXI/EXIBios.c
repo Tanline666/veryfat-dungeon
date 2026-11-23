@@ -4,21 +4,28 @@
 
 #include <string.h>
 
+#define OFFSET(n, a) (((u32)(n)) & ((a) - 1))
+
+#define MAX_TYPE 3
+#define MAX_IMM 4
+
+#define EXI_0LENGTH_EXILENGTH_MASK 0xffffffe0
+
 const char* __EXIVersion =
     "<< RVL_SDK - EXI \trelease build: Feb 27 2009 10:02:03 (0x4302_145) >>";
 
-static EXIData Ecb[EXI_MAX_CHAN];
+static EXIData Ecb[MAX_CHAN];
 static u32 IDSerialPort1;
 
 static BOOL __EXIProbe(EXIChannel chan);
 
 static void SetExiInterruptMask(EXIChannel chan, EXIData* exi) {
-    EXIData* exi2 = &Ecb[EXI_CHAN_2];
+    EXIData* exi2 = &Ecb[CHAN_2];
 
     switch (chan) {
-    case EXI_CHAN_0: {
+    case CHAN_0: {
         if (exi->exiCallback == NULL && exi2->exiCallback == NULL ||
-            exi->state & EXI_STATE_LOCKED) {
+            exi->state & STATE_LOCKED) {
             __OSMaskInterrupts(OS_INTR_MASK(OS_INTR_EXI_0_EXI) |
                                OS_INTR_MASK(OS_INTR_EXI_2_EXI));
         } else {
@@ -28,8 +35,8 @@ static void SetExiInterruptMask(EXIChannel chan, EXIData* exi) {
         break;
     }
 
-    case EXI_CHAN_1: {
-        if (exi->exiCallback == NULL || exi->state & EXI_STATE_LOCKED) {
+    case CHAN_1: {
+        if (exi->exiCallback == NULL || exi->state & STATE_LOCKED) {
             __OSMaskInterrupts(OS_INTR_MASK(OS_INTR_EXI_1_EXI));
         } else {
             __OSUnmaskInterrupts(OS_INTR_MASK(OS_INTR_EXI_1_EXI));
@@ -37,9 +44,9 @@ static void SetExiInterruptMask(EXIChannel chan, EXIData* exi) {
         break;
     }
 
-    case EXI_CHAN_2: {
+    case CHAN_2: {
         if (__OSGetInterruptHandler(OS_INTR_PI_DEBUG) == NULL ||
-            exi->state & EXI_STATE_LOCKED) {
+            exi->state & STATE_LOCKED) {
             __OSMaskInterrupts(OS_INTR_MASK(OS_INTR_PI_DEBUG));
         } else {
             __OSUnmaskInterrupts(OS_INTR_MASK(OS_INTR_PI_DEBUG));
@@ -57,8 +64,8 @@ static void CompleteTransfer(EXIChannel chan) {
     EXIData* exi = &Ecb[chan];
     s32 len;
 
-    if (exi->state & EXI_STATE_BUSY) {
-        if (exi->state & EXI_STATE_IMM_ACCESS && (len = exi->bytesRead) != 0) {
+    if (exi->state & STATE_BUSY) {
+        if (exi->state & STATE_IMM_ACCESS && (len = exi->bytesRead) != 0) {
             u8* buf;
             u32 data;
             int i;
@@ -70,7 +77,7 @@ static void CompleteTransfer(EXIChannel chan) {
             }
         }
 
-        exi->state &= ~EXI_STATE_BUSY;
+        exi->state &= ~STATE_BUSY;
     }
 }
 
@@ -79,7 +86,12 @@ BOOL EXIImm(EXIChannel chan, void* buf, s32 len, u32 type,
     EXIData* exi = &Ecb[chan];
     BOOL enabled = OSDisableInterrupts();
 
-    if (exi->state & EXI_STATE_BUSY || !(exi->state & EXI_STATE_SELECTED)) {
+    OS_DEFAULT_ASSERT(exi->state & STATE_SELECTED, 434);
+    OS_DEFAULT_ASSERT(0 <= chan && chan < MAX_CHAN, 435);
+    OS_DEFAULT_ASSERT(0 < len && len <= MAX_IMM, 436);
+    OS_DEFAULT_ASSERT(type < MAX_TYPE, 437);
+
+    if (exi->state & STATE_BUSY || !(exi->state & STATE_SELECTED)) {
         OSRestoreInterrupts(enabled);
         return FALSE;
     }
@@ -91,7 +103,7 @@ BOOL EXIImm(EXIChannel chan, void* buf, s32 len, u32 type,
         __OSUnmaskInterrupts(mask >> (chan * 3));
     }
 
-    exi->state |= EXI_STATE_IMM_ACCESS;
+    exi->state |= STATE_IMM_ACCESS;
 
     if (type != EXI_READ) {
         int i;
@@ -135,7 +147,15 @@ BOOL EXIDma(EXIChannel chan, void* buf, s32 len, u32 type,
     EXIData* exi = &Ecb[chan];
     BOOL enabled = OSDisableInterrupts();
 
-    if (exi->state & EXI_STATE_BUSY || !(exi->state & EXI_STATE_SELECTED)) {
+    // clang-format off
+    OS_DEFAULT_ASSERT(exi->state & STATE_SELECTED, 539);
+    OS_DEFAULT_ASSERT(OFFSET(buf, 32) == 0, 540);
+    OS_DEFAULT_ASSERT(0 < len && OFFSET(len, 32) == 0, 541);
+    OS_DEFAULT_ASSERT(((u32) len & ~EXI_0LENGTH_EXILENGTH_MASK) == 0, 543);
+    OS_DEFAULT_ASSERT(type == EXI_READ || type == EXI_WRITE, 545);
+    // clang-format on
+
+    if (exi->state & STATE_BUSY || !(exi->state & STATE_SELECTED)) {
         OSRestoreInterrupts(enabled);
         return FALSE;
     }
@@ -147,7 +167,7 @@ BOOL EXIDma(EXIChannel chan, void* buf, s32 len, u32 type,
         __OSUnmaskInterrupts(mask >> (chan * 3));
     }
 
-    exi->state |= EXI_STATE_DMA_ACCESS;
+    exi->state |= STATE_DMA_ACCESS;
 
     EXI_CHAN_PARAMS[chan].mar = ROUND_DOWN_PTR(buf, 32);
     EXI_CHAN_PARAMS[chan].length = len;
@@ -161,11 +181,13 @@ BOOL EXISync(EXIChannel chan) {
     EXIData* exi = &Ecb[chan];
     BOOL ret = FALSE;
 
-    while (exi->state & EXI_STATE_SELECTED) {
+    OS_DEFAULT_ASSERT(0 <= chan && chan < MAX_CHAN, 595);
+
+    while (exi->state & STATE_SELECTED) {
         if (!(EXI_CHAN_PARAMS[chan].cr & EXI_CR_TSTART)) {
             BOOL enabled = OSDisableInterrupts();
 
-            if (exi->state & EXI_STATE_SELECTED) {
+            if (exi->state & STATE_SELECTED) {
                 CompleteTransfer(chan);
 
                 if (__OSGetDIConfig() != 0xFF ||
@@ -219,10 +241,10 @@ EXICallback EXISetExiCallback(EXIChannel chan, EXICallback callback) {
     old = exi->exiCallback;
     exi->exiCallback = callback;
 
-    if (chan != EXI_CHAN_2) {
+    if (chan != CHAN_2) {
         SetExiInterruptMask(chan, exi);
     } else {
-        SetExiInterruptMask(EXI_CHAN_0, &Ecb[EXI_CHAN_0]);
+        SetExiInterruptMask(CHAN_0, &Ecb[CHAN_0]);
     }
 
     OSRestoreInterrupts(enabled);
@@ -231,9 +253,9 @@ EXICallback EXISetExiCallback(EXIChannel chan, EXICallback callback) {
 
 void EXIProbeReset(void) {
     OS_EXI_LAST_INSERT[0] = OS_EXI_LAST_INSERT[1] = 0;
-    Ecb[EXI_CHAN_0].lastInsert = Ecb[EXI_CHAN_1].lastInsert = 0;
-    __EXIProbe(EXI_CHAN_0);
-    __EXIProbe(EXI_CHAN_1);
+    Ecb[CHAN_0].lastInsert = Ecb[CHAN_1].lastInsert = 0;
+    __EXIProbe(CHAN_0);
+    __EXIProbe(CHAN_1);
 }
 
 static BOOL __EXIProbe(EXIChannel chan) {
@@ -242,7 +264,7 @@ static BOOL __EXIProbe(EXIChannel chan) {
     BOOL ret;
     u32 cpr;
 
-    if (chan == EXI_CHAN_2) {
+    if (chan == CHAN_2) {
         return TRUE;
     }
 
@@ -250,7 +272,7 @@ static BOOL __EXIProbe(EXIChannel chan) {
     enabled = OSDisableInterrupts();
     cpr = EXI_CHAN_PARAMS[chan].cpr;
 
-    if (!(exi->state & EXI_STATE_ATTACHED)) {
+    if (!(exi->state & STATE_ATTACHED)) {
         if (cpr & EXI_CPR_EXTINT) {
             EXIClearInterrupts(chan, FALSE, FALSE, TRUE);
             exi->lastInsert = 0;
@@ -299,7 +321,7 @@ static BOOL __EXIAttach(EXIChannel chan, EXICallback callback) {
     u32 mask;
 
     enabled = OSDisableInterrupts();
-    if (exi->state & EXI_STATE_ATTACHED || !__EXIProbe(chan)) {
+    if (exi->state & STATE_ATTACHED || !__EXIProbe(chan)) {
         OSRestoreInterrupts(enabled);
         return FALSE;
     }
@@ -308,7 +330,7 @@ static BOOL __EXIAttach(EXIChannel chan, EXICallback callback) {
     exi->extCallback = callback;
     mask = OS_INTR_MASK(OS_INTR_EXI_0_EXT);
     __OSUnmaskInterrupts(mask >> (chan * 3));
-    exi->state |= EXI_STATE_ATTACHED;
+    exi->state |= STATE_ATTACHED;
     OSRestoreInterrupts(enabled);
     return TRUE;
 }
@@ -337,17 +359,17 @@ BOOL EXIDetach(EXIChannel chan) {
     u32 mask;
 
     enabled = OSDisableInterrupts();
-    if (!(exi->state & EXI_STATE_ATTACHED)) {
+    if (!(exi->state & STATE_ATTACHED)) {
         OSRestoreInterrupts(enabled);
         return TRUE;
     }
 
-    if (exi->state & EXI_STATE_LOCKED && exi->dev == EXI_DEV_EXT) {
+    if (exi->state & STATE_LOCKED && exi->dev == EXI_DEV_EXT) {
         OSRestoreInterrupts(enabled);
         return FALSE;
     }
 
-    exi->state &= ~EXI_STATE_ATTACHED;
+    exi->state &= ~STATE_ATTACHED;
     mask = OS_INTR_MASK(OS_INTR_EXI_0_EXI) | OS_INTR_MASK(OS_INTR_EXI_0_EXT);
     __OSMaskInterrupts(mask >> (chan * 3));
     OSRestoreInterrupts(enabled);
@@ -361,30 +383,30 @@ BOOL EXISelect(EXIChannel chan, u32 dev, u32 freq) {
 
     enabled = OSDisableInterrupts();
 
-    if (exi->state & EXI_STATE_SELECTED ||
-        chan != EXI_CHAN_2 &&
-            (dev == EXI_DEV_EXT && !(exi->state & EXI_STATE_ATTACHED) &&
+    if (exi->state & STATE_SELECTED ||
+        chan != CHAN_2 &&
+            (dev == EXI_DEV_EXT && !(exi->state & STATE_ATTACHED) &&
                  !__EXIProbe(chan) ||
-             !(exi->state & EXI_STATE_LOCKED) || exi->dev != dev)) {
+             !(exi->state & STATE_LOCKED) || exi->dev != dev)) {
         OSRestoreInterrupts(enabled);
         return FALSE;
     }
 
-    exi->state |= EXI_STATE_SELECTED;
+    exi->state |= STATE_SELECTED;
 
     cpr = EXI_CHAN_PARAMS[chan].cpr;
     cpr &= (EXI_CPR_EXIINTMASK | EXI_CPR_TCINTMASK | EXI_CPR_EXTINTMASK);
     cpr |= (1 << dev) << 7 | freq << 4;
     EXI_CHAN_PARAMS[chan].cpr = cpr;
 
-    if (exi->state & EXI_STATE_ATTACHED) {
+    if (exi->state & STATE_ATTACHED) {
         switch (chan) {
-        case EXI_CHAN_0: {
+        case CHAN_0: {
             __OSMaskInterrupts(OS_INTR_MASK(OS_INTR_EXI_0_EXT));
             break;
         }
 
-        case EXI_CHAN_1: {
+        case CHAN_1: {
             __OSMaskInterrupts(OS_INTR_MASK(OS_INTR_EXI_1_EXT));
             break;
         }
@@ -406,23 +428,23 @@ BOOL EXIDeselect(EXIChannel chan) {
 
     enabled = OSDisableInterrupts();
 
-    if (!(exi->state & EXI_STATE_SELECTED)) {
+    if (!(exi->state & STATE_SELECTED)) {
         OSRestoreInterrupts(enabled);
         return FALSE;
     }
 
-    exi->state &= ~EXI_STATE_SELECTED;
+    exi->state &= ~STATE_SELECTED;
     cpr = EXI_CHAN_PARAMS[chan].cpr;
     EXI_CHAN_PARAMS[chan].cpr =
         cpr & (EXI_CPR_EXIINTMASK | EXI_CPR_TCINTMASK | EXI_CPR_EXTINTMASK);
 
-    if (exi->state & EXI_STATE_ATTACHED) {
+    if (exi->state & STATE_ATTACHED) {
         switch (chan) {
-        case EXI_CHAN_0: {
+        case CHAN_0: {
             __OSUnmaskInterrupts(OS_INTR_MASK(OS_INTR_EXI_0_EXT));
             break;
         }
-        case EXI_CHAN_1: {
+        case CHAN_1: {
             __OSUnmaskInterrupts(OS_INTR_MASK(OS_INTR_EXI_1_EXT));
             break;
         }
@@ -435,7 +457,7 @@ BOOL EXIDeselect(EXIChannel chan) {
 
     OSRestoreInterrupts(enabled);
 
-    if (chan != EXI_CHAN_2 && cpr & EXI_CPR_CS0B) {
+    if (chan != CHAN_2 && cpr & EXI_CPR_CS0B) {
         return __EXIProbe(chan) != FALSE;
     }
 
@@ -500,7 +522,7 @@ static void EXTIntrruptHandler(s16 intr, OSContext* ctx) {
 
     exi = &Ecb[chan];
     callback = exi->extCallback;
-    exi->state &= ~EXI_STATE_ATTACHED;
+    exi->state &= ~STATE_ATTACHED;
 
     if (callback != NULL) {
         OSClearContext(&temp);
@@ -518,9 +540,9 @@ void EXIInit(void) {
     do {
         do {
             ;
-        } while ((EXI_CHAN_PARAMS[EXI_CHAN_0].cr & EXI_CR_TSTART) == 1);
-    } while ((EXI_CHAN_PARAMS[EXI_CHAN_1].cr & EXI_CR_TSTART) == 1 ||
-             (EXI_CHAN_PARAMS[EXI_CHAN_2].cr & EXI_CR_TSTART) == 1);
+        } while ((EXI_CHAN_PARAMS[CHAN_0].cr & EXI_CR_TSTART) == 1);
+    } while ((EXI_CHAN_PARAMS[CHAN_1].cr & EXI_CR_TSTART) == 1 ||
+             (EXI_CHAN_PARAMS[CHAN_2].cr & EXI_CR_TSTART) == 1);
 
     __OSMaskInterrupts(
         OS_INTR_MASK(OS_INTR_EXI_0_EXI) | OS_INTR_MASK(OS_INTR_EXI_0_TC) |
@@ -528,11 +550,11 @@ void EXIInit(void) {
         OS_INTR_MASK(OS_INTR_EXI_1_TC) | OS_INTR_MASK(OS_INTR_EXI_1_EXT) |
         OS_INTR_MASK(OS_INTR_EXI_2_EXI) | OS_INTR_MASK(OS_INTR_EXI_2_TC));
 
-    EXI_CHAN_PARAMS[EXI_CHAN_0].cpr = 0;
-    EXI_CHAN_PARAMS[EXI_CHAN_1].cpr = 0;
-    EXI_CHAN_PARAMS[EXI_CHAN_2].cpr = 0;
+    EXI_CHAN_PARAMS[CHAN_0].cpr = 0;
+    EXI_CHAN_PARAMS[CHAN_1].cpr = 0;
+    EXI_CHAN_PARAMS[CHAN_2].cpr = 0;
 
-    EXI_CHAN_PARAMS[EXI_CHAN_0].cpr = EXI_CPR_ROMDIS;
+    EXI_CHAN_PARAMS[CHAN_0].cpr = EXI_CPR_ROMDIS;
 
     __OSSetInterruptHandler(OS_INTR_EXI_0_EXI, EXIIntrruptHandler);
     __OSSetInterruptHandler(OS_INTR_EXI_0_TC, TCIntrruptHandler);
@@ -543,15 +565,15 @@ void EXIInit(void) {
     __OSSetInterruptHandler(OS_INTR_EXI_2_EXI, EXIIntrruptHandler);
     __OSSetInterruptHandler(OS_INTR_EXI_2_TC, TCIntrruptHandler);
 
-    EXIGetID(EXI_CHAN_0, EXI_DEV_NET, &IDSerialPort1);
+    EXIGetID(CHAN_0, EXI_DEV_NET, &IDSerialPort1);
 
     if (__OSInIPL) {
         EXIProbeReset();
     } else {
-        if ((EXIGetID(EXI_CHAN_0, EXI_DEV_EXT, &id) && id == 0x07010000)) {
-            __OSEnableBarnacle(EXI_CHAN_1, EXI_DEV_EXT);
-        } else if (EXIGetID(EXI_CHAN_1, EXI_DEV_EXT, &id) && id == 0x07010000) {
-            __OSEnableBarnacle(EXI_CHAN_0, EXI_DEV_NET);
+        if ((EXIGetID(CHAN_0, EXI_DEV_EXT, &id) && id == 0x07010000)) {
+            __OSEnableBarnacle(CHAN_1, EXI_DEV_EXT);
+        } else if (EXIGetID(CHAN_1, EXI_DEV_EXT, &id) && id == 0x07010000) {
+            __OSEnableBarnacle(CHAN_0, EXI_DEV_NET);
         }
     }
 
@@ -565,7 +587,7 @@ BOOL EXILock(EXIChannel chan, u32 dev, EXICallback callback) {
 
     enabled = OSDisableInterrupts();
 
-    if (exi->state & EXI_STATE_LOCKED) {
+    if (exi->state & STATE_LOCKED) {
         if (callback != NULL) {
             for (i = 0; i < exi->numItems; i++) {
                 if (exi->items[i].dev == dev) {
@@ -582,7 +604,7 @@ BOOL EXILock(EXIChannel chan, u32 dev, EXICallback callback) {
         OSRestoreInterrupts(enabled);
         return FALSE;
     } else {
-        exi->state |= EXI_STATE_LOCKED;
+        exi->state |= STATE_LOCKED;
         exi->dev = dev;
         SetExiInterruptMask(chan, exi);
         OSRestoreInterrupts(enabled);
@@ -597,12 +619,12 @@ BOOL EXIUnlock(EXIChannel chan) {
 
     enabled = OSDisableInterrupts();
 
-    if (!(exi->state & EXI_STATE_LOCKED)) {
+    if (!(exi->state & STATE_LOCKED)) {
         OSRestoreInterrupts(enabled);
         return FALSE;
     }
 
-    exi->state &= ~EXI_STATE_LOCKED;
+    exi->state &= ~STATE_LOCKED;
     SetExiInterruptMask(chan, exi);
 
     if (exi->numItems > 0) {
@@ -634,12 +656,12 @@ s32 EXIGetID(EXIChannel chan, u32 dev, u32* out) {
     s32 time;
     BOOL enabled;
 
-    if (chan == EXI_CHAN_0 && dev == EXI_DEV_NET && IDSerialPort1 != 0) {
+    if (chan == CHAN_0 && dev == EXI_DEV_NET && IDSerialPort1 != 0) {
         *out = IDSerialPort1;
         return 1;
     }
 
-    if (chan < EXI_CHAN_2 && dev == EXI_DEV_EXT) {
+    if (chan < CHAN_2 && dev == EXI_DEV_EXT) {
         if (!__EXIProbe(chan)) {
             return 0;
         }
@@ -658,8 +680,8 @@ s32 EXIGetID(EXIChannel chan, u32 dev, u32* out) {
 
     enabled = OSDisableInterrupts();
     ret = !EXILock(chan, dev,
-                   (chan < EXI_CHAN_2 && dev == EXI_DEV_EXT) ? UnlockedHandler
-                                                             : NULL);
+                   (chan < CHAN_2 && dev == EXI_DEV_EXT) ? UnlockedHandler
+                                                         : NULL);
     if (ret == 0) {
         ret = !EXISelect(chan, dev, EXI_FREQ_1MHZ);
         if (ret == 0) {
@@ -675,7 +697,7 @@ s32 EXIGetID(EXIChannel chan, u32 dev, u32* out) {
 
     OSRestoreInterrupts(enabled);
 
-    if (chan < EXI_CHAN_2 && dev == EXI_DEV_EXT) {
+    if (chan < CHAN_2 && dev == EXI_DEV_EXT) {
         EXIDetach(chan);
 
         enabled = OSDisableInterrupts();

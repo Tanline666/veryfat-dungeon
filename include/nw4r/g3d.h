@@ -33,6 +33,7 @@
 #include <nw4r/g3d/scnrfl.h>
 #include <nw4r/g3d/scnroot.h>
 #include <nw4r/g3d/state.h>
+#include <nw4r/g3d/transform.h>
 #include <nw4r/g3d/workmem.h>
 #include <nw4r/g3d/xsi.h>
 

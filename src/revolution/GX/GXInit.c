@@ -373,7 +373,7 @@ void __GXInitGX() {
         pRenderMode = &GXMpal480IntDf;
         break;
     default:
-        GX_ASSERT(FALSE, "GXInit: invalid TV format");
+        GX_ASSERT(FALSE, 1177, "GXInit: invalid TV format");
         pRenderMode = &GXNtsc480IntDf;
         break;
     }

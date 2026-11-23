@@ -8,12 +8,6 @@
 namespace nw4r {
 namespace g3d {
 
-/******************************************************************************
- *
- * AnmObjShp
- *
- ******************************************************************************/
-// Forward declarations
 class AnmObjShpRes;
 
 class AnmObjShp : public AnmObj {
@@ -123,11 +117,10 @@ private:
     NW4R_G3D_RTTI_DECL_DERIVED(AnmObjShpBlend, AnmObjShpNode);
 };
 
-/******************************************************************************
- *
- * AnmObjShpRes
- *
- ******************************************************************************/
+/**
+ * @~english @brief Class that manages shape animation resources.
+ * @~japanese @brief シェイプアニメーションリソースを管理するクラス。
+ */
 class AnmObjShpRes : public AnmObjShp, protected FrameCtrl {
 public:
     static AnmObjShpRes* Construct(MEMAllocator* pAllocator, u32* pSize,

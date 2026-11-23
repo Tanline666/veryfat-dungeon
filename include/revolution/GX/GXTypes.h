@@ -61,11 +61,11 @@ extern GXBool __GXinBegin
 
 #define GX_ASSERT OS_ASSERT
 
-#define GX_ASSERT_BETWEEN_BEGIN_END(s)                                         \
-    OS_ASSERT(!__GXinBegin, "'" #s "' is not allowed between GXBegin/GXEnd")
+#define GX_ASSERT_BETWEEN_BEGIN_END(s, line)                                   \
+    OS_ASSERT(!__GXinBegin, line, "'" #s "' is not allowed between GXBegin/GXEnd")
 #else
-#define GX_ASSERT(exp, ...) ((void)0)
-#define GX_ASSERT_BETWEEN_BEGIN_END(s) ((void)0)
+#define GX_ASSERT(exp, line, ...) ((void)0)
+#define GX_ASSERT_BETWEEN_BEGIN_END(s, line) ((void)0)
 #endif
 
     DECOMP_INLINE void DUMMY_FOR_INDENT(void) {
@@ -75,13 +75,23 @@ extern void __GXInitGX();
 extern void __GXSetTmemConfig(u32 config);
 
 /**
- * Common structs
+ * @~english @brief General GX API struct for representing colours in RGBA
+ * format with 8-bit unsigned integers.
+ * @~japanese @brief 8ビット符号なし整数でRGBA形式のカラーを表現する一般的なGX
+ * APIストラクト。
  */
-
 typedef struct _GXColor {
     u8 r, g, b, a;
 } GXColor;
 
+/**
+ * @~english @brief General GX API struct for representing colours in RGBA
+ * format with 16-bit signed integers.
+ * @~japanese @brief 16ビット符号付き整数でRGBA形式のカラーを表現する一般的なGX
+ * APIストラクト。
+ * @~english @details This ultimately represents 10-bit colours.
+ * @~japanese @details このストラクトは最終的に10ビットカラーを表現する。
+ */
 typedef struct _GXColorS10 {
     s16 r, g, b, a;
 } GXColorS10;
@@ -509,8 +519,8 @@ typedef enum _GXPrimitive {
 } GXPrimitive;
 
 typedef enum _GXProjectionType {
-    GX_PERSPECTIVE,
-    GX_ORTHOGRAPHIC
+    GX_PERSPECTIVE, //!< @~japanese 透視射影
+    GX_ORTHOGRAPHIC //!< @~japanese 正射影
 } GXProjectionType;
 
 typedef enum _GXSpotFn {

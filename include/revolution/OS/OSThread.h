@@ -66,6 +66,15 @@ void OSInitMutexQueue(OSMutexQueue* queue);
 void OSInitThreadQueue(OSThreadQueue* queue);
 struct OSThread* OSGetCurrentThread(void);
 BOOL OSIsThreadTerminated(struct OSThread* thread);
+/**
+ * @~english @brief Suspends thread rescheduling.
+ * @~japanese @brief スレッドのリスケジューリングを一時停止する。
+ * @~english @details Increments the scheduler value by one when called.
+ * @~japanese @details 呼ぶ時にスケジューラ値を1つ増やす。
+ *
+ * @~english @return Previous scheduler value
+ * @~japanese @return 以前のスケジューラ値
+ */
 s32 OSDisableScheduler(void);
 s32 OSEnableScheduler(void);
 s32 __OSGetEffectivePriority(struct OSThread* thread);

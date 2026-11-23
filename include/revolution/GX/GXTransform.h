@@ -35,6 +35,15 @@ typedef enum {
     GX_FIELD_ODD,
 } GXInterlaceField;
 
+/**
+ * @~english @brief Sets the projection matrix.
+ * @~japanese @brief 射影行列を設定する。
+ *
+ * @~english @param proj Constant 4x4 matrix
+ * @~japanese @param proj 定数の4x4行列
+ * @~english @param type Projection type (perspective or orthographic)
+ * @~japanese @param type 射影タイプ（透視か正）
+ */
 void GXSetProjection(const Mtx44 proj, GXProjectionType type);
 void GXSetProjectionv(const f32 proj[GX_PROJECTION_SZ]);
 void GXGetProjectionv(f32 proj[GX_PROJECTION_SZ]);

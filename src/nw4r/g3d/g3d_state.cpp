@@ -865,21 +865,16 @@ public:
         return NULL;
     }
 
-    const math::MTX33* GetViewNrmMtxPtr(u32 id) const {
+    const math::MTX33* GetViewNrmMtxPtr(u32 idx) const {
         if (mpViewNrmMtxArray != NULL) {
-            return &mpViewNrmMtxArray[id];
+            return &mpViewNrmMtxArray[idx];
+        } else {
+            static math::MTX33 m;
+            const math::MTX34* v = GetViewPosMtxPtr(idx);
+            detail::CalcViewNrmMtx(&m, v);
+
+            return &m;
         }
-
-        static math::MTX33 m;
-
-        if (!math::MTX34InvTranspose(&m, GetViewPosMtxPtr(id))) {
-            m._00 = m._11 = m._22 = 1.0f;
-            m._20 = m._21 = 0.0f;
-            m._10 = m._12 = 0.0f;
-            m._01 = m._02 = 0.0f;
-        }
-
-        return &m;
     }
 
 private:
@@ -1448,12 +1443,6 @@ Misc sMisc;
  * G3DState
  *
  ******************************************************************************/
-namespace {
-
-IndMtxOpStd IndMtxOpDefault;
-IndMtxOp* pG3DStateIndMtxOp = &IndMtxOpDefault;
-
-} // namespace
 
 void LoadResMatMisc(const ResMatMisc misc) {
     if (!misc.IsValid()) {
@@ -1829,6 +1818,13 @@ bool GetScnDependentTexMtxFunc(u32 id, ScnDependentTexMtxFuncPtr* pFunc,
 
     return sScnDependentTexMtxFuncTable.GetFunc(id, pFunc, pType);
 }
+
+namespace {
+
+IndMtxOpStd IndMtxOpDefault;
+IndMtxOp* pG3DStateIndMtxOp = &IndMtxOpDefault;
+
+} // namespace
 
 IndMtxOp* GetIndMtxOp() {
     return pG3DStateIndMtxOp;

@@ -223,54 +223,57 @@ bool RPSysResourceManager::IsExist(const char* pPath) {
     return f.open(pPath, GetMultiHandle());
 }
 
-/**
- * @~english @brief Removes a file from the list of decompressed files
- * \~ @note RPSysFile automatically removes itself when it is destroyed.
- *
- * @~english @param pFile File to remove
- */
 void RPSysResourceManager::RemoveFromFileList(RPSysFile* pFile) {
     nw4r::ut::List_Remove(&mResourceLists[EList_FileList], pFile);
 }
 
-/*
 void RPSysResourceManager::LoadStaticArchives() {
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
     EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
 
-    mpStaticCommonArchive =
-        LoadStaticCommonArchive(STATIC_DIR_NAMES[pProjectLocal->getPack()]);
+    std::strcpy(mpPathWork, "Common/");
+    std::strcat(mpPathWork, "HealthStatic/");
+    std::strcat(mpPathWork, "common.carc");
+    u8* pComp = LoadCompressed(mpPathWork, pResHeap);
+    mpStaticCommonArchive = EGG::Archive::mount(pComp, pResHeap);
+    *mpPathWork = NULL;
+    pProjectLocal->appendLocalDirectory(mpPathWork);
 
-    mpStaticLocalArchive =
-        LoadStaticLocalArchive(STATIC_DIR_NAMES[pProjectLocal->getPack()]);
+    std::strcat(mpPathWork, "HealthStatic/");
+    std::strcat(mpPathWork, "local.carc");
+    pComp = LoadCompressed(mpPathWork, pResHeap);
+    mpStaticLocalArchive = EGG::Archive::mount(pComp, pResHeap);
 
-#if defined(PACK_SPORTS)
-    mpAppMiiManager = new (pResHeap) RPSportsAppMiiManager(pResHeap);
-    mpAppMiiManager->LoadResource();
-#endif
+    std::strcpy(mpPathWork, "LayoutCommon/");
+    std::strcat(mpPathWork, "HealthStatic/");
+    std::strcat(mpPathWork, "common.carc");
+    pComp = LoadCompressed(mpPathWork, pResHeap);
+    mpStaticLayoutCommonArchive = EGG::Archive::mount(pComp, pResHeap);
 
-    LoadMessageArchive();
-    LoadFontArchive();
+    std::strcpy(mpPathWork, "Layout");
+    pProjectLocal->appendLocalDirectory(mpPathWork);
+    std::strcat(mpPathWork, "HealthStatic/");
+    std::strcat(mpPathWork, "local.carc");
+    pComp = LoadCompressed(mpPathWork, pResHeap);
+    mpStaticLayoutLocalArchive = EGG::Archive::mount(pComp, pResHeap);
 
-    RPSysKokeshiManager* pKokeshiManager = RP_GET_INSTANCE(RPSysKokeshiManager);
-#if defined(PACK_SPORTS)
-    pKokeshiManager->SetBodyManager(new (pResHeap) RPSportsBodyManager());
-#elif defined(PACK_PARTY)
-    pKokeshiManager->SetBodyManager(new (pResHeap) RPPartyBodyManager());
-#endif
+    std::strcpy(mpPathWork, "Effect/");
+    std::strcat(mpPathWork, "HealthStatic/");
+    std::strcat(mpPathWork, "effect.carc");
+    pComp = LoadCompressed(mpPathWork, pResHeap);
+    mpStaticEffectArchive = EGG::Archive::mount(pComp, pResHeap);
 
-    RP_GET_INSTANCE(RPSysFontManager)->LoadResFonts();
+    std::strcpy(mpPathWork, "Common/HealthKokeshi/common.carc");
+    pComp = LoadCompressed(mpPathWork, pResHeap);
+    mpKokeshiArchive = EGG::Archive::mount(pComp, pResHeap);
+    *mpPathWork = NULL;
+    pProjectLocal->appendLocalDirectory(mpPathWork);
+
+    std::strcat(mpPathWork, "Message/message.carc");
+    pComp = LoadCompressed(mpPathWork, pResHeap);
+    mpMessageArchive = EGG::Archive::mount(pComp, pResHeap);
 }
-    */
 
-/**
- * @~english @brief Loads the specified file and adds it to the resource cache
- * @details If the file has already been cached, this function does nothing.
- *
- * @~english @param pPath File path
- * @~english @param list List that the file should be moved to
- * @~english @param pHeap Heap to use for allocations
- */
 void RPSysResourceManager::LoadCachedFile(const char* pPath, EList list,
                                           EGG::Heap* pHeap) {
     RPSysFile* pFile = FindFile(pPath, EList_FileCache);

@@ -224,16 +224,16 @@ void OSFatal(GXColor textColor, GXColor bgColor, const char* msg) {
     OSDisableInterrupts();
     __OSCallShutdownFunctions(TRUE, OS_SD_EVENT_FATAL);
 
-    EXISetExiCallback(EXI_CHAN_0, NULL);
-    EXISetExiCallback(EXI_CHAN_2, NULL);
-    while (!EXILock(EXI_CHAN_0, EXI_DEV_INT, NULL)) {
-        EXISync(EXI_CHAN_0);
-        EXIDeselect(EXI_CHAN_0);
-        EXIUnlock(EXI_CHAN_0);
+    EXISetExiCallback(CHAN_0, NULL);
+    EXISetExiCallback(CHAN_2, NULL);
+    while (!EXILock(CHAN_0, EXI_DEV_INT, NULL)) {
+        EXISync(CHAN_0);
+        EXIDeselect(CHAN_0);
+        EXIUnlock(CHAN_0);
     }
-    EXIUnlock(EXI_CHAN_0);
+    EXIUnlock(CHAN_0);
 
-    while ((EXI_CHAN_PARAMS[EXI_CHAN_0].cr & EXI_CR_TSTART) == 1) {
+    while ((EXI_CHAN_PARAMS[CHAN_0].cr & EXI_CR_TSTART) == 1) {
         ;
     }
 

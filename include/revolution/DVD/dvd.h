@@ -12,6 +12,14 @@ extern "C" {
 #define DVD_DEVICE_CODE_READ (1 << 15)
 #define MAKE_DVD_DEVICE_CODE(x) (DVD_DEVICE_CODE_READ | (x))
 
+#if defined(DEBUG)
+#define DVD_ASSERT OS_ASSERT
+#define DVD_DEFAULT_ASSERT OS_DEFAULT_ASSERT
+#else
+#define DVD_ASSERT(exp, line, ...) ((void)0)
+#define DVD_DEFAULT_ASSERT(exp, line) ((void)0)
+#endif
+
 // Forward declarations
 typedef struct DVDCommandBlock DVDCommandBlock;
 typedef struct DVDFileInfo DVDFileInfo;
@@ -85,11 +93,15 @@ typedef struct DVDDriveInfo {
 } DVDDriveInfo;
 
 struct DVDFileInfo {
-    DVDCommandBlock block;     // at 0x0
+    DVDCommandBlock cb;        // at 0x0
     u32 offset;                // at 0x30
     u32 size;                  // at 0x34
     DVDAsyncCallback callback; // at 0x38
 };
+
+typedef struct DVDVideoReportKey {
+    u8 data[32];
+} DVDVideoReportKey;
 
 extern volatile u32 __DVDLayoutFormat;
 

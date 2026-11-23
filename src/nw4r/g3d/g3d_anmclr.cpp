@@ -401,7 +401,13 @@ f32 AnmObjMatClrRes::GetFrame() const {
 }
 
 void AnmObjMatClrRes::SetUpdateRate(f32 rate) {
+    NW4R_POINTER_ASSERT(this, 635);
+    NW4R_FLOAT_ASSERT(rate, 636);
+
     SetRate(rate);
+    if (rate == 0.0f && mpResultCache) {
+        UpdateCache();
+    }
 }
 
 f32 AnmObjMatClrRes::GetUpdateRate() const {
@@ -409,6 +415,12 @@ f32 AnmObjMatClrRes::GetUpdateRate() const {
 }
 
 void AnmObjMatClrRes::UpdateFrame() {
+    NW4R_POINTER_ASSERT(this, 659);
+
+    if (GetRate() == 0.0f) {
+        return;
+    }
+
     UpdateFrm();
 
     if (mpResultCache != NULL) {
@@ -416,7 +428,11 @@ void AnmObjMatClrRes::UpdateFrame() {
     }
 }
 
-bool AnmObjMatClrRes::Bind(const ResMdl mdl) {
+bool AnmObjMatClrRes::Bind(const ResMdl resMdl) {
+    NW4R_POINTER_ASSERT(this, 678);
+    NW4R_ASSERT(resMdl.IsValid(), 679);
+    NW4R_ASSERT(int(resMdl.GetResMatNumEntries()) <= mNumBinding, 680);
+
     int numAnim = mRes.GetNumMaterial();
     bool success = false;
 
@@ -426,7 +442,7 @@ bool AnmObjMatClrRes::Bind(const ResMdl mdl) {
         // Seek back from name string to start of ResName
         ResName name(ut::AddOffsetToPtr(pData, pData->name - 4));
 
-        ResMat mat = mdl.GetResMat(name);
+        ResMat mat = resMdl.GetResMat(name);
         if (!mat.IsValid()) {
             continue;
         }

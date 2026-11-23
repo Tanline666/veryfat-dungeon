@@ -79,9 +79,9 @@ DECL_WEAK void VPanic(const char* pFile, int line, const char* pFmt,
 
     //! sp is a reserved name. Using it causes compiler error
     register u32 stackPtr;
-    asm {
+    ASM (
         mr stackPtr, r1;
-    }
+    )
     stackPtr = *((u32*)stackPtr);
 
     OSDisableInterrupts();

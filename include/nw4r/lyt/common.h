@@ -101,7 +101,8 @@ inline void SetVerticalPosition(u8* pPacked, u8 value) {
  * TexCoordAry
  *
  ******************************************************************************/
-typedef math::VEC2 TexCoord[VERTEXCOLOR_MAX];
+typedef math::VEC2 (*TexCoord)[VERTEXCOLOR_MAX];
+typedef const math::VEC2 (*ConstTexCoord)[VERTEXCOLOR_MAX];
 
 class TexCoordAry {
 public:
@@ -120,14 +121,14 @@ public:
         return mNum;
     }
 
-    TexCoord* GetArray() const {
+    ConstTexCoord GetArray() const {
         return mpData;
     }
 
 private:
     u8 mCap; // at 0x0
     u8 mNum; // at 0x1
-    TexCoord* mpData;
+    math::VEC2 (*mpData)[VERTEXCOLOR_MAX];
 };
 
 /******************************************************************************
@@ -162,10 +163,12 @@ void MultipleAlpha(ut::Color* pDst, const ut::Color* pSrc, u8 alpha);
 
 void SetVertexFormat(bool modulate, u8 numCoord);
 
-void DrawQuad(const math::VEC2& rBase, const Size& rSize, u8 num,
-              const TexCoord* pCoords, const ut::Color* pColors);
-void DrawQuad(const math::VEC2& rBase, const Size& rSize, u8 num,
-              const TexCoord* pCoords, const ut::Color* pColors, u8 alpha);
+void DrawQuad(const math::VEC2& basePt, const Size& size, u8 texCoordNum,
+              const math::VEC2 (*texCoords)[VERTEXCOLOR_MAX],
+              const ut::Color* vtxColors);
+void DrawQuad(const math::VEC2& basePt, const Size& size, u8 texCoordNum,
+              const math::VEC2 (*texCoords)[VERTEXCOLOR_MAX],
+              const ut::Color* vtxColors, u8 alpha);
 
 } // namespace detail
 } // namespace lyt

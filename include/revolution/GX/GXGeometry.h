@@ -19,11 +19,19 @@ extern "C" {
  * @~japanese @param verts GXEnd()を呼ぶまでの描画する頂点
  */
 void GXBegin(GXPrimitive prim, GXVtxFmt fmt, u16 verts);
+/**
+ * @~english @brief Function called after drawing GX primitives.
+ * @~japanese @brief GXプリミティブを描画する後に呼ぶ関数。
+ * @~english @details Sets __GXinBegin to FALSE in debug builds and asserts if
+ * it already is. Otherwise, this is a dummy.
+ * @~japanese @details デバッグビルドでは__GXinBeginをFALSEに設定し、既にFALSE
+ * であるかどうかをアサートする。さもなければ、これはダミーです。
+ */
 static void GXEnd(void) {
 #if defined(DEBUG)
     extern GXBool __GXinBegin;
     if (!__GXinBegin) {
-        GX_ASSERT(FALSE, "GXEnd: called without a GXBegin");
+        GX_ASSERT(FALSE, 127, "GXEnd: called without a GXBegin");
     }
     __GXinBegin = GX_FALSE;
 #endif

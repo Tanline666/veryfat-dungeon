@@ -297,7 +297,8 @@ public:
     void setDimming(BOOL dim);
 
     /**
-     * @~english @brief Gets the heap for the resource manager
+     * @~english @brief Gets the heap for the resource manager.
+     * @~japanese @brief リソースマネージャーのヒープを取得する。
      */
     EGG::Heap* getResourceHeap() const {
         return mpResourceHeap;

@@ -7,11 +7,25 @@
 namespace nw4r {
 namespace ut {
 
+/**
+ * @~english @brief Struct for interacting with GXColor objects in C++.
+ * @~japanese @brief C++でGXColorオブジェクトと交流するためのストラクト。
+ */
 struct Color : public GXColor {
 public:
+    /**
+     * @~english @brief Constructor
+     * @~japanese @brief コンストラクタ
+     */
     Color() {
         *this = WHITE;
     }
+    /**
+     * @~english @brief Constructor
+     * @~japanese @brief コンストラクタ
+     *
+     * @param color
+     */
     Color(u32 color) {
         *this = color;
     }
@@ -21,7 +35,10 @@ public:
     Color(const GXColor& rColor) {
         *this = rColor;
     }
-
+    /**
+     * @~english @brief Destructor
+     * @~japanese @brief デストラクタ
+     */
     ~Color() {}
 
     void Set(int red, int green, int blue, int alpha) {

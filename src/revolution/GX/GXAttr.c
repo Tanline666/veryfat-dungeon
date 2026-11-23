@@ -719,7 +719,7 @@ void GXSetArray(GXAttr attr, const void* base, u8 stride) {
 }
 
 void GXInvalidateVtxCache(void) {
-    GX_ASSERT_BETWEEN_BEGIN_END(GXInvalidateVtxCache);
+    GX_ASSERT_BETWEEN_BEGIN_END(GXInvalidateVtxCache, 999);
     GX_WRITE_U8(GX_CP_CMD_TO_OPCODE(0, GX_FIFO_CMD_INVAL_VTX));
 }
 

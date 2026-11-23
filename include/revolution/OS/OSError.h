@@ -10,11 +10,16 @@ extern "C" {
 
 #define OS_ERROR(...) OSPanic(__FILE__, __LINE__, __VA_ARGS__)
 
-#define OS_ASSERT(exp, ...)                                                    \
+#define OS_ASSERT(exp, line, ...)                                              \
     if (!(exp))                                                                \
-    OSPanic(__FILE__, __LINE__, __VA_ARGS__)
+    OSPanic(__FILE__, line, __VA_ARGS__)
 
-#define OS_DEFAULT_ASSERT(exp) OS_ASSERT(exp, "Failed assertion %s", exp)
+#if defined(DEBUG)
+#define OS_DEFAULT_ASSERT(exp, line)                                           \
+    OS_ASSERT(exp, line, "Failed assertion %s", exp)
+#else
+#define OS_DEFAULT_ASSERT(exp, line) ((void)0)
+#endif
 
 typedef enum {
     OS_ERR_SYSTEM_RESET,
@@ -44,7 +49,16 @@ typedef void (*OSErrorHandler)(u8 error, OSContext* ctx, u32 dsisr, u32 dar,
 extern OSErrorHandler __OSErrorTable[OS_ERR_MAX];
 extern u32 __OSFpscrEnableBits;
 
-/* DECL_WEAK */ void OSReport(const char* msg, ...);
+/**
+ * @~english @brief Outputs strings to the serial port.
+ * @~japanese @brief フォーマット文字列へシリアルポートに出力する。
+ * @~english @note Stubbed in the product version.
+ * @~japanese @note 製品版にはダミーです。
+ *
+ * @param msg
+ * @param ...
+ */
+void OSReport(const char* msg, ...);
 void OSVReport(const char* msg, va_list list);
 /* DECL_WEAK */ void OSPanic(const char* file, int line, const char* msg, ...);
 

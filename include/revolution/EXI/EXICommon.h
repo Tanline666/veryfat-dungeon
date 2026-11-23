@@ -9,13 +9,13 @@ extern "C" {
 typedef struct OSContext OSContext;
 
 typedef enum {
-    EXI_STATE_DMA_ACCESS = (1 << 0),
-    EXI_STATE_IMM_ACCESS = (1 << 1),
-    EXI_STATE_SELECTED = (1 << 2),
-    EXI_STATE_ATTACHED = (1 << 3),
-    EXI_STATE_LOCKED = (1 << 4),
+    STATE_DMA_ACCESS = (1 << 0),
+    STATE_IMM_ACCESS = (1 << 1),
+    STATE_SELECTED = (1 << 2),
+    STATE_ATTACHED = (1 << 3),
+    STATE_LOCKED = (1 << 4),
 
-    EXI_STATE_BUSY = EXI_STATE_DMA_ACCESS | EXI_STATE_IMM_ACCESS
+    STATE_BUSY = STATE_DMA_ACCESS | STATE_IMM_ACCESS
 } EXIState;
 
 typedef enum {
@@ -28,7 +28,7 @@ typedef enum {
     EXI_MAX_FREQ
 } EXIFreq;
 
-typedef enum { EXI_CHAN_0, EXI_CHAN_1, EXI_CHAN_2, EXI_MAX_CHAN } EXIChannel;
+typedef enum { CHAN_0, CHAN_1, CHAN_2, MAX_CHAN } EXIChannel;
 
 typedef enum { EXI_DEV_EXT, EXI_DEV_INT, EXI_DEV_NET, EXI_MAX_DEV } EXIDev;
 

@@ -5,6 +5,12 @@
 extern "C" {
 #endif
 
+#if defined(DEBUG)
+#define MTX_ASSERT OS_ASSERT
+#else
+#define MTX_ASSERT(exp, ...) ((void)0)
+#endif
+
 typedef f32 Mtx[3][4];
 //! Inferred from Pane::LoadMtx() in TFP2 DWARF
 typedef f32 (*MtxPtr)[4];

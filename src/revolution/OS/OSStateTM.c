@@ -131,8 +131,7 @@ void __OSShutdownToSBY(void) {
     VI_HW_REGS[VI_DCR] = 0;
 
     // clang-format off
-#line 348
-    OS_ASSERT(StmReady, "Error: The firmware doesn't support shutdown feature.\n");
+    OS_ASSERT(StmReady, 348, "Error: The firmware doesn't support shutdown feature.\n");
     // clang-format on
 
     in_args[0] = 0;
@@ -147,8 +146,7 @@ void __OSHotReset(void) {
     VI_HW_REGS[VI_DCR] = 0;
 
     // clang-format off
-#line 412
-    OS_ASSERT(StmReady, "Error: The firmware doesn't support reboot feature.\n");
+    OS_ASSERT(StmReady, 412, "Error: The firmware doesn't support reboot feature.\n");
     // clang-format on
 
     IOS_Ioctl(StmImDesc, STM_IOCTL_HOT_RESET, StmImInBuf, sizeof(StmImInBuf),
@@ -275,8 +273,7 @@ static s32 __OSStateEventHandler(s32 result, void* arg) {
     OSStateCallback callback;
 
     // clang-format off
-#line 820
-    OS_ASSERT(result == IPC_RESULT_OK, "Error on STM state event handler\n");
+    OS_ASSERT(result == IPC_RESULT_OK, 820, "Error on STM state event handler\n");
     // clang-format on
 
     StmEhRegistered = FALSE;

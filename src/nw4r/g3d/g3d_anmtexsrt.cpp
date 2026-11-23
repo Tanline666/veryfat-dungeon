@@ -309,6 +309,7 @@ const TexSrtAnmResult* AnmObjTexSrtOverride::GetResult(TexSrtAnmResult* pResult,
     }
 
     pResult->flags = 0;
+    pResult->indFlags = 0;
     return pResult;
 }
 
@@ -385,6 +386,10 @@ f32 AnmObjTexSrtRes::GetFrame() const {
 
 void AnmObjTexSrtRes::SetUpdateRate(f32 rate) {
     SetRate(rate);
+
+    if (rate == 0.0f && mpResultCache != NULL) {
+        UpdateCache();
+    }
 }
 
 f32 AnmObjTexSrtRes::GetUpdateRate() const {
@@ -392,6 +397,10 @@ f32 AnmObjTexSrtRes::GetUpdateRate() const {
 }
 
 void AnmObjTexSrtRes::UpdateFrame() {
+    if (GetRate() == 0.0f) {
+        return;
+    }
+
     UpdateFrm();
 
     if (mpResultCache != NULL) {
@@ -424,18 +433,19 @@ bool AnmObjTexSrtRes::Bind(const ResMdl mdl) {
 
 const TexSrtAnmResult* AnmObjTexSrtRes::GetResult(TexSrtAnmResult* pResult,
                                                   u32 idx) {
-    u32 id = mpBinding[idx];
+    u32 anmId = mpBinding[idx];
 
-    if (id & (BINDING_UNDEFINED | BINDING_INVALID)) {
+    if (anmId & (BINDING_UNDEFINED | BINDING_INVALID)) {
         pResult->flags = 0;
+        pResult->indFlags = 0;
         return pResult;
     }
 
     if (mpResultCache != NULL) {
-        return &mpResultCache[id];
+        return &mpResultCache[anmId];
     }
 
-    mRes.GetAnmResult(pResult, id, GetFrm());
+    mRes.GetAnmResult(pResult, anmId, GetFrm());
     return pResult;
 }
 
@@ -479,21 +489,24 @@ void AnmObjTexSrtRes::G3dProc(u32 task, u32 param, void* pInfo) {
  *
  ******************************************************************************/
 void ApplyTexSrtAnmResult(ResTexSrt srt, const TexSrtAnmResult* pResult) {
-    ResTexSrtData& r = srt.ref();
-
-    u32 flags = pResult->flags;
+    ResTexSrtData& data = srt.ref();
+    u32 mdlFlags = data.flag;
+    u32 anmFlags = pResult->flags;
     u32 mask = 0x0F;
+    int idx = 0;
 
-    for (int i = 0; flags != 0;
-         flags >>= TexSrt::NUM_OF_FLAGS, mask <<= 4, i++) {
-
-        if (!(flags & 1)) {
-            continue;
+    while (mdlFlags && anmFlags) {
+        if ((mdlFlags & TexSrt::FLAG_ANM_EXISTS) &&
+            (anmFlags & TexSrt::FLAG_ANM_EXISTS)) {
+            data.texMtxMode = pResult->texMtxMode;
+            data.texSrt[idx] = pResult->srt[idx];
+            data.flag = ((data.flag & ~mask) | (pResult->flags & mask));
         }
 
-        r.texMtxMode = pResult->texMtxMode;
-        r.texSrt[i] = pResult->srt[i];
-        r.flag = (r.flag & ~mask) | (pResult->flags & mask);
+        mdlFlags >>= TexSrt::NUM_OF_FLAGS;
+        anmFlags >>= TexSrt::NUM_OF_FLAGS;
+        mask <<= TexSrt::NUM_OF_FLAGS;
+        ++idx;
     }
 }
 
@@ -512,8 +525,7 @@ void ApplyTexSrtAnmResult(ResTexSrt srt, ResMatIndMtxAndScale ind,
         math::MTX34 mtx;
 
         CalcTexMtx(&mtx, true, pResult->srt[i],
-                   static_cast<TexSrt::Flag>(flags & TexSrt::FLAGSET_IDENTITY),
-                   TexSrtTypedef::TEXMATRIXMODE_MAYA);
+                   static_cast<TexSrt::Flag>(flags & TexSrt::FLAGSET_IDENTITY));
 
         s8 scaleExp;
 

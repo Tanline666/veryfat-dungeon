@@ -462,31 +462,31 @@ void Window::DrawContent(const math::VEC2& rBase,
     // clang-format on
 }
 
-void Window::DrawFrame(const math::VEC2& rBase, const Frame& rFrame,
-                       const WindowFrameSize& rFrameSize, u8 alpha) {
+void Window::DrawFrame(const math::VEC2& basePt, const Frame& frame,
+                       const WindowFrameSize& frameSize, u8 alpha) {
 
-    if (rFrame.pMaterial->GetTextureNum() == 0) {
+    if (frame.pMaterial->GetTextureNum() == 0) {
         return;
     }
 
-    bool useVtxColor = rFrame.pMaterial->SetupGX(
+    bool bUseVtxCol = frame.pMaterial->SetupGX(
         detail::IsModulateVertexColor(NULL, alpha), alpha);
 
-    detail::SetVertexFormat(useVtxColor, 1);
+    detail::SetVertexFormat(bUseVtxCol, 1);
 
-    Size texSize = detail::GetTextureSize(rFrame.pMaterial, 0);
+    Size texSize = detail::GetTextureSize(frame.pMaterial, 0);
     ut::Color vtxColors[VERTEXCOLOR_MAX];
-    detail::TexCoord texCoords[1];
+    math::VEC2 texCds[1][4];
 
-    math::VEC2 point;
-    Size size;
+    math::VEC2 polPt;
+    Size polSize;
 
 #define DRAW_FRAME(FRAME, FLIP)                                                \
-    Get##FRAME##FrameSize(&point, &size, rBase, mSize, rFrameSize);            \
-    Get##FRAME##TexCoord(texCoords[0], size, texSize, FLIP);                   \
+    Get##FRAME##FrameSize(&polPt, &polSize, basePt, mSize, frameSize);         \
+    Get##FRAME##TexCoord(texCds[0], polSize, texSize, FLIP);                   \
                                                                                \
-    detail::DrawQuad(point, size, 1, texCoords,                                \
-                     useVtxColor ? vtxColors : NULL, alpha);
+    detail::DrawQuad(polPt, polSize, 1, texCds, bUseVtxCol ? vtxColors : NULL, \
+                     alpha);
 
     DRAW_FRAME(LT, TEXTUREFLIP_NONE);
     DRAW_FRAME(RT, TEXTUREFLIP_H);
@@ -500,7 +500,7 @@ void Window::DrawFrame4(const math::VEC2& rBase, const Frame* pFrames,
                         const WindowFrameSize& rFrameSize, u8 alpha) {
 
     ut::Color vtxColors[VERTEXCOLOR_MAX];
-    detail::TexCoord texCoords[1];
+    math::VEC2 texCoords[1][4];
 
     math::VEC2 point;
     Size size;
@@ -536,7 +536,7 @@ void Window::DrawFrame8(const math::VEC2& rBase, const Frame* pFrames,
                         const WindowFrameSize& rFrameSize, u8 alpha) {
 
     ut::Color vtxColors[VERTEXCOLOR_MAX];
-    detail::TexCoord texCoords[1];
+    math::VEC2 texCoords[1][4];
 
     Size size;
 

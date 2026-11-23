@@ -40,38 +40,39 @@ bool TestFileHeader(const res::BinaryFileHeader& rHeader, u32 signature) {
 TexCoordAry::TexCoordAry() : mCap(0), mNum(0), mpData(NULL) {}
 
 void TexCoordAry::Free() {
-    if (mpData == NULL) {
-        return;
+    if (mpData) {
+        const u32 coordNum = mCap;
+        Layout::DeleteArray<math::VEC2>(&mpData[0][0],
+                                        VERTEXCOLOR_MAX * coordNum);
+        mpData = NULL;
+
+        mCap = 0;
+        mNum = 0;
     }
-
-    Layout::FreeMemory(mpData);
-    mpData = NULL;
-
-    mCap = 0;
-    mNum = 0;
 }
 
 void TexCoordAry::Reserve(u8 num) {
-    if (mCap >= num) {
-        return;
-    }
+    NW4R_ASSERT(num <= GX_MAX_TEXMAP, 82);
 
-    Free();
+    if (mCap < num) {
+        Free();
 
-    TexCoord* const pCoords =
-        static_cast<TexCoord*>(Layout::AllocMemory(num * sizeof(TexCoord)));
+        const u32 coordNum = num;
+        math::VEC2* const pVecAry =
+            Layout::NewArray<math::VEC2>(VERTEXCOLOR_MAX * coordNum);
 
-    mpData = pCoords;
+        mpData = reinterpret_cast<TexCoord>(pVecAry);
 
-    if (mpData != NULL) {
-        mCap = num;
+        if (mpData) {
+            mCap = num;
+        }
     }
 }
 
 void TexCoordAry::SetSize(u8 num) {
     if (mpData != NULL && num <= mCap) {
         // clang-format off
-        static TexCoord pCoords = {
+        static const math::VEC2 pCoords[] = {
             math::VEC2(0.0f, 0.0f),
             math::VEC2(1.0f, 0.0f),
             math::VEC2(0.0f, 1.0f),
@@ -91,11 +92,12 @@ void TexCoordAry::SetSize(u8 num) {
 
 void TexCoordAry::Copy(const void* pSrc, u8 num) {
     mNum = ut::Max<u8>(mNum, num);
-    const TexCoord* pSrcCoords = static_cast<const TexCoord*>(pSrc);
+    const math::VEC2(*src)[VERTEXCOLOR_MAX] =
+        reinterpret_cast<ConstTexCoord>(pSrc);
 
     for (int j = 0; j < num; j++) {
         for (int i = 0; i < VERTEXCOLOR_MAX; i++) {
-            mpData[j][i] = pSrcCoords[j][i];
+            mpData[j][i] = src[j][i];
         }
     }
 }
@@ -161,60 +163,63 @@ void SetVertexFormat(bool modulate, u8 numCoord) {
     }
 }
 
-void DrawQuad(const math::VEC2& rBase, const Size& rSize, u8 num,
-              const TexCoord* pCoords, const ut::Color* pColors) {
+void DrawQuad(const math::VEC2& basePt, const Size& size, u8 texCoordNum,
+              const math::VEC2 (*texCoords)[VERTEXCOLOR_MAX],
+              const ut::Color* vtxColors) {
 
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     {
-        GXPosition2f32(rBase.x, rBase.y);
-        if (pColors != NULL) {
-            GXColor1u32(pColors[VERTEXCOLOR_LT]);
+        GXPosition2f32(basePt.x, basePt.y);
+        if (vtxColors != NULL) {
+            GXColor1u32(vtxColors[VERTEXCOLOR_LT]);
         }
-        for (int i = 0; i < num; i++) {
-            GXTexCoord2f32(pCoords[i][VERTEXCOLOR_LT].x,
-                           pCoords[i][VERTEXCOLOR_LT].y);
-        }
-
-        GXPosition2f32(rBase.x + rSize.width, rBase.y);
-        if (pColors != NULL) {
-            GXColor1u32(pColors[VERTEXCOLOR_RT]);
-        }
-        for (int i = 0; i < num; i++) {
-            GXTexCoord2f32(pCoords[i][VERTEXCOLOR_RT].x,
-                           pCoords[i][VERTEXCOLOR_RT].y);
+        for (int i = 0; i < texCoordNum; i++) {
+            GXTexCoord2f32(texCoords[i][VERTEXCOLOR_LT].x,
+                           texCoords[i][VERTEXCOLOR_LT].y);
         }
 
-        GXPosition2f32(rBase.x + rSize.width, rBase.y + rSize.height);
-        if (pColors != NULL) {
-            GXColor1u32(pColors[VERTEXCOLOR_RB]);
+        GXPosition2f32(basePt.x + size.width, basePt.y);
+        if (vtxColors != NULL) {
+            GXColor1u32(vtxColors[VERTEXCOLOR_RT]);
         }
-        for (int i = 0; i < num; i++) {
-            GXTexCoord2f32(pCoords[i][VERTEXCOLOR_RB].x,
-                           pCoords[i][VERTEXCOLOR_RB].y);
+        for (int i = 0; i < texCoordNum; i++) {
+            GXTexCoord2f32(texCoords[i][VERTEXCOLOR_RT].x,
+                           texCoords[i][VERTEXCOLOR_RT].y);
         }
 
-        GXPosition2f32(rBase.x, rBase.y + rSize.height);
-        if (pColors != NULL) {
-            GXColor1u32(pColors[VERTEXCOLOR_LB]);
+        GXPosition2f32(basePt.x + size.width, basePt.y - size.height);
+        if (vtxColors != NULL) {
+            GXColor1u32(vtxColors[VERTEXCOLOR_RB]);
         }
-        for (int i = 0; i < num; i++) {
-            GXTexCoord2f32(pCoords[i][VERTEXCOLOR_LB].x,
-                           pCoords[i][VERTEXCOLOR_LB].y);
+        for (int i = 0; i < texCoordNum; i++) {
+            GXTexCoord2f32(texCoords[i][VERTEXCOLOR_RB].x,
+                           texCoords[i][VERTEXCOLOR_RB].y);
+        }
+
+        GXPosition2f32(basePt.x, basePt.y - size.height);
+        if (vtxColors != NULL) {
+            GXColor1u32(vtxColors[VERTEXCOLOR_LB]);
+        }
+        for (int i = 0; i < texCoordNum; i++) {
+            GXTexCoord2f32(texCoords[i][VERTEXCOLOR_LB].x,
+                           texCoords[i][VERTEXCOLOR_LB].y);
         }
     }
     GXEnd();
 }
 
-void DrawQuad(const math::VEC2& rBase, const Size& rSize, u8 num,
-              const TexCoord* pCoords, const ut::Color* pColors, u8 alpha) {
+void DrawQuad(const math::VEC2& basePt, const Size& size, u8 texCoordNum,
+              const math::VEC2 (*texCoords)[VERTEXCOLOR_MAX],
+              const ut::Color* vtxColors, u8 alpha) {
 
-    ut::Color colorWork[VERTEXCOLOR_MAX];
+    ut::Color wkVtxColors[VERTEXCOLOR_MAX];
 
-    if (pColors != NULL) {
-        MultipleAlpha(colorWork, pColors, alpha);
+    if (vtxColors) {
+        MultipleAlpha(wkVtxColors, vtxColors, alpha);
     }
 
-    DrawQuad(rBase, rSize, num, pCoords, pColors ? colorWork : NULL);
+    DrawQuad(basePt, size, texCoordNum, texCoords,
+             vtxColors ? wkVtxColors : NULL);
 }
 
 } // namespace detail

@@ -46,7 +46,8 @@ public:
      * @~english @param pPadInfo Pointer to a struct of WPAD_BUTTON values
      * @~japanese @param pPadInfo WPAD_BUTTON値の構造体へのポインタ
      *
-     * \~ @details pPadInfo is used as the void* argument in ExceptionCallBack_.
+     * @~english @details pPadInfo is used as the void* argument in
+     * ExceptionCallBack_.
      * @~japanese @details pPadInfoがExceptionCallBack_のvoid*引数です。
      */
     static void setPadInfo(const u16* pPadInfo);

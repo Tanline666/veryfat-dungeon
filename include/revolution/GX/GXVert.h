@@ -19,18 +19,51 @@ static inline void GXCmd1u32(u32 ul) {
     WGPIPE.ui = ul;
 }
 
+/**
+ * @~english @brief Sets a vertex's position attribute.
+ * @~japanese @brief 頂点の位置属性を設定する。
+ *
+ * @~english @param x Floating point x-axis
+ * @~japanese @param x 浮動小数点のX座軸
+ * @~english @param y Floating point y-axis
+ * @~japanese @param y 浮動小数点のY座軸
+ * @~english @param z Floating point z-axis
+ * @~japanese @param z 浮動小数点のz座軸
+ */
 static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
     GX_WRITE_F32(x);
     GX_WRITE_F32(y);
     GX_WRITE_F32(z);
 }
 
+/**
+ * @~english @brief Sets a vertex's position attribute.
+ * @~japanese @brief 頂点の位置属性を設定する。
+ *
+ * @~english @param x Unsigned 8-bit integer x-axis
+ * @~japanese @param x 8ビット符号なし整数のX座軸
+ * @~english @param y Unsigned 8-bit integer y-axis
+ * @~japanese @param y 8ビット符号なし整数のY座軸
+ * @~english @param z Unsigned 8-bit integer z-axis
+ * @~japanese @param z 8ビット符号なし整数のZ座軸
+ */
 static inline void GXPosition3u8(u8 x, u8 y, u8 z) {
     GX_WRITE_U8(x);
     GX_WRITE_U8(y);
     GX_WRITE_U8(z);
 }
 
+/**
+ * @~english @brief Sets a vertex's position attribute.
+ * @~japanese @brief 頂点の位置属性を設定する。
+ *
+ * @~english @param x Signed 8-bit integer x-axis
+ * @~japanese @param x 8ビット符号付き整数のX座軸
+ * @~english @param y Signed 8-bit integer y-axis
+ * @~japanese @param y 8ビット符号付き整数のY座軸
+ * @~english @param z Signed 8-bit integer z-axis
+ * @~japanese @param z 8ビット符号付き整数のZ座軸
+ */
 static inline void GXPosition3s8(s8 x, s8 y, s8 z) {
     GX_WRITE_S8(x);
     GX_WRITE_S8(y);
@@ -49,6 +82,15 @@ static inline void GXPosition3s16(s16 x, s16 y, s16 z) {
     WGPIPE.s = z;
 }
 
+/**
+ * @~english @brief Sets a vertex's position attribute.
+ * @~japanese @brief 頂点の位置属性を設定する。
+ *
+ * @~english @param x Floating point x-axis
+ * @~japanese @param x 浮動小数点のX座軸
+ * @~english @param y Floating point y-axis
+ * @~japanese @param y 浮動小数点のY座軸
+ */
 static inline void GXPosition2f32(f32 x, f32 y) {
     GX_WRITE_F32(x);
     GX_WRITE_F32(y);

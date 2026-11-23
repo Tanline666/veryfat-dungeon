@@ -15,8 +15,9 @@ void GXSetFog(GXFogType type, f32 start, f32 end, f32 nearz, f32 farz,
     u32 fsel;
     BOOL ortho;
 
-    GX_ASSERT(farz >= 0, "GXSetFog: The farz should be positive value");
-    GX_ASSERT(farz >= nearz, "GXSetFog: The farz should be larger than nearz");
+    GX_ASSERT(farz >= 0, 154, "GXSetFog: The farz should be positive value");
+    GX_ASSERT(farz >= nearz, 155,
+              "GXSetFog: The farz should be larger than nearz");
 
     fsel = GX_FOG_GET_FSEL(type);
     ortho = GX_FOG_GET_PROJ(type);

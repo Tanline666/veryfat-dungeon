@@ -275,22 +275,28 @@ static void ClearArena(void) DECOMP_DONT_INLINE {
         MemClear(OSGetArenaLo(), (u32)OSGetArenaHi() - (u32)OSGetArenaLo());
     }
     // Region begins after arena begins
-    else if (OSGetArenaLo() < __OSRebootParams.regionStart) {
-        // Region is outside of arena
-        if (OSGetArenaHi() <= __OSRebootParams.regionStart) {
-            MemClear(OSGetArenaLo(), (u32)OSGetArenaHi() - (u32)OSGetArenaLo());
-        }
-        // Region begins in arena
-        else {
-            // Clear arena area before region
-            MemClear(OSGetArenaLo(),
-                     (u32)__OSRebootParams.regionStart - (u32)OSGetArenaLo());
+    else {
+        OS_DEFAULT_ASSERT(__OSRebootParams.regionEnd != NULL, 1061);
 
-            // Region ends inside arena
-            if (OSGetArenaHi() > __OSRebootParams.regionEnd) {
-                // Clear arena area after region
-                MemClear(__OSRebootParams.regionEnd,
-                         (u32)OSGetArenaHi() - (u32)__OSRebootParams.regionEnd);
+        if (OSGetArenaLo() < __OSRebootParams.regionStart) {
+            // Region is outside of arena
+            if (OSGetArenaHi() <= __OSRebootParams.regionStart) {
+                MemClear(OSGetArenaLo(),
+                         (u32)OSGetArenaHi() - (u32)OSGetArenaLo());
+            }
+            // Region begins in arena
+            else {
+                // Clear arena area before region
+                MemClear(OSGetArenaLo(), (u32)__OSRebootParams.regionStart -
+                                             (u32)OSGetArenaLo());
+
+                // Region ends inside arena
+                if (OSGetArenaHi() > __OSRebootParams.regionEnd) {
+                    // Clear arena area after region
+                    MemClear(__OSRebootParams.regionEnd,
+                             (u32)OSGetArenaHi() -
+                                 (u32)__OSRebootParams.regionEnd);
+                }
             }
         }
     }
@@ -309,23 +315,27 @@ static void ClearMEM2Arena(void) DECOMP_DONT_INLINE {
                  (u32)OSGetMEM2ArenaHi() - (u32)OSGetMEM2ArenaLo());
     }
     // Region begins after arena begins
-    else if (OSGetMEM2ArenaLo() < __OSRebootParams.regionStart) {
-        // Region is outside of arena
-        if (OSGetMEM2ArenaHi() <= __OSRebootParams.regionStart) {
-            MemClear(OSGetMEM2ArenaLo(),
-                     (u32)OSGetMEM2ArenaHi() - (u32)OSGetMEM2ArenaLo());
-        }
-        // Region begins in arena
-        else {
-            // Clear arena area before region
-            MemClear(OSGetMEM2ArenaLo(), (u32)__OSRebootParams.regionStart -
-                                             (u32)OSGetMEM2ArenaLo());
-            // Region ends inside arena
-            if (OSGetMEM2ArenaHi() > __OSRebootParams.regionEnd) {
-                // Clear arena area after region
-                MemClear(__OSRebootParams.regionEnd,
-                         (u32)OSGetMEM2ArenaHi() -
-                             (u32)__OSRebootParams.regionEnd);
+    else {
+        OS_DEFAULT_ASSERT(__OSRebootParams.regionEnd != NULL, 1099);
+
+        if (OSGetMEM2ArenaLo() < __OSRebootParams.regionStart) {
+            // Region is outside of arena
+            if (OSGetMEM2ArenaHi() <= __OSRebootParams.regionStart) {
+                MemClear(OSGetMEM2ArenaLo(),
+                         (u32)OSGetMEM2ArenaHi() - (u32)OSGetMEM2ArenaLo());
+            }
+            // Region begins in arena
+            else {
+                // Clear arena area before region
+                MemClear(OSGetMEM2ArenaLo(), (u32)__OSRebootParams.regionStart -
+                                                 (u32)OSGetMEM2ArenaLo());
+                // Region ends inside arena
+                if (OSGetMEM2ArenaHi() > __OSRebootParams.regionEnd) {
+                    // Clear arena area after region
+                    MemClear(__OSRebootParams.regionEnd,
+                             (u32)OSGetMEM2ArenaHi() -
+                                 (u32)__OSRebootParams.regionEnd);
+                }
             }
         }
     }

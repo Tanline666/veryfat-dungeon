@@ -33,11 +33,15 @@ BOOL __DVDPushWaitingQueue(s32 prio, DVDCommandBlock* block) {
 static DVDCommandBlock* PopWaitingQueuePrio(s32 prio) {
     BOOL enabled = OSDisableInterrupts();
 
-    DVDCommandBlock* head = (DVDCommandBlock*)&WaitingQueue[prio];
-    DVDCommandBlock* block = head->next;
+    //! so mwcc doesn't throw a fit
+    DVDCommandBlock* block;
 
-    head->next = block->next;
-    block->next->prev = head;
+    DVDCommandBlock* q = (DVDCommandBlock*)&WaitingQueue[prio];
+    DVD_DEFAULT_ASSERT(q->next != q, 99);
+    block = q->next;
+
+    q->next = block->next;
+    block->next->prev = q;
 
     OSRestoreInterrupts(enabled);
 

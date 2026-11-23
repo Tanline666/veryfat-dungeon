@@ -10,7 +10,7 @@ typedef struct OSScb {
             OSSramEx sramEx;
         };
         u8 block[OS_SRAM_SIZE];
-    };            // at 0x0
+    }; // at 0x0
     u32 pos;      // at 0x40
     BOOL enabled; // at 0x44
     BOOL locked;  // at 0x48
@@ -28,22 +28,22 @@ static BOOL ReadSram(OSScb* scb) {
 
     DCInvalidateRange(scb, OS_SRAM_SIZE);
 
-    if (!EXILock(EXI_CHAN_0, EXI_DEV_INT, NULL)) {
+    if (!EXILock(CHAN_0, EXI_DEV_INT, NULL)) {
         return FALSE;
     }
 
-    if (!EXISelect(EXI_CHAN_0, EXI_DEV_INT, EXI_FREQ_8MHZ)) {
-        EXIUnlock(EXI_CHAN_0);
+    if (!EXISelect(CHAN_0, EXI_DEV_INT, EXI_FREQ_8MHZ)) {
+        EXIUnlock(CHAN_0);
         return FALSE;
     }
 
     imm = 0x20000100;
-    error |= !EXIImm(EXI_CHAN_0, &imm, sizeof(imm), EXI_WRITE, NULL);
-    error |= !EXISync(EXI_CHAN_0);
-    error |= !EXIDma(EXI_CHAN_0, scb->block, OS_SRAM_SIZE, EXI_READ, NULL);
-    error |= !EXISync(EXI_CHAN_0);
-    error |= !EXIDeselect(EXI_CHAN_0);
-    EXIUnlock(EXI_CHAN_0);
+    error |= !EXIImm(CHAN_0, &imm, sizeof(imm), EXI_WRITE, NULL);
+    error |= !EXISync(CHAN_0);
+    error |= !EXIDma(CHAN_0, scb->block, OS_SRAM_SIZE, EXI_READ, NULL);
+    error |= !EXISync(CHAN_0);
+    error |= !EXIDeselect(CHAN_0);
+    EXIUnlock(CHAN_0);
 
     return error == FALSE;
 }
@@ -62,21 +62,21 @@ static BOOL WriteSram(const void* src, u32 pos, s32 size) {
     u32 imm;
     BOOL error = FALSE;
 
-    if (!EXILock(EXI_CHAN_0, EXI_DEV_INT, WriteSramCallback)) {
+    if (!EXILock(CHAN_0, EXI_DEV_INT, WriteSramCallback)) {
         return FALSE;
     }
 
-    if (!EXISelect(EXI_CHAN_0, EXI_DEV_INT, EXI_FREQ_8MHZ)) {
-        EXIUnlock(EXI_CHAN_0);
+    if (!EXISelect(CHAN_0, EXI_DEV_INT, EXI_FREQ_8MHZ)) {
+        EXIUnlock(CHAN_0);
         return FALSE;
     }
 
     imm = pos * 0x40 + 0x100 | 0xA0000000;
-    error |= !EXIImm(EXI_CHAN_0, &imm, sizeof(imm), EXI_WRITE, NULL);
-    error |= !EXISync(EXI_CHAN_0);
-    error |= !EXIImmEx(EXI_CHAN_0, (void*)src, size, EXI_WRITE);
-    error |= !EXIDeselect(EXI_CHAN_0);
-    EXIUnlock(EXI_CHAN_0);
+    error |= !EXIImm(CHAN_0, &imm, sizeof(imm), EXI_WRITE, NULL);
+    error |= !EXISync(CHAN_0);
+    error |= !EXIImmEx(CHAN_0, (void*)src, size, EXI_WRITE);
+    error |= !EXIDeselect(CHAN_0);
+    EXIUnlock(CHAN_0);
 
     return error == FALSE;
 }
@@ -168,22 +168,22 @@ BOOL __OSReadROM(void* dst, s32 size, const void* src) {
 
     DCInvalidateRange(dst, size);
 
-    if (!EXILock(EXI_CHAN_0, EXI_DEV_INT, NULL)) {
+    if (!EXILock(CHAN_0, EXI_DEV_INT, NULL)) {
         return FALSE;
     }
 
-    if (!EXISelect(EXI_CHAN_0, EXI_DEV_INT, EXI_FREQ_8MHZ)) {
-        EXIUnlock(EXI_CHAN_0);
+    if (!EXISelect(CHAN_0, EXI_DEV_INT, EXI_FREQ_8MHZ)) {
+        EXIUnlock(CHAN_0);
         return FALSE;
     }
 
     imm = (u32)src << 6;
-    error |= !EXIImm(EXI_CHAN_0, &imm, sizeof(imm), EXI_WRITE, NULL);
-    error |= !EXISync(EXI_CHAN_0);
-    error |= !EXIDma(EXI_CHAN_0, dst, size, EXI_READ, NULL);
-    error |= !EXISync(EXI_CHAN_0);
-    error |= !EXIDeselect(EXI_CHAN_0);
-    EXIUnlock(EXI_CHAN_0);
+    error |= !EXIImm(CHAN_0, &imm, sizeof(imm), EXI_WRITE, NULL);
+    error |= !EXISync(CHAN_0);
+    error |= !EXIDma(CHAN_0, dst, size, EXI_READ, NULL);
+    error |= !EXISync(CHAN_0);
+    error |= !EXIDeselect(CHAN_0);
+    EXIUnlock(CHAN_0);
 
     return error == FALSE;
 }
@@ -242,22 +242,22 @@ BOOL __OSGetRTCFlags(u32* out) {
     u32 imm;
     BOOL error = FALSE;
 
-    if (!EXILock(EXI_CHAN_0, EXI_DEV_INT, NULL)) {
+    if (!EXILock(CHAN_0, EXI_DEV_INT, NULL)) {
         return FALSE;
     }
 
-    if (!EXISelect(EXI_CHAN_0, EXI_DEV_INT, EXI_FREQ_8MHZ)) {
-        EXIUnlock(EXI_CHAN_0);
+    if (!EXISelect(CHAN_0, EXI_DEV_INT, EXI_FREQ_8MHZ)) {
+        EXIUnlock(CHAN_0);
         return FALSE;
     }
 
     imm = 0x21000800;
-    error |= !EXIImm(EXI_CHAN_0, &imm, sizeof(imm), EXI_WRITE, NULL);
-    error |= !EXISync(EXI_CHAN_0);
-    error |= !EXIImm(EXI_CHAN_0, &imm, sizeof(imm), EXI_READ, NULL);
-    error |= !EXISync(EXI_CHAN_0);
-    error |= !EXIDeselect(EXI_CHAN_0);
-    EXIUnlock(EXI_CHAN_0);
+    error |= !EXIImm(CHAN_0, &imm, sizeof(imm), EXI_WRITE, NULL);
+    error |= !EXISync(CHAN_0);
+    error |= !EXIImm(CHAN_0, &imm, sizeof(imm), EXI_READ, NULL);
+    error |= !EXISync(CHAN_0);
+    error |= !EXIDeselect(CHAN_0);
+    EXIUnlock(CHAN_0);
 
     *out = imm;
     return error == FALSE;
@@ -268,22 +268,22 @@ BOOL __OSClearRTCFlags(void) {
     u32 flags = 0;
     BOOL error = FALSE;
 
-    if (!EXILock(EXI_CHAN_0, EXI_DEV_INT, NULL)) {
+    if (!EXILock(CHAN_0, EXI_DEV_INT, NULL)) {
         return FALSE;
     }
 
-    if (!EXISelect(EXI_CHAN_0, EXI_DEV_INT, EXI_FREQ_8MHZ)) {
-        EXIUnlock(EXI_CHAN_0);
+    if (!EXISelect(CHAN_0, EXI_DEV_INT, EXI_FREQ_8MHZ)) {
+        EXIUnlock(CHAN_0);
         return FALSE;
     }
 
     imm = 0xA1000800;
-    error |= !EXIImm(EXI_CHAN_0, &imm, sizeof(imm), EXI_WRITE, NULL);
-    error |= !EXISync(EXI_CHAN_0);
-    error |= !EXIImm(EXI_CHAN_0, &flags, sizeof(flags), EXI_WRITE, NULL);
-    error |= !EXISync(EXI_CHAN_0);
-    error |= !EXIDeselect(EXI_CHAN_0);
-    EXIUnlock(EXI_CHAN_0);
+    error |= !EXIImm(CHAN_0, &imm, sizeof(imm), EXI_WRITE, NULL);
+    error |= !EXISync(CHAN_0);
+    error |= !EXIImm(CHAN_0, &flags, sizeof(flags), EXI_WRITE, NULL);
+    error |= !EXISync(CHAN_0);
+    error |= !EXIDeselect(CHAN_0);
+    EXIUnlock(CHAN_0);
 
     return error == FALSE;
 }

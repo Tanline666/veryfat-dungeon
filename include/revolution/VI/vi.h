@@ -66,15 +66,30 @@ VIRetraceCallback VISetPreRetraceCallback(VIRetraceCallback callback);
 VIRetraceCallback VISetPostRetraceCallback(VIRetraceCallback callback);
 
 void VIInit(void);
+/**
+ * @~english @brief Waits until the next vertical retrace occurs.
+ * @~japanese @brief 次の垂直リトレースが発生するまで待機する。
+ */
 void VIWaitForRetrace(void);
 
 void VIConfigure(const GXRenderModeObj* rmo);
 void VIConfigurePan(u16 x, u16 y, u16 w, u16 h);
+/**
+ * @~english @brief Refreshes VI settings when they are changed.
+ * @~japanese @brief VI設定を変更する時にリフレッシュする。
+ */
 void VIFlush(void);
 
 void VISetNextFrameBuffer(void* fb);
 void* VIGetCurrentFrameBuffer(void);
 
+/**
+ * @~english @brief Blacks out the screen if black is TRUE.
+ * @~japanese @brief blackがTRUEであれば画面をブラックアウトする。
+ *
+ * @~english @param black Whether to black out the screen
+ * @~japanese @param black 画面をブラックアウトするかどうか
+ */
 void VISetBlack(BOOL black);
 s32 VIGetRetraceCount(void);
 

@@ -100,7 +100,6 @@ void Frustum::CalcMtxPerspective_(nw4r::math::MTX44* pMtx) const {
 }
 
 void Frustum::GetOrthographicParam_(nw4r::math::MTX44* pMtx) const {
-#line 267
     EGG_ASSERT(pMtx);
 
     f32 t, b, l, r;

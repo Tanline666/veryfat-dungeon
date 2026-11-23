@@ -15,7 +15,7 @@ void RPGrpShadowTexture::Replace(RPGrpModel* pModel, const char* pName, ...) {
     std::va_list list;
     va_start(list, pName);
 
-    // @bug Unsafe string operations
+    //! @bug Unsafe string operations
 #if defined(BUG_FIX)
     std::vsnprintf(buffer, sizeof(buffer), pName, list);
 #else

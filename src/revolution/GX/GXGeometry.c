@@ -129,8 +129,10 @@ void __GXSetDirtyState(void) {
 }
 
 void GXBegin(GXPrimitive prim, GXVtxFmt fmt, u16 verts) {
-    GX_ASSERT((fmt < GX_MAX_VTXFMT), "GXBegin: Format Index is out of range");
-    GX_ASSERT(!__GXinBegin, "GXBegin: called inside another GXBegin/GXEnd");
+    GX_ASSERT((fmt < GX_MAX_VTXFMT), 368,
+              "GXBegin: Format Index is out of range");
+    GX_ASSERT(!__GXinBegin, 369,
+              "GXBegin: called inside another GXBegin/GXEnd");
 
     if (gxdt->gxDirtyFlags != 0) {
         __GXSetDirtyState();
@@ -165,7 +167,7 @@ void __GXSendFlushPrim(void) {
 }
 
 void GXSetLineWidth(u8 width, u32 offset) {
-    GX_ASSERT_BETWEEN_BEGIN_END(GXSetLineWidth);
+    GX_ASSERT_BETWEEN_BEGIN_END(GXSetLineWidth, 447);
     GX_BP_SET_LINEPTWIDTH_LINESZ(gxdt->linePtWidth, width);
     GX_BP_SET_LINEPTWIDTH_LINEOFS(gxdt->linePtWidth, offset);
     GX_BP_LOAD_REG(gxdt->linePtWidth);
@@ -173,7 +175,7 @@ void GXSetLineWidth(u8 width, u32 offset) {
 }
 
 void GXSetPointSize(u8 size, u32 offset) {
-    GX_ASSERT_BETWEEN_BEGIN_END(GXSetPointSize);
+    GX_ASSERT_BETWEEN_BEGIN_END(GXSetPointSize, 491);
     GX_BP_SET_LINEPTWIDTH_POINTSZ(gxdt->linePtWidth, size);
     GX_BP_SET_LINEPTWIDTH_POINTOFS(gxdt->linePtWidth, offset);
     GX_BP_LOAD_REG(gxdt->linePtWidth);
@@ -181,8 +183,8 @@ void GXSetPointSize(u8 size, u32 offset) {
 }
 
 void GXEnableTexOffsets(GXTexCoordID id, GXBool lineOfs, GXBool pointOfs) {
-    GX_ASSERT_BETWEEN_BEGIN_END(GXEnableTexOffsets);
-    GX_ASSERT((id < GX_MAX_TEXCOORD),
+    GX_ASSERT_BETWEEN_BEGIN_END(GXEnableTexOffsets, 536);
+    GX_ASSERT((id < GX_MAX_TEXCOORD), 538,
               "GXEnableTexOffsets: Invalid coordinate Id");
 
     GX_BP_SET_SU_SIZE_USELINEOFS(gxdt->txcRegs[id], lineOfs);
@@ -193,7 +195,7 @@ void GXEnableTexOffsets(GXTexCoordID id, GXBool lineOfs, GXBool pointOfs) {
 
 void GXSetCullMode(GXCullMode mode) {
     GXCullMode bits;
-    GX_ASSERT_BETWEEN_BEGIN_END(GXSetCullMode);
+    GX_ASSERT_BETWEEN_BEGIN_END(GXSetCullMode, 564);
 #if defined(DEBUG)
     switch (mode) {
     case GX_CULL_FRONT:
@@ -224,7 +226,7 @@ void GXGetCullMode(GXCullMode* out) {
 
 void GXSetCoPlanar(GXBool coplanar) {
     u32 reg;
-    GX_ASSERT_BETWEEN_BEGIN_END(GXSetCoPlanar);
+    GX_ASSERT_BETWEEN_BEGIN_END(GXSetCoPlanar, 620);
 
     GX_BP_SET_GENMODE_COPLANAR(gxdt->genMode, coplanar);
 

@@ -54,8 +54,25 @@ extern u32 __OSLastInterruptSrr0;
 extern s16 __OSLastInterrupt;
 extern s64 __OSLastInterruptTime;
 
+/**
+ * @~english @brief Disables external interrupts and decrementer exceptions.
+ * @~japanese @brief 外部割り込みとデクリメンタ例外を禁止する。
+ *
+ * @~english @return FALSE if interrupts were already disabled
+ * @~japanese @return 割り込みは既に禁止されていた場合にはFALSE
+ */
 BOOL OSDisableInterrupts(void);
 BOOL OSEnableInterrupts(void);
+/**
+ * @~english @brief Restores the previous interrupt state.
+ * @~japanese @brief 以前の割り込み状態に戻す。
+ *
+ * @~english @param status Result of OSDisableInterrupts() or
+ * OSEnableInterrupts()
+ * @~japanese @param status OSDisableInterrupts()かOSEnableInterrupts()の結果
+ * @~english @return Previous state
+ * @~japanese @return 以前の状態
+ */
 BOOL OSRestoreInterrupts(BOOL status);
 
 OSInterruptHandler __OSSetInterruptHandler(OSInterruptType type,

@@ -98,6 +98,17 @@ void KPADSetAccParam(s32 chan, f32 playRadius, f32 sensitivity);
 
 void KPADSetSensorHeight(s32 chan, f32 level);
 
+/**
+ * @~english @brief Reads the KPADStatus data for each controller channel.
+ * @~japanese @brief コントローラチャンネル毎にKPADStatusデータを読み込む。
+ *
+ * @~english @param chan Controller channel
+ * @~japanese @param chan コントローラチャンネル
+ * @~english @param pSamples Pointer to KPADStatus object
+ * @~japanese @param pSamples KPADStatusオブジェクトへのポインタ
+ * @param numSamples
+ * @return s32
+ */
 s32 KPADRead(s32 chan, KPADStatus* pSamples, s32 numSamples);
 s32 KPADReadEx(s32 chan, KPADStatus* pSamples, s32 numSamples, s32* pErr);
 

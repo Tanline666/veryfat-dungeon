@@ -9,14 +9,14 @@
 extern "C" {
 #endif
 
-char* strcpy(char*, const char*);
-char* strncpy(char*, const char*, size_t);
+char* strcpy(char* dst, const char* src);
+char* strncpy(char* dst, const char* src, size_t n);
 
 char* strcat(char*, const char*);
 char* strncat(char*, const char*, size_t);
 
-int strcmp(const char*, const char*);
-int strncmp(const char*, const char*, size_t);
+int strcmp(const char* str1, const char* str2);
+int strncmp(const char* str1, const char* str2, size_t n);
 
 char* strchr(const char*, int);
 char* strstr(const char*, const char*);

@@ -47,9 +47,9 @@ public:
 
 private:
     //! Active sound handle
-    nw4r::snd::SoundHandle mSoundHandle; // at 0x6A4
+    nw4r::snd::SoundHandle mSoundHandle; // at 0x6B4
     //! Whether the sound archive has been setup
-    bool mIsInitialized; // at 0x6A8
+    bool mIsInitialized; // at 0x6B8
 };
 
 //! @}

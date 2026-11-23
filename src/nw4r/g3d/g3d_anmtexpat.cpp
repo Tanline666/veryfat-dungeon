@@ -384,6 +384,10 @@ f32 AnmObjTexPatRes::GetFrame() const {
 
 void AnmObjTexPatRes::SetUpdateRate(f32 rate) {
     SetRate(rate);
+
+    if (rate == 0.0f && mpResultCache) {
+        UpdateCache();
+    }
 }
 
 f32 AnmObjTexPatRes::GetUpdateRate() const {
@@ -391,6 +395,10 @@ f32 AnmObjTexPatRes::GetUpdateRate() const {
 }
 
 void AnmObjTexPatRes::UpdateFrame() {
+    if (GetRate() == 0.f) {
+        return;
+    }
+
     UpdateFrm();
 
     if (mpResultCache != NULL) {

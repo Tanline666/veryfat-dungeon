@@ -145,7 +145,7 @@ RPSndAudioMgr::openArchiveRP(const char* pPath, nw4r::snd::SoundHeap* pHeap,
         return &getPlayer();
     }
 
-    // @bug Unsafe string operations
+    //! @bug Unsafe string operations
 #if defined(BUG_FIX)
     std::strncpy(mArchivePath, pPath, ARRAY_SIZE(mArchivePath));
 #else
@@ -324,17 +324,7 @@ void RPSndAudioMgr::calc() {
         }
 
         if (mFanfareLength == 0) {
-            RPSysSceneCreator::EPackID pack =
-                RP_GET_INSTANCE(RPSysProjectLocal)->getPack();
-
-            if (pack == RPSysSceneCreator::EPackID_PartyPack) {
-                setBgmVolume(1.0f, 80);
-                setStreamVolume(1.0f, 80);
-            } else if (pack == RPSysSceneCreator::EPackID_SportsPack) {
-                setStreamVolume(1.0f, 72);
-            } else if (pack == RPSysSceneCreator::EPackID_HealthPack) {
-                setStreamVolume(1.0f, 72);
-            }
+            setStreamVolume(1.0f, 72);
         }
     }
 
@@ -444,17 +434,7 @@ void RPSndAudioMgr::configureMiniGame(s32 cameraNum) {
  * @~english @param frames Fade out length
  */
 void RPSndAudioMgr::fadeOutAllSound(u16 frames) {
-    RPSysSceneCreator::EPackID pack =
-        RP_GET_INSTANCE(RPSysProjectLocal)->getPack();
-
-    if (pack == RPSysSceneCreator::EPackID_MusicPack) {
-        return;
-    }
-
-    if (pack == RPSysSceneCreator::EPackID_HealthPack) {
-        return;
-    }
-
+    //! Might actually be stubbed
     setArcVolume(0.0f, frames);
 }
 

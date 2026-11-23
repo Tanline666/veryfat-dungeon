@@ -4,7 +4,7 @@
 static f32 Unit01[] = {0.0f, 1.0f};
 
 void C_MTXIdentity(Mtx m) {
-    OS_ASSERT(m != NULL, "MtxIdentity():  NULL Mtx 'm' ");
+    MTX_ASSERT(m != NULL, 203, "MtxIdentity():  NULL Mtx 'm' ");
 
     m[0][0] = 1.0f;
     m[0][1] = 0.0f;
@@ -42,8 +42,8 @@ void PSMTXIdentity(register Mtx m) {
 
 void C_MTXCopy(const Mtx src, Mtx dst) {
     //! @bug Wrong type names
-    OS_ASSERT((src != 0), "MTXCopy():  NULL MtxPtr 'src' ");
-    OS_ASSERT((dst != 0), "MTXCopy():  NULL MtxPtr 'dst'" );
+    MTX_ASSERT((src != 0), 264, "MTXCopy():  NULL MtxPtr 'src' ");
+    MTX_ASSERT((dst != 0), 265, "MTXCopy():  NULL MtxPtr 'dst'");
 
     if (src == dst) {
         return;
@@ -91,9 +91,9 @@ void C_MTXConcat(const Mtx a, const Mtx b, Mtx ab) {
     MtxPtr m;
 
     //! @bug Wrong type names
-    OS_ASSERT((a != 0), "MTXConcat():  NULL MtxPtr 'a'  ");
-    OS_ASSERT((b != 0), "MTXConcat():  NULL MtxPtr 'b'  ");
-    OS_ASSERT((ab != 0), "MTXConcat():  NULL MtxPtr 'ab'  ");
+    OS_ASSERT((a != 0), 338, "MTXConcat():  NULL MtxPtr 'a'  ");
+    OS_ASSERT((b != 0), 339, "MTXConcat():  NULL MtxPtr 'b'  ");
+    OS_ASSERT((ab != 0), 340, "MTXConcat():  NULL MtxPtr 'ab'  ");
 
     if ((ab == a) || (ab == b)) {
         m = tmp;

@@ -4,13 +4,13 @@ static BOOL Enabled = FALSE;
 static BOOL BarnacleEnabled = FALSE;
 
 static u32 Dev = EXI_DEV_EXT;
-static EXIChannel Chan = EXI_CHAN_0;
+static EXIChannel Chan = CHAN_0;
 
 static BOOL ProbeBarnacle(EXIChannel chan, u32 dev, u32* id) {
     BOOL error;
     u32 cmd;
 
-    if (chan != EXI_CHAN_2 && dev == EXI_DEV_EXT) {
+    if (chan != CHAN_2 && dev == EXI_DEV_EXT) {
         if (!EXIAttach(chan, NULL)) {
             return FALSE;
         }
@@ -38,7 +38,7 @@ _unlock:
     EXIUnlock(chan);
 
 _detach:
-    if (chan != EXI_CHAN_2 && dev == EXI_DEV_EXT) {
+    if (chan != CHAN_2 && dev == EXI_DEV_EXT) {
         EXIDetach(chan);
     }
 

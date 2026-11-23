@@ -98,7 +98,9 @@ public:
     }
 
     static void* AllocMemory(u32 size) {
-        return MEMAllocFromAllocator(mspAllocator, size);
+        void* const pMem = MEMAllocFromAllocator(mspAllocator, size);
+        NW4R_WARNING(pMem, 73, "can't alloc memory.");
+        return pMem;
     }
     static void FreeMemory(void* pBlock) {
         MEMFreeToAllocator(mspAllocator, pBlock);
@@ -109,7 +111,11 @@ public:
     template <typename TObj, typename TParam1, typename TParam2>
     static TObj* NewObj(TParam1 param1, TParam2 param2);
 
+    template <typename TObj> static TObj* NewArray(u32 num);
+
     template <typename TObj> static void DeleteObj(TObj* pObj);
+
+    template <typename TObj> static void DeleteArray(TObj objAry[], u32 num);
 
 protected:
     static const u32 SIGNATURE_TEXTURELIST = FOURCC('t', 'x', 'l', '1');
@@ -161,10 +167,33 @@ TObj* Layout::NewObj(TParam1 param1, TParam2 param2) {
     return NULL;
 }
 
+template <typename TObj> TObj* Layout::NewArray(u32 num) {
+    void* pMem = AllocMemory(sizeof(TObj) * num);
+    if (!pMem) {
+        return NULL;
+    }
+    TObj* const objAry = static_cast<TObj*>(pMem);
+
+    for (u32 i = 0; i < num; ++i) {
+        new (&objAry[i]) TObj();
+    }
+
+    return objAry;
+}
+
 template <typename TObj> void Layout::DeleteObj(TObj* pObj) {
     if (pObj) {
         pObj->~TObj();
         FreeMemory(pObj);
+    }
+}
+
+template <typename TObj> void Layout::DeleteArray(TObj objAry[], u32 num) {
+    if (objAry) {
+        for (u32 i = 0; i < num; ++i) {
+            objAry[i].~TObj();
+        }
+        FreeMemory(objAry);
     }
 }
 
@@ -209,6 +238,7 @@ TObj* CreateObject(TParam1 param1, TParam2 param2) {
 }
 
 } // namespace
+
 } // namespace lyt
 } // namespace nw4r
 

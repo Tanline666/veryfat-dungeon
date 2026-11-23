@@ -116,10 +116,13 @@ public:
     bool IsExist(const char* pPath);
 
     /**
-     * @~english @brief Removes a file from the list of decompressed files
-     * \~ @note RPSysFile automatically removes itself when it is destroyed.
+     * @~english @brief Removes a file from the list of decompressed files.
+     * @~japanese @brief 展開したファイルのリストから1つのファイルを取り除く。
+     * @~english @note RPSysFile automatically removes itself when it is
+     * destroyed.
      *
      * @~english @param pFile File to remove
+     * @~japanese @param pFile 取り除くファイル
      */
     void RemoveFromFileList(RPSysFile* pFile);
 
@@ -130,12 +133,19 @@ public:
 
     /**
      * @~english @brief Loads the specified file and adds it to the resource
-     * cache
-     * @details If the file has already been cached, this function does nothing.
+     * cache.
+     * @~japanese @brief
+     * 指定したファイルを読み込むとリソースキャッシュに追加する。
+     * @~english @details If the file has already been cached, this function
+     * does nothing.
+     * @~japanese @details ファイルは既にキャッシュした場合には何をしてない。
      *
      * @~english @param pPath File path
+     * @~japanese @param pPath ファイルのパス
      * @~english @param list List that the file should be moved to
+     * @~japanese @param list ファイルを追加されるリスト
      * @~english @param pHeap Heap to use for allocations
+     * @~japanese @param pHeap アロケート用のヒープ
      */
     void LoadCachedFile(const char* pPath, EList list, EGG::Heap* pHeap);
 
@@ -254,7 +264,7 @@ public:
      * this pack
      */
     EGG::Archive* GetStaticLayoutArchive() const {
-        return mpStaticLayoutArchive;
+        return mpStaticLayoutCommonArchive;
     }
 
     /**
@@ -333,25 +343,29 @@ private:
     //! Resource lists
     nw4r::ut::List mResourceLists[EList_Max]; // at 0x4
 
-    //! Work buffer for building filepaths
-    char* mpPathWork; // at 0x1C
+    //! Extra handle for opening files outside the DVD
+    EGG::Archive* mpMultiHandle; // at 0x1C
+    EGG::Archive* UNK_0x20;
+    EGG::Archive* UNK_0x24;
 
-    //! Archive containing all kokeshi assets
-    EGG::Archive* mpKokeshiArchive; // at 0x20
-    //! Archive containing all message data
-    EGG::Archive* mpMessageArchive; // at 0x24
+    //! Work buffer for building filepaths
+    char* mpPathWork; // at 0x28
+
+    EGG::Archive* mpKokeshiArchive; // at 0x2C
+    EGG::Archive* mpMessageArchive; // at 0x30
     //! Archive containing all font data
-    EGG::Archive* mpFontArchive; // at 0x28
+    EGG::Archive* mpFontArchive; // at 0x34
 
     //! Archive containing static common assets for this pack
-    EGG::Archive* mpStaticCommonArchive; // at 0x2C
+    EGG::Archive* mpStaticCommonArchive; // at 0x38
     //! Archive containing static locale assets for this pack
-    EGG::Archive* mpStaticLocalArchive; // at 0x30
-    //! Archive containing static layout assets for this pack
-    EGG::Archive* mpStaticLayoutArchive; // at 0x34
+    EGG::Archive* mpStaticLocalArchive; // at 0x3C
+    //! Archive containing static common layout assets for this pack
+    EGG::Archive* mpStaticLayoutCommonArchive; // at 0x40
+    //! Archive containing static local layout assets for this pack
+    EGG::Archive* mpStaticLayoutLocalArchive; // at 0x44
 
-    //! Extra handle for opening files outside the DVD
-    void* mpMultiHandle; // at 0x38
+    EGG::Archive* mpStaticEffectArchive; // at 0x48
 };
 
 //! @}

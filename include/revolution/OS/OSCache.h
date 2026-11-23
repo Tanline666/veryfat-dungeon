@@ -14,6 +14,15 @@ extern "C" {
 
 void DCEnable(void);
 void DCInvalidateRange(const void* buf, u32 len);
+/**
+ * @~english @brief Flushes the specified data cache region.
+ * @~japanese @brief データキャッシュの指定した領域をフラッシュする。
+ *
+ * @~english @param buf Start address of region
+ * @~japanese @param buf 領域の先頭アドレス
+ * @~english @param len Region length
+ * @~japanese @param len 領域の長さ
+ */
 void DCFlushRange(const void* buf, u32 len);
 void DCStoreRange(const void* buf, u32 len);
 void DCFlushRangeNoSync(const void* buf, u32 len);

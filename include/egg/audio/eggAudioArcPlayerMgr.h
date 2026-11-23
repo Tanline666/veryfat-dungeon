@@ -141,12 +141,12 @@ protected:
     nw4r::snd::MemorySoundArchive mMemorySoundArchive; // at 0x374
 
     nw4r::snd::SoundArchivePlayer mSoundArchivePlayer; // at 0x4C4
-    nw4r::snd::SoundArchivePlayer* mPlayer;            // at 0x5A4
+    nw4r::snd::SoundArchivePlayer* mPlayer;            // at 0x5B0
 
-    nw4r::snd::SoundHeap* mSoundHeap; // at 0x5A8
-    SARC_STORAGE mStorage;            // at 0x5AC
-    u32 mStreamBlocks;                // at 0x5B0
-    void* UNK_0x5B4;
+    nw4r::snd::SoundHeap* mSoundHeap; // at 0x5B4
+    SARC_STORAGE mStorage;            // at 0x5B8
+    u32 mStreamBlocks;                // at 0x5BC
+    void* UNK_0x5C0;
 };
 
 }; // namespace EGG

@@ -271,10 +271,9 @@ u16 AXGetAuxCReturnVolume(void) {
 }
 
 void AXSetMasterVolume(u16 volume) {
-#if defined(DEBUG)
     //! Code appears to use raw value of AX_MAX_VOLUME if TFP2 is an indication
-    OS_DEFAULT_ASSERT(volume <= 0x8000);
-#endif
+    OS_DEFAULT_ASSERT(volume <= 0x8000, 535);
+
     if (volume > AX_MAX_VOLUME) {
         volume = AX_MAX_VOLUME;
     }

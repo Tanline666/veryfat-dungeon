@@ -156,15 +156,14 @@ void DvdFileStream::Seek(s32 offset, u32 origin) {
 }
 
 void DvdFileStream::Cancel() {
-    DVDCancel(&mFileInfo.dvdInfo.block);
+    DVDCancel(&mFileInfo.dvdInfo.cb);
 }
 
 bool DvdFileStream::CancelAsync(StreamCallback pCallback, void* pCallbackArg) {
     mCancelCallback = pCallback;
     mCancelArg = pCallbackArg;
 
-    BOOL success =
-        DVDCancelAsync(&mFileInfo.dvdInfo.block, DvdCBAsyncCallback_);
+    BOOL success = DVDCancelAsync(&mFileInfo.dvdInfo.cb, DvdCBAsyncCallback_);
 
     if (success) {
         mIsCanceling = true;

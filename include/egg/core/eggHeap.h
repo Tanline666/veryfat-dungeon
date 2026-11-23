@@ -27,6 +27,10 @@ public:
     };
 
 public:
+    /**
+     * @~english @brief Initializes the EGG heap list.
+     * @~japanese @brief EGGヒープリストを初期化する。
+     */
     static void initialize();
 
     static void* alloc(u32 size, int align, Heap* pHeap);

@@ -240,11 +240,11 @@ void __AXOutInit(u32 mode) {
 
 #if defined(DEBUG)
     OSReport("Initializing AXOut code module\n");
-    OS_DEFAULT_ASSERT((u32)&__AXOutBuffer[0][0] & 0x1F == 0);
-    OS_DEFAULT_ASSERT((u32)&__AXOutBuffer[1][0] & 0x1F == 0);
-    OS_DEFAULT_ASSERT((u32)&__AXOutBuffer[2][0] & 0x1F == 0);
-    OS_DEFAULT_ASSERT((u32)&__AXOutSBuffer[0] & 0x1F == 0);
 #endif
+    OS_DEFAULT_ASSERT((u32)&__AXOutBuffer[0][0] & 0x1F == 0, 518);
+    OS_DEFAULT_ASSERT((u32)&__AXOutBuffer[1][0] & 0x1F == 0, 519);
+    OS_DEFAULT_ASSERT((u32)&__AXOutBuffer[2][0] & 0x1F == 0, 520);
+    OS_DEFAULT_ASSERT((u32)&__AXOutSBuffer[0] & 0x1F == 0, 521);
 
     __AXOutFrame = 0;
     __AXAiDmaFrame = 0;

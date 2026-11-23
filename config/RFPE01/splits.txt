@@ -302,6 +302,7 @@ nw4r/g3d/g3d_anmtexsrt.cpp:
 	.text       start:0x800409E0 end:0x8004202C
 	.rodata     start:0x8068A878 end:0x8068A8E0
 	.data       start:0x80708D90 end:0x80708EB0
+	.sdata2     start:0x80817F70 end:0x80817F90
 
 nw4r/g3d/g3d_anmchr.cpp:
 	.text       start:0x80042030 end:0x8004404C
@@ -499,10 +500,16 @@ nw4r/lyt/lyt_animation.cpp:
 	.data       start:0x80709898 end:0x807098C0
 	.sdata2     start:0x808181D0 end:0x808181F0
 
+nw4r/lyt/lyt_arcResourceAccessor.cpp:
+	.text       start:0x80068CA0 end:0x800693BC
+	.data       start:0x807098D8 end:0x80709900
+	.sdata      start:0x80813C00 end:0x80813C08
+
 nw4r/lyt/lyt_common.cpp:
 	.text       start:0x800693C0 end:0x80069F20
 	.bss        start:0x8078F180 end:0x8078F1A0
 	.sbss       start:0x80816158 end:0x80816160
+	.sdata2     start:0x808181F0 end:0x808181F8
 
 nw4r/math/math_arithmetic.cpp:
 	.text       start:0x80069F90 end:0x8006A140
@@ -992,24 +999,31 @@ revolution/DVD/dvdqueue.c:
 
 revolution/DVD/dvderror.c:
 	.text       start:0x80124B60 end:0x80125580
+	.data       start:0x80718130 end:0x80718160
 	.bss        start:0x807FF0A0 end:0x807FF300
-	.sbss       start:0x808167A0 end:0x808167A4
+	.sbss       start:0x80816798 end:0x808167A4
 
 revolution/DVD/dvdidutils.c:
 	.text       start:0x80125580 end:0x801256F8
 
 revolution/DVD/dvdfatal.c:
 	.text       start:0x80125700 end:0x80125870
+	.rodata     start:0x80691DB8 end:0x80691DF0
+	.data       start:0x80718160 end:0x80718928
+	.sdata      start:0x80813DF8 end:0x80813E00
 	.sbss       start:0x808167A8 end:0x808167AC
+	.sdata2     start:0x808194F8 end:0x808194FC
 
 revolution/DVD/dvdDeviceError.c:
 	.text       start:0x80125870 end:0x80125B00
+	.rodata     start:0x80691DF0 end:0x80691E0C
 	.sbss       start:0x808167B0 end:0x808167B4
 
 revolution/DVD/dvd_broadway.c:
 	.text       start:0x80125B00 end:0x801281B0
 	.data       start:0x80718AC0 end:0x807199C8
-	.bss        start:0x807FF320 end:0x807FF4C0
+	.bss        start:0x807FF320 end:0x807FF4E0
+	.sdata      start:0x80813E08 end:0x80813E18
 	.sbss       start:0x808167B8 end:0x808167E0
 
 revolution/EUART/euart.c:

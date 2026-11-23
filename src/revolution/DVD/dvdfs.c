@@ -80,6 +80,9 @@ s32 DVDConvertPathToEntrynum(const char* path) {
     BOOL illegal_format;
     BOOL has_extension;
 
+    DVD_ASSERT(path, 374,
+               "DVDConvertPathToEntrynum(): null pointer is specified  ");
+
     backup_path = path;
     it = currentDirectory;
 
@@ -155,8 +158,7 @@ s32 DVDConvertPathToEntrynum(const char* path) {
             }
 
             // clang-format off
-#line 443
-            OS_ASSERT(!illegal_format, "DVDConvertEntrynumToPath(possibly DVDOpen or DVDChangeDir or DVDOpenDir): specified directory or file (%s) doesn't match standard 8.3 format. This is a temporary restriction and will be removed soon\n", backup_path);
+            OS_ASSERT(!illegal_format, 443, "DVDConvertEntrynumToPath(possibly DVDOpen or DVDChangeDir or DVDOpenDir): specified directory or file (%s) doesn't match standard 8.3 format. This is a temporary restriction and will be removed soon\n", backup_path);
             // clang-format on
         } else {
             name_end = path;
@@ -206,6 +208,16 @@ s32 DVDConvertPathToEntrynum(const char* path) {
 }
 
 BOOL DVDFastOpen(s32 entrynum, DVDFileInfo* info) {
+    DVD_ASSERT(
+        info, 527,
+        "DVDFastOpen(): null pointer is specified to file info address  ");
+    DVD_ASSERT((0 <= entrynum) && (entrynum < MaxEntryNum), 530,
+               "DVDFastOpen(): specified entry number '%d' is out of range  ",
+               entrynum);
+    DVD_ASSERT(!DVDNodeIsFolder(FstStart[entrynum]), 533,
+               "DVDFastOpen(): entry number '%d' is assigned to a directory  ",
+               entrynum);
+
     if (entrynum < 0 || entrynum >= MaxEntryNum ||
         DVDNodeIsFolder(FstStart[entrynum])) {
         return FALSE;
@@ -214,13 +226,16 @@ BOOL DVDFastOpen(s32 entrynum, DVDFileInfo* info) {
     info->offset = FstStart[entrynum].offset >> __DVDLayoutFormat;
     info->size = FstStart[entrynum].size;
     info->callback = NULL;
-    info->block.state = DVD_STATE_IDLE;
+    info->cb.state = DVD_STATE_IDLE;
 
     return TRUE;
 }
 
 BOOL DVDClose(DVDFileInfo* info) {
-    DVDCancel(&info->block);
+    DVD_ASSERT(info, 602,
+               "DVDClose(): null pointer is specified to file info address  ");
+
+    DVDCancel(&info->cb);
     return TRUE;
 }
 
@@ -274,54 +289,71 @@ static BOOL DVDConvertEntrynumToPath(s32 entrynum, char* string, u32 maxlen) {
 }
 
 BOOL DVDGetCurrentDir(char* buffer, u32 maxlen) {
+    // clang-format off
+    DVD_ASSERT(1 < maxlen, 743, "DVDGetCurrentDir: maxlen should be more than 1 (%d is specified)", maxlen);
+    // clang-format on
+
     return DVDConvertEntrynumToPath(currentDirectory, buffer, maxlen);
 }
 
-BOOL DVDReadAsyncPrio(DVDFileInfo* info, void* dst, s32 size, s32 offset,
+BOOL DVDReadAsyncPrio(DVDFileInfo* info, void* addr, s32 length, s32 offset,
                       DVDAsyncCallback callback, s32 prio) {
     // clang-format off
-#line 823
-    OS_ASSERT(offset >= 0 && offset <= info->size, "DVDReadAsync(): specified area is out of the file  ");
+    DVD_ASSERT(info, 809, "DVDReadAsync(): null pointer is specified to file info address  ");
+    DVD_ASSERT(addr, 810, "DVDReadAsync(): null pointer is specified to addr  ");
+    DVD_ASSERT(!offsetof(addr, 32), 814, "DVDReadAsync(): address must be aligned with 32 byte boundaries  ");
+    DVD_ASSERT(!offsetof(length, 32), 816, "DVDReadAsync(): length must be  multiple of 32 byte  ");
+    DVD_ASSERT(!offsetof(offset, 4), 818, "DVDReadAsync(): offset must be multiple of 4 byte  ");
+
+    OS_ASSERT(offset >= 0 && offset <= info->size, 823, "DVDReadAsync(): specified area is out of the file  ");
     // clang-format on
 
     // clang-format off
-#line 829
-    OS_ASSERT(offset + size >= 0 && offset + size < info->size + 32, "DVDReadAsync(): specified area is out of the file  ");
+    OS_ASSERT(offset + length >= 0 && offset + length < info->size + 32, 829, "DVDReadAsync(): specified area is out of the file  ");
     // clang-format on
 
     info->callback = callback;
 
-    DVDReadAbsAsyncPrio(&info->block, dst, size, info->offset + (offset >> 2),
+    DVDReadAbsAsyncPrio(&info->cb, addr, length, info->offset + (offset >> 2),
                         cbForReadAsync, prio);
 
     return TRUE;
 }
 
 static void cbForReadAsync(s32 result, DVDCommandBlock* block) {
-    DVDFileInfo* info = (DVDFileInfo*)block;
+    DVDFileInfo* fileInfo = (DVDFileInfo*)block;
 
-    if (info->callback != NULL) {
-        info->callback(result, info);
+    // clang-format off
+    DVD_DEFAULT_ASSERT((void*) &fileInfo->cb == (void*) block, 847);
+    // clang-format on
+
+    if (fileInfo->callback != NULL) {
+        fileInfo->callback(result, fileInfo);
     }
 }
 
-s32 DVDReadPrio(DVDFileInfo* info, void* dst, s32 size, s32 offset, s32 prio) {
+s32 DVDReadPrio(DVDFileInfo* info, void* addr, s32 length, s32 offset,
+                s32 prio) {
     DVDCommandBlock* block;
     BOOL enabled;
     s32 ret;
 
     // clang-format off
-#line 893
-    OS_ASSERT(offset >= 0 && offset <= info->size, "DVDRead(): specified area is out of the file  ");
+    DVD_ASSERT(info, 879, "DVDRead(): null pointer is specified to file info address  ");
+    DVD_ASSERT(addr, 880, "DVDRead(): null pointer is specified to addr  ");
+    DVD_ASSERT(!offsetof(addr, 32), 884, "DVDRead(): address must be aligned with 32 byte boundaries  ");
+    DVD_ASSERT(!offsetof(length, 32), 886, "DVDRead(): length must be  multiple of 32 byte  ");
+    DVD_ASSERT(!offsetof(offset, 4), 888, "DVDRead(): offset must be multiple of 4 byte  ");
+
+    OS_ASSERT(offset >= 0 && offset <= info->size, 893, "DVDRead(): specified area is out of the file  ");
     // clang-format on
 
     // clang-format off
-#line 899
-    OS_ASSERT(offset + size >= 0 && offset + size < info->size + 32, "DVDRead(): specified area is out of the file  ");
+    OS_ASSERT(offset + length >= 0 && offset + length < info->size + 32, 899, "DVDRead(): specified area is out of the file  ");
     // clang-format on
 
-    block = &info->block;
-    if (!DVDReadAbsAsyncPrio(block, dst, size, info->offset + (offset >> 2),
+    block = &info->cb;
+    if (!DVDReadAbsAsyncPrio(block, addr, length, info->offset + (offset >> 2),
                              cbForReadSync, prio)) {
         return DVD_RESULT_FATAL_ERROR;
     }

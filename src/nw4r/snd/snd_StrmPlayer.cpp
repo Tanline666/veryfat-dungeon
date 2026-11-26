@@ -11,25 +11,29 @@ namespace detail {
 u8 StrmPlayer::sLoadBuffer[LOAD_BUFFER_SIZE] ALIGN(32);
 OSMutex StrmPlayer::sLoadBufferMutex;
 
-bool StrmPlayer::sStaticInitFlag = false;
+bool StrmPlayer::sStaticInitFlag = FALSE;
 
 StrmPlayer::StrmPlayer()
-    : mSetupFlag(false), mActiveFlag(false), mFileStream(NULL), mVoice(NULL) {
+    : mSetupFlag(FALSE), mActiveFlag(FALSE), mFileStream(NULL) {
 
     if (!sStaticInitFlag) {
         OSInitMutex(&sLoadBufferMutex);
-        sStaticInitFlag = true;
+        sStaticInitFlag = TRUE;
     }
 
-    mStrmDataLoadTaskPool.Create(
-        mStrmDataLoadTaskArea, DATA_BLOCK_COUNT_MAX * sizeof(StrmDataLoadTask));
+    u32 taskCount = mStrmDataLoadTaskPool.Create(mStrmDataLoadTaskArea,
+                                                 sizeof(mStrmDataLoadTaskArea));
+    NW4R_ASSERT(taskCount == BUFFER_BLOCK_COUNT_MAX, 70);
 }
 
 StrmPlayer::~StrmPlayer() {
     Shutdown();
 }
 
-bool StrmPlayer::Setup(StrmBufferPool* pBufferPool) {
+StrmPlayer::SetupResult StrmPlayer::Setup(StrmBufferPool* bufferPool,
+                                          int allocChannelCount,
+                                          u16 allocTrackFlag,
+                                          int voiceOutCount) {
     SoundThread::AutoLock lock;
 
     if (mSetupFlag) {
@@ -37,16 +41,49 @@ bool StrmPlayer::Setup(StrmBufferPool* pBufferPool) {
     }
 
     InitParam();
-    mBufferPool = pBufferPool;
-    mSetupFlag = true;
 
-    return true;
+    mChannelCount = ut::Min(allocChannelCount, STRM_CHANNEL_NUM);
+
+    u32 bitMask = allocTrackFlag;
+    int trackIndex = 0;
+    while (bitMask != 0) {
+        if (bitMask & 1) {
+            if (trackIndex >= STRM_TRACK_NUM) {
+                break;
+            }
+            mTracks[trackIndex].mActiveFlag = TRUE;
+        }
+        bitMask >>= 1;
+        trackIndex++;
+    }
+    mTrackCount = ut::Min(trackIndex, STRM_TRACK_NUM);
+    if (mTrackCount == NULL) {
+        return SETUP_ERR_UNKNOWN;
+    }
+
+    mVoiceOutCount = voiceOutCount;
+    mBufferPool = bufferPool;
+
+    {
+        ut::AutoInterruptLock lockIntr;
+
+        if (mChannelCount > 0) {
+            if (!AllocStrmBuffers()) {
+                return SETUP_ERR_CANNOT_ALLOCATE_BUFFER;
+            }
+            mAllocStrmBufferFlag = true;
+        }
+    }
+
+    mSetupFlag = TRUE;
+
+    return SETUP_SUCCESS;
 }
 
 void StrmPlayer::Shutdown() {
-    SoundThread::AutoLock lock;
-
     Stop();
+
+    SoundThread::AutoLock lock;
 
     if (!mSetupFlag) {
         return;
@@ -56,111 +93,150 @@ void StrmPlayer::Shutdown() {
     mStrmDataLoadTaskPool.Destroy(
         mStrmDataLoadTaskArea, DATA_BLOCK_COUNT_MAX * sizeof(StrmDataLoadTask));
 
-    mSetupFlag = false;
+    mSetupFlag = FALSE;
 }
 
-bool StrmPlayer::Prepare(ut::FileStream* pFileStream, int voices,
+bool StrmPlayer::Prepare(ut::FileStream* pFileStream,
                          StartOffsetType offsetType, int offset) {
     SoundThread::AutoLock lock;
 
     mFileStream = pFileStream;
-    mVoiceOutCount = voices;
     mStartOffsetType = offsetType;
     mStartOffset = offset;
 
-    mTaskErrorFlag = false;
-    mTaskCancelFlag = false;
-    mLoadingDelayFlag = false;
-    mActiveFlag = true;
+    mTaskErrorFlag = FALSE;
+    mTaskCancelFlag = FALSE;
+    mLoadingDelayFlag = FALSE;
+    mActiveFlag = TRUE;
     SoundThread::GetInstance().RegisterPlayerCallback(this);
 
     StrmHeaderLoadTask* pTask = &mStrmHeaderLoadTask;
-    pTask->strmPlayer = this;
+    pTask->player = this;
     pTask->fileStream = mFileStream;
     pTask->startOffsetType = mStartOffsetType;
     pTask->startOffset = mStartOffset;
     TaskManager::GetInstance().AppendTask(pTask);
 
-    return true;
+    return TRUE;
 }
 
 bool StrmPlayer::Start() {
     SoundThread::AutoLock lock;
 
     if (!mPreparedFlag) {
-        return false;
+        return FALSE;
     }
 
     if (!mStartedFlag) {
+        if (!AllocVoices(mVoiceOutCount)) {
+            FreeStrmBuffers();
+            return FALSE;
+        }
+
         s32 blockIndex = 0;
         u32 blockOffset = 0;
         s32 loopCount = 0;
 
         if (!CalcStartOffset(&blockIndex, &blockOffset, &loopCount)) {
-            return false;
+            NW4R_ASSERT(false, 276);
+            return FALSE;
         }
 
         mLoopCounter += loopCount;
 
-        WaveData waveData;
-        waveData.sampleFormat = mStrmInfo.format;
-        waveData.loopFlag = true;
-        waveData.numChannels = mChannelCount;
-        waveData.sampleRate = mStrmInfo.sampleRate;
-        waveData.loopStart = 0;
+        const u32 sampleBufferLen = mDataBlockSize * mPlayingBufferBlockCount;
+        const u32 sampleCount =
+            GetSampleByByte(sampleBufferLen, mStrmInfo.sampleFormat);
 
-        AxVoice::Format format =
-            WaveFileReader::GetAxVoiceFormatFromWaveFileFormat(
-                mStrmInfo.format);
+        for (int trackIndex = 0; trackIndex < mTrackCount; trackIndex++) {
+            StrmTrack& track = mTracks[trackIndex];
+            if (!track.mActiveFlag)
+                continue;
 
-        waveData.loopEnd = AxVoice::GetSampleByByte(
-            mDataBlockSize * mPlayingBufferBlockCount, format);
+            WaveInfo waveData;
+            waveData.sampleFormat = mStrmInfo.sampleFormat;
+            waveData.loopFlag = TRUE;
+            waveData.numChannels = track.mTrackInfo.channelCount;
+            waveData.sampleRate = mStrmInfo.sampleRate;
+            waveData.loopStart = 0;
+            waveData.loopEnd = sampleCount;
 
-        for (int i = 0; i < mChannelCount; i++) {
-            ChannelParam& rParam = waveData.channelParam[i];
+            for (int channelIndex = 0;
+                 channelIndex < track.mTrackInfo.channelCount; channelIndex++) {
+                StrmChannel* channel = GetTrackChannel(track, channelIndex);
+                if (channel == NULL)
+                    continue;
 
-            rParam.dataAddr = mChannels[i].bufferAddress;
-            rParam.adpcmInfo = mChannels[i].adpcmInfo;
+                WaveInfo::ChannelParam& channelParam =
+                    waveData.channelParam[channelIndex];
 
-            // Isn't the scale only the *bottom nibble*?
-            rParam.adpcmInfo.param.pred_scale =
-                *static_cast<u8*>(mChannels[i].bufferAddress);
+                channelParam.dataAddr = channel->bufferAddress;
+                channelParam.adpcmParam = channel->adpcmParam;
+                channelParam.adpcmLoopParam = channel->adpcmLoopParam;
 
-            rParam.adpcmInfo.param.yn1 = mAdpcmLoopYn1[i];
-            rParam.adpcmInfo.param.yn2 = mAdpcmLoopYn2[i];
-        }
-
-        ut::AutoInterruptLock lock;
-
-        if (mVoice != NULL) {
-            mVoice->Setup(waveData, blockOffset);
-            mVoice->SetVoiceType(AxVoice::VOICE_TYPE_STREAM);
-
-            if (blockIndex == mStrmInfo.numBlocks - 2) {
-                UpdateDataLoopAddress(1);
-            } else if (blockIndex == mStrmInfo.numBlocks - 1) {
-                UpdateDataLoopAddress(0);
+                channelParam.adpcmParam.pred_scale =
+                    *reinterpret_cast<u8*>(channel->bufferAddress);
             }
 
-            mVoice->Start();
-            UpdatePauseStatus();
+            ut::AutoInterruptLock lock;
+            if (track.mVoice != NULL) {
+                track.mVoice->Setup(waveData, blockOffset);
+                track.mVoice->SetVoiceType(AxVoice::VOICE_TYPE_STREAM);
+                track.mVoice->Start();
+            }
+        }
+        if (blockIndex == mStrmInfo.numBlocks - 2) {
+            UpdateDataLoopAddress(1);
+        } else if (blockIndex == mStrmInfo.numBlocks - 1) {
+            UpdateDataLoopAddress(0);
         }
 
-        mStartedFlag = true;
+        UpdatePauseStatus();
+
+        mStartedFlag = TRUE;
     }
 
-    return true;
+    return TRUE;
+}
+
+u32 StrmPlayer::GetSampleByByte(u32 byte, SampleFormat format) {
+    u32 samples = 0;
+    u32 frac;
+
+    switch (format) {
+    case SAMPLE_FORMAT_DSP_ADPCM:
+        samples = (byte / 8) * 14;
+        frac = (byte % 8);
+        if (frac) {
+            samples += (frac - 1) * 2;
+        }
+        break;
+    case SAMPLE_FORMAT_PCM_S8:
+        samples = byte;
+        break;
+    case SAMPLE_FORMAT_PCM_S16:
+        samples = byte >> 1;
+        break;
+    default:
+        NW4R_ASSERTMSG(false, 368, "Invalid format\n");
+        break;
+    }
+
+    return samples;
 }
 
 void StrmPlayer::Stop() {
     {
         SoundThread::AutoLock lock;
 
-        if (mVoice != NULL) {
-            mVoice->Stop();
+        for (int trackIndex = 0; trackIndex < STRM_TRACK_NUM; trackIndex++) {
+            if (!mTracks[trackIndex].mActiveFlag)
+                continue;
+            Voice* voice = mTracks[trackIndex].mVoice;
+            if (voice != NULL) {
+                voice->Stop();
+            }
         }
-
-        FreeChannels();
 
         if (mActiveFlag) {
             SoundThread::GetInstance().UnregisterPlayerCallback(this);
@@ -171,21 +247,27 @@ void StrmPlayer::Stop() {
 
     {
         ut::AutoInterruptLock lock;
-
         while (!mStrmDataLoadTaskList.IsEmpty()) {
-            TaskManager::GetInstance().CancelTask(
-                &mStrmDataLoadTaskList.GetBack());
+            StrmDataLoadTask* task = &mStrmDataLoadTaskList.GetBack();
+            TaskManager::GetInstance().CancelTask(task);
         }
     }
 
-    if (mFileStream != NULL) {
-        mFileStream->Close();
-        mFileStream = NULL;
+    FreeStrmBuffers();
+    FreeVoices();
+
+    {
+        SoundThread::AutoLock lock;
+
+        if (mFileStream != NULL) {
+            mFileStream->Close();
+            mFileStream = NULL;
+        }
     }
 
-    mStartedFlag = false;
-    mPreparedFlag = false;
-    mActiveFlag = false;
+    mStartedFlag = FALSE;
+    mPreparedFlag = FALSE;
+    mActiveFlag = FALSE;
 }
 
 void StrmPlayer::Pause(bool flag) {
@@ -194,81 +276,113 @@ void StrmPlayer::Pause(bool flag) {
     mPauseFlag = flag;
 
     if (flag) {
-        mLoadWaitFlag = true;
+        mLoadWaitFlag = TRUE;
     }
 
     UpdatePauseStatus();
 }
 
+DECOMP_FORCELITERAL(snd_StrmPlayer_cpp, 0.0f);
+DECOMP_FORCELITERAL(snd_StrmPlayer_cpp, 4503601774854144.0);
+DECOMP_FORCELITERAL(snd_StrmPlayer_cpp, 4503599627370496.0);
+
 void StrmPlayer::InitParam() {
     BasicPlayer::InitParam();
 
-    mStartedFlag = false;
-    mPreparedFlag = false;
-    mLoadFinishFlag = false;
+    mStartedFlag = FALSE;
+    mPreparedFlag = FALSE;
+    mLoadFinishFlag = FALSE;
 
-    mPauseFlag = false;
-    mPauseStatus = false;
+    mPauseFlag = FALSE;
+    mPauseStatus = FALSE;
 
-    mLoadWaitFlag = false;
-    mNoRealtimeLoadFlag = false;
+    mLoadWaitFlag = FALSE;
+    mNoRealtimeLoadFlag = FALSE;
 
-    mPlayFinishFlag = false;
+    mPlayFinishFlag = FALSE;
 
-    mSkipUpdateAdpcmLoop = false;
-    mValidAdpcmLoop = false;
+    mSkipUpdateAdpcmLoop = FALSE;
+    mValidAdpcmLoop = FALSE;
 
-    mChannelCount = 0;
+    mAllocStrmBufferFlag = FALSE;
+
     mLoopCounter = 0;
     mVoiceOutCount = 1;
+    mLoadWaitCount = 0;
 
-    for (int i = 0; i < CHANNEL_MAX; i++) {
-        mChannels[i].bufferAddress = NULL;
-        mChannels[i].bufferSize = 0;
+    for (int trackIndex = 0; trackIndex < STRM_TRACK_NUM; trackIndex++) {
+        StrmTrack& track = mTracks[trackIndex];
+        track.mActiveFlag = FALSE;
+        track.mVolume = 1.0f;
+        track.mPan = 0.0f;
+        track.mVoice = NULL;
+    }
+
+    for (int channelIndex = 0; channelIndex < STRM_CHANNEL_NUM;
+         channelIndex++) {
+        StrmChannel& channel = mChannels[channelIndex];
+        channel.bufferAddress = NULL;
     }
 }
 
-bool StrmPlayer::LoadHeader(ut::FileStream* pFileStream,
-                            StartOffsetType offsetType, int offset) {
+bool StrmPlayer::LoadHeader(ut::FileStream* fileStream,
+                            StartOffsetType startOffsetType, int startOffset) {
     ut::detail::AutoLock<OSMutex> lock(sLoadBufferMutex);
 
-    StrmFileLoader loader(*pFileStream);
-    if (!loader.LoadFileHeader(sLoadBuffer,
-                               ut::RoundUp(sizeof(StrmHeader), 64))) {
-        return false;
+    StrmFileLoader loader(*fileStream);
+    if (!loader.LoadFileHeader(sLoadBuffer, LOAD_BUFFER_SIZE)) {
+        return FALSE;
     }
 
-    StrmHeader header;
-    loader.ReadStrmInfo(&header.strmInfo);
-
-    for (int i = 0; i < header.strmInfo.numChannels; i++) {
-        loader.ReadAdpcmInfo(&header.adpcmInfo[i], i);
+    if (!loader.ReadStrmInfo(&mStrmInfo)) {
+        return FALSE;
     }
 
-    if (header.strmInfo.format == WaveFile::FORMAT_ADPCM) {
-        if (offset == 0) {
-            for (int i = 0; i < header.strmInfo.numChannels; i++) {
-                header.loopYn1[i] = header.adpcmInfo[i].param.yn1;
-                header.loopYn2[i] = header.adpcmInfo[i].param.yn2;
-            }
-        } else {
-            int startSample;
-            if (offsetType == START_OFFSET_TYPE_SAMPLE) {
-                startSample = offset;
-            } else if (offsetType == START_OFFSET_TYPE_MILLISEC) {
-                startSample = offset * header.strmInfo.sampleRate / 1000;
-            }
+    if (mChannelCount == 0) {
+        mChannelCount = ut::Min(loader.GetChannelCount(), STRM_CHANNEL_NUM);
+    }
 
-            s32 block =
-                startSample / static_cast<s32>(header.strmInfo.blockSamples);
-
-            loader.ReadAdpcBlockData(header.loopYn1, header.loopYn2, block,
-                                     header.strmInfo.numChannels);
+    for (int i = 0; i < mTrackCount; i++) {
+        if (!loader.ReadStrmTrackInfo(&mTracks[i].mTrackInfo, i)) {
+            return FALSE;
         }
     }
 
-    if (!SetupPlayer(&header)) {
-        return false;
+    if (IsAdpcm()) {
+        for (int i = 0; i < mChannelCount; i++) {
+            if (!loader.ReadAdpcmInfo(&mChannels[i].adpcmParam,
+                                      &mChannels[i].adpcmLoopParam, i)) {
+                return FALSE;
+            }
+        }
+
+        if (startOffset != 0) {
+            int startOffsetSamples;
+            if (startOffsetType ==
+                detail::StrmPlayer::START_OFFSET_TYPE_SAMPLE) {
+                startOffsetSamples = startOffset;
+            } else if (startOffsetType ==
+                       detail::StrmPlayer::START_OFFSET_TYPE_MILLISEC) {
+                startOffsetSamples = startOffset * mStrmInfo.sampleRate / 1000;
+            }
+
+            s32 blockIndex =
+                startOffsetSamples / static_cast<s32>(mStrmInfo.blockSamples);
+            u16 yn1[STRM_CHANNEL_NUM];
+            u16 yn2[STRM_CHANNEL_NUM];
+            if (!loader.ReadAdpcBlockData(yn1, yn2, blockIndex,
+                                          mStrmInfo.numChannels)) {
+                return FALSE;
+            }
+            for (int i = 0; i < mStrmInfo.numChannels; i++) {
+                mChannels[i].adpcmParam.yn1 = yn1[i];
+                mChannels[i].adpcmParam.yn2 = yn2[i];
+            }
+        }
+    }
+
+    if (!SetupPlayer()) {
+        return FALSE;
     }
 
     mPrepareCounter = 0;
@@ -285,46 +399,63 @@ bool StrmPlayer::LoadHeader(ut::FileStream* pFileStream,
         SetLoopEndToZeroBuffer(mStrmInfo.numBlocks - 1);
     }
 
-    return true;
+    return TRUE;
 }
 
-bool StrmPlayer::LoadStreamData(ut::FileStream* pFileStream, int offset,
-                                u32 size, u32 blockSize, int blockIndex,
+bool StrmPlayer::LoadStreamData(ut::FileStream* fileStream, int offset,
+                                u32 size, u32 blockSize, int bufferBlockIndex,
                                 bool needUpdateAdpcmLoop) {
-    ut::DvdFileStream* pDvdStream =
-        ut::DynamicCast<ut::DvdFileStream*>(pFileStream);
+#pragma unused(size)
 
-    if (pDvdStream != NULL) {
-        pDvdStream->SetPriority(DVD_PRIO_HIGH);
+    ut::DvdFileStream* dvdStream =
+        ut::DynamicCast<ut::DvdFileStream*>(fileStream);
+
+    if (dvdStream != NULL) {
+        dvdStream->SetPriority(DVD_PRIO_HIGH);
     }
 
     ut::detail::AutoLock<OSMutex> lock(sLoadBufferMutex);
-    DCInvalidateRange(sLoadBuffer, size);
+    DCInvalidateRange(sLoadBuffer, sizeof(sLoadBuffer));
 
-    pFileStream->Seek(offset, ut::FileStream::SEEK_ORIGIN_BEG);
-    s32 bytesRead = pFileStream->Read(sLoadBuffer, size);
+    int loadOffset = offset + mStrmInfo.blockHeaderOffset;
+    u16 adpcmPredScale[STRM_CHANNEL_NUM];
 
-    if (bytesRead != size) {
-        return false;
-    }
+    int currentChannel = 0;
+    while (currentChannel < mChannelCount) {
 
-    u16 adpcmPredScale[CHANNEL_MAX];
-    for (int i = 0; i < mChannelCount; i++) {
-        if (needUpdateAdpcmLoop) {
-            adpcmPredScale[i] = sLoadBuffer[i * ut::RoundUp(blockSize, 32) +
-                                            mStrmInfo.blockHeaderOffset];
+        int loadChannelCount = LOAD_BUFFER_CHANNEL_NUM;
+
+        if (currentChannel + loadChannelCount > mChannelCount) {
+            loadChannelCount = mChannelCount - currentChannel;
         }
 
-        const void* pSrc =
-            ut::AddOffsetToPtr(sLoadBuffer, i * ut::RoundUp(blockSize, 32) +
-                                                mStrmInfo.blockHeaderOffset);
+        u32 loadSize = blockSize * loadChannelCount;
 
-        void* pDst = ut::AddOffsetToPtr(mChannels[i].bufferAddress,
-                                        mDataBlockSize * blockIndex);
+        fileStream->Seek(loadOffset, ut::FileStream::SEEK_ORIGIN_BEG);
+        s32 resultSize = fileStream->Read(sLoadBuffer, loadSize);
+        if (resultSize != loadSize) {
+            return FALSE;
+        }
 
-        u32 len = ut::RoundUp(blockSize, 32);
-        std::memcpy(pDst, pSrc, len);
-        DCFlushRange(pDst, len);
+        for (int i = 0; i < loadChannelCount; i++) {
+            if (needUpdateAdpcmLoop) {
+                adpcmPredScale[currentChannel] = sLoadBuffer[blockSize * i];
+            }
+
+            u32 len = blockSize;
+            const void* source = ut::AddOffsetToPtr(sLoadBuffer, blockSize * i);
+
+            void* dest =
+                ut::AddOffsetToPtr(mChannels[currentChannel].bufferAddress,
+                                   mDataBlockSize * bufferBlockIndex);
+
+            std::memcpy(dest, source, len);
+            DCFlushRange(dest, len);
+
+            ++currentChannel;
+        }
+
+        loadOffset += loadSize;
     }
 
     if (needUpdateAdpcmLoop) {
@@ -332,29 +463,20 @@ bool StrmPlayer::LoadStreamData(ut::FileStream* pFileStream, int offset,
     }
 
     if (!mPreparedFlag && --mPrepareCounter == 0) {
-        mPreparedFlag = true;
+        mPreparedFlag = TRUE;
     }
 
-    return true;
+    return TRUE;
 }
 
-bool StrmPlayer::SetupPlayer(const StrmHeader* pStrmHeader) {
+bool StrmPlayer::SetupPlayer() {
     u32 poolBlockSize = mBufferPool->GetBlockSize();
-    mStrmInfo = pStrmHeader->strmInfo;
 
     s32 blockIndex = 0;
     u32 blockOffset = 0;
     s32 loopCount = 0;
     if (!CalcStartOffset(&blockIndex, &blockOffset, &loopCount)) {
-        return false;
-    }
-
-    if (mStrmInfo.format == WaveFile::FORMAT_ADPCM) {
-        for (int i = 0; i < mStrmInfo.numChannels; i++) {
-            mChannels[i].adpcmInfo = pStrmHeader->adpcmInfo[i];
-            mAdpcmLoopYn1[i] = pStrmHeader->loopYn1[i];
-            mAdpcmLoopYn2[i] = pStrmHeader->loopYn2[i];
-        }
+        return FALSE;
     }
 
     mLoopStartBlockIndex = mStrmInfo.loopStart / mStrmInfo.blockSamples;
@@ -362,12 +484,12 @@ bool StrmPlayer::SetupPlayer(const StrmHeader* pStrmHeader) {
 
     mDataBlockSize = mStrmInfo.blockSize;
     if (mDataBlockSize > DATA_BLOCK_SIZE_MAX) {
-        return false;
+        return FALSE;
     }
 
     mBufferBlockCount = poolBlockSize / mDataBlockSize;
     if (mBufferBlockCount < DATA_BLOCK_COUNT_MIN) {
-        return false;
+        return FALSE;
     } else if (mBufferBlockCount > DATA_BLOCK_COUNT_MAX) {
         mBufferBlockCount = DATA_BLOCK_COUNT_MAX;
     }
@@ -389,65 +511,92 @@ bool StrmPlayer::SetupPlayer(const StrmHeader* pStrmHeader) {
 
     mPlayingBufferBlockCount = mLoadingBufferBlockCount;
 
-    ut::AutoInterruptLock lock;
-    mChannelCount = ut::Min<int>(mStrmInfo.numChannels, CHANNEL_MAX);
-    if (!AllocChannels(mChannelCount, mVoiceOutCount)) {
-        return false;
-    }
+    {
+        ut::AutoInterruptLock lock;
 
-    return true;
-}
-
-bool StrmPlayer::AllocChannels(int channels, int voices) {
-    ut::AutoInterruptLock lock;
-
-    for (int i = 0; i < channels; i++) {
-        void* pBuffer = mBufferPool->Alloc();
-
-        if (pBuffer == NULL) {
-            for (int j = 0; j < i; j++) {
-                mBufferPool->Free(mChannels[j].bufferAddress);
+        if (!mAllocStrmBufferFlag) {
+            if (!AllocStrmBuffers()) {
+                return false;
             }
-
-            return false;
+            mAllocStrmBufferFlag = true;
         }
-
-        mChannels[i].bufferAddress = pBuffer;
-        mChannels[i].bufferSize = mBufferPool->GetBlockSize();
     }
 
-    Voice* pVoice = VoiceManager::GetInstance().AllocVoice(
-        channels, voices, Voice::PRIORITY_MAX, VoiceCallbackFunc, this);
-
-    if (pVoice == NULL) {
-        for (int i = 0; i < channels; i++) {
-            mBufferPool->Free(mChannels[i].bufferAddress);
-        }
-
-        return false;
-    }
-
-    mVoice = pVoice;
-    return true;
+    return TRUE;
 }
 
-void StrmPlayer::FreeChannels() {
+bool StrmPlayer::AllocStrmBuffers() {
+    for (int index = 0; index < mChannelCount; index++) {
+        void* strmBuffer = mBufferPool->Alloc();
+        if (strmBuffer == NULL) {
+            for (int i = 0; i < index; i++) {
+                mBufferPool->Free(mChannels[i].bufferAddress);
+                mChannels[i].bufferAddress = NULL;
+            }
+            return FALSE;
+        }
+
+        mChannels[index].bufferAddress = strmBuffer;
+    }
+    return TRUE;
+}
+
+void StrmPlayer::FreeStrmBuffers() {
+    for (int index = 0; index < mChannelCount; index++) {
+        if (mChannels[index].bufferAddress == NULL) {
+            continue;
+        }
+        mBufferPool->Free(mChannels[index].bufferAddress);
+        mChannels[index].bufferAddress = NULL;
+    }
+}
+
+bool StrmPlayer::AllocVoices(int voiceOutCount) {
     ut::AutoInterruptLock lock;
 
-    for (int i = 0; i < mChannelCount; i++) {
-        if (mChannels[i].bufferAddress != NULL) {
-            mBufferPool->Free(mChannels[i].bufferAddress);
+    NW4R_NULL_ASSERT(mBufferPool, 992);
 
-            mChannels[i].bufferAddress = NULL;
-            mChannels[i].bufferSize = 0;
+    for (int trackIndex = 0; trackIndex < mTrackCount; trackIndex++) {
+        StrmTrack& track = mTracks[trackIndex];
+
+        if (!track.mActiveFlag) {
+            continue;
         }
+
+        Voice* voice = VoiceManager::GetInstance().AllocVoice(
+            track.mTrackInfo.channelCount, voiceOutCount,
+            Voice::PRIORITY_NODROP, VoiceCallbackFunc, &track);
+        if (voice == NULL) {
+            for (int i = 0; i < trackIndex; i++) {
+                StrmTrack& t = mTracks[i];
+                if (t.mVoice != NULL) {
+                    t.mVoice->Free();
+                    t.mVoice = NULL;
+                }
+            }
+            return FALSE;
+        }
+
+        track.mVoice = voice;
+        track.mVoice->SetVoiceOutParamPitchDisableFlag(TRUE);
     }
 
-    mChannelCount = 0;
+    return TRUE;
+}
 
-    if (mVoice != NULL) {
-        mVoice->Free();
-        mVoice = NULL;
+void StrmPlayer::FreeVoices() {
+    ut::AutoInterruptLock lock;
+
+    for (int trackIndex = 0; trackIndex < mTrackCount; trackIndex++) {
+        StrmTrack& track = mTracks[trackIndex];
+        if (!track.mActiveFlag) {
+            continue;
+        }
+
+        if (track.mVoice != NULL) {
+            track.mVoice->Free();
+            track.mVoice = NULL;
+        }
     }
 }
 
@@ -457,137 +606,212 @@ void StrmPlayer::Update() {
     }
 
     if (mTaskErrorFlag && !mTaskCancelFlag) {
+        NW4R_WARNING(FALSE, 1076, "Task error is occured.");
         Stop();
         return;
     }
 
-    if (mStartedFlag && mVoice == NULL) {
-        Stop();
-        return;
+    if (mStartedFlag) {
+        for (int trackIndex = 0; trackIndex < mTrackCount; trackIndex++) {
+            StrmTrack& track = mTracks[trackIndex];
+            if (!track.mActiveFlag)
+                continue;
+            if (track.mVoice == NULL) {
+                Stop();
+                return;
+            }
+        }
     }
 
-    if (mLoadWaitFlag && mStrmDataLoadTaskList.IsEmpty()) {
-        mLoadWaitFlag = false;
-        UpdatePauseStatus();
+    if (mLoadWaitFlag) {
+        if (mStrmDataLoadTaskList.IsEmpty() && (!CheckDiskDriveError())) {
+            mLoadWaitFlag = FALSE;
+            UpdatePauseStatus();
+        }
     }
 
     if (mLoadingDelayFlag) {
-        mLoadingDelayFlag = false;
+        mLoadingDelayFlag = FALSE;
     }
 
-    if (mVoice != NULL) {
-        f32 volume = 1.0f;
-        volume *= GetVolume();
+    for (int trackIndex = 0; trackIndex < mTrackCount; trackIndex++) {
+        UpdateVoiceParams(&mTracks[trackIndex]);
+    }
+}
 
-        f32 pitchRatio = 1.0f;
-        pitchRatio *= GetPitch();
+void StrmPlayer::UpdateVoiceParams(StrmTrack* track) {
+    if (!track->mActiveFlag) {
+        return;
+    }
 
-        f32 pan = 0.0f;
-        pan += GetPan();
+    f32 volume = 1.0f;
+    volume *= GetVolume();
+    volume *= track->mTrackInfo.volume / 127.0f;
+    volume *= track->mVolume;
 
-        f32 surroundPan = 0.0f;
-        surroundPan += GetSurroundPan();
+    f32 pitchRatio = 1.0f;
+    pitchRatio *= GetPitch();
 
-        f32 lpfFreq = 1.0f;
-        lpfFreq += GetLpfFreq();
+    f32 pan = 0.0f;
+    pan += GetPan();
+    if (track->mTrackInfo.pan <= 1) {
+        pan += (track->mTrackInfo.pan - 63) / 63.0f;
+    } else {
+        pan += (track->mTrackInfo.pan - 64) / 63.0f;
+    }
+    pan += track->mPan;
 
-        int remoteFilter = 0;
-        remoteFilter += GetRemoteFilter();
+    f32 surroundPan = 0.0f;
+    surroundPan += GetSurroundPan();
 
-        f32 mainSend = 0.0f;
-        mainSend += GetMainSend();
+    f32 lpfFreq = 1.0f;
+    lpfFreq += GetLpfFreq();
 
-        f32 fxSend[AUX_BUS_NUM];
+    int biquadType = GetBiquadFilterType();
+    f32 biquadValue = GetBiquadFilterValue();
+
+    int remoteFilter = 0;
+    remoteFilter += GetRemoteFilter();
+
+    f32 mainSend = 0.0f;
+    mainSend += GetMainSend();
+
+    f32 fxsend[AUX_BUS_NUM];
+    for (int i = 0; i < AUX_BUS_NUM; i++) {
+        fxsend[i] = 0.0f;
+        fxsend[i] += GetFxSend(AuxBus(i));
+    }
+
+    f32 remoteOutVolume[WPAD_MAX_CONTROLLERS];
+    for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
+        remoteOutVolume[i] = GetRemoteOutVolume(i);
+    }
+
+    ut::AutoInterruptLock lock;
+    Voice* voice = track->mVoice;
+    if (voice != NULL) {
+        voice->SetVolume(volume);
+        voice->SetPitch(pitchRatio);
+        voice->SetPan(pan);
+        voice->SetSurroundPan(surroundPan);
+        voice->SetLpfFreq(lpfFreq);
+        voice->SetBiquadFilter(biquadType, biquadValue);
+        voice->SetRemoteFilter(remoteFilter);
+        voice->SetOutputLine(GetOutputLine());
+        voice->SetMainOutVolume(GetMainOutVolume());
+        voice->SetMainSend(mainSend);
         for (int i = 0; i < AUX_BUS_NUM; i++) {
-            fxSend[i] = 0.0f;
-            fxSend[i] += GetFxSend(static_cast<AuxBus>(i));
+            AuxBus bus = static_cast<AuxBus>(i);
+            voice->SetFxSend(bus, fxsend[i]);
         }
-
-        f32 remoteOutVolume[WPAD_MAX_CONTROLLERS];
-        f32 remoteSend[WPAD_MAX_CONTROLLERS];
-        f32 remoteFxSend[WPAD_MAX_CONTROLLERS];
         for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-            remoteOutVolume[i] = GetRemoteOutVolume(i);
-
-            remoteSend[i] = 0.0f;
-            remoteSend[i] += GetRemoteSend(i);
-
-            remoteFxSend[i] = 0.0f;
-            remoteFxSend[i] += GetRemoteFxSend(i);
+            voice->SetRemoteOutVolume(i, remoteOutVolume[i]);
         }
 
-        ut::AutoInterruptLock lock;
-
-        if (mVoice != NULL) {
-            mVoice->SetVolume(volume);
-            mVoice->SetPitch(pitchRatio);
-            mVoice->SetPan(pan);
-            mVoice->SetSurroundPan(surroundPan);
-            mVoice->SetLpfFreq(lpfFreq);
-            mVoice->SetRemoteFilter(remoteFilter);
-            mVoice->SetOutputLine(GetOutputLine());
-            mVoice->SetMainOutVolume(GetMainOutVolume());
-            mVoice->SetMainSend(mainSend);
-
-            for (int i = 0; i < AUX_BUS_NUM; i++) {
-                mVoice->SetFxSend(static_cast<AuxBus>(i), fxSend[i]);
-            }
-
-            for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-                mVoice->SetRemoteOutVolume(i, remoteOutVolume[i]);
-                mVoice->SetRemoteSend(i, remoteSend[i]);
-                mVoice->SetRemoteFxSend(i, remoteFxSend[i]);
-            }
+        for (int i = 0; i < mVoiceOutCount; i++) {
+            voice->SetVoiceOutParam(i, GetVoiceOutParam(i));
         }
     }
 }
 
+bool StrmPlayer::CheckDiskDriveError() const {
+    ut::DvdFileStream* dvdFileStream =
+        ut::DynamicCast<ut::DvdFileStream*>(mFileStream);
+    if (dvdFileStream == NULL)
+        return false;
+
+    s32 driveStatus = DVDGetDriveStatus();
+
+    if (driveStatus == DVD_STATE_IDLE || driveStatus == DVD_STATE_BUSY) {
+        return false;
+    } else {
+        return true;
+    }
+}
+
 void StrmPlayer::UpdateBuffer() {
-    if (mStartedFlag && mVoice != NULL) {
+    if (!mStartedFlag) {
+        return;
+    }
+    if (!mTracks[0].mActiveFlag) {
+        return;
+    }
 
-        if (!mPlayFinishFlag && !mNoRealtimeLoadFlag && !mLoadWaitFlag) {
-            u32 sample = mVoice->GetCurrentPlayingSample();
-            int block = sample / mStrmInfo.blockSamples;
+    Voice* voice = mTracks[0].mVoice;
+    if (voice == NULL) {
+        return;
+    }
+    if (!voice->IsRun()) {
+        return;
+    }
 
-            while (mPlayingBufferBlockIndex != block) {
-                if (!mLoadWaitFlag && mStrmDataLoadTaskList.GetSize() >=
-                                          mBufferBlockCountBase - 2) {
+    if (CheckDiskDriveError()) {
+        mLoadWaitFlag = true;
+        UpdatePauseStatus();
+    }
 
+    if (!mPlayFinishFlag && !mNoRealtimeLoadFlag && !mLoadWaitFlag) {
+        u32 sample = voice->GetCurrentPlayingSample();
+        int axCurrentBlockIndex = sample / mStrmInfo.blockSamples;
+
+        while (mPlayingBufferBlockIndex != axCurrentBlockIndex) {
+            if (!mLoadWaitFlag) {
+                if (!mStrmDataLoadTaskList.IsEmpty() &&
+                    mLoadWaitCount >= mBufferBlockCountBase - 2) {
                     mLoadingDelayFlag = true;
                     mLoadWaitFlag = true;
                     UpdatePauseStatus();
                     break;
                 }
-
-                UpdatePlayingBlockIndex();
-                UpdateLoadingBlockIndex();
             }
+
+            UpdatePlayingBlockIndex();
+            UpdateLoadingBlockIndex();
         }
     }
 }
 
-void StrmPlayer::UpdateLoopAddress(u32 startSample, u32 endSample) {
+void StrmPlayer::UpdateLoopAddress(u32 loopStartSamples, u32 loopEndSamples) {
     ut::AutoInterruptLock lock;
 
-    for (int i = 0; i < mChannelCount; i++) {
-        mVoice->SetLoopStart(i, mChannels[i].bufferAddress, startSample);
-        mVoice->SetLoopEnd(i, mChannels[i].bufferAddress, endSample);
-    }
+    for (int trackIndex = 0; trackIndex < mTrackCount; trackIndex++) {
+        StrmTrack& track = mTracks[trackIndex];
+        if (!track.mActiveFlag)
+            continue;
+        Voice* voice = track.mVoice;
+        if (voice == NULL)
+            continue;
 
-    mVoice->SetLoopFlag(true);
+        for (int channelIndex = 0; channelIndex < track.mTrackInfo.channelCount;
+             channelIndex++) {
+            StrmChannel* channel =
+                GetTrackChannel(mTracks[trackIndex], channelIndex);
+
+            voice->SetLoopStart(channelIndex, channel->bufferAddress,
+                                loopStartSamples);
+            voice->SetLoopEnd(channelIndex, channel->bufferAddress,
+                              loopEndSamples);
+        }
+        voice->SetLoopFlag(TRUE);
+    }
 }
 
 void StrmPlayer::UpdatePlayingBlockIndex() {
     mPlayingDataBlockIndex++;
 
-    if (mPlayingDataBlockIndex > mLastBlockIndex && mStrmInfo.loopFlag) {
-        mPlayingDataBlockIndex = mLoopStartBlockIndex;
+    if (mPlayingDataBlockIndex > mLastBlockIndex) {
+        if (mStrmInfo.loopFlag) {
+            mPlayingDataBlockIndex = mLoopStartBlockIndex;
 
-        if (mLoopCounter < INT_MAX) {
-            mLoopCounter++;
+            if (mLoopCounter < INT_MAX) {
+                mLoopCounter++;
+            }
+
+            UpdateLoopAddress(0, mPlayingBufferBlockCount *
+                                     mStrmInfo.blockSamples);
+        } else {
+            NW4R_ASSERT(false, 1370);
         }
-
-        UpdateLoopAddress(0, mPlayingBufferBlockCount * mStrmInfo.blockSamples);
     }
 
     mPlayingBufferBlockIndex++;
@@ -599,26 +823,43 @@ void StrmPlayer::UpdatePlayingBlockIndex() {
         UpdateLoopAddress(0, mPlayingBufferBlockCount * mStrmInfo.blockSamples);
     }
 
-    if (mPlayingBufferBlockIndex == mPlayingBufferBlockCount - 1 &&
-        mVoice->GetFormat() == AxVoice::FORMAT_ADPCM) {
-
+    if (mPlayingBufferBlockIndex == mPlayingBufferBlockCount - 1) {
         if (!mSkipUpdateAdpcmLoop && mValidAdpcmLoop) {
-            ut::AutoInterruptLock lock;
 
-            for (int i = 0; i < mChannelCount; i++) {
-                AdpcmLoopParam loopParam;
-                loopParam.loop_pred_scale = mAdpcmLoopPredScale[i];
-                loopParam.loop_yn1 = 0;
-                loopParam.loop_yn2 = 0;
+            for (int trackIndex = 0; trackIndex < mTrackCount; trackIndex++) {
+                StrmTrack& track = mTracks[trackIndex];
+                if (!track.mActiveFlag)
+                    continue;
+                Voice* voice = track.mVoice;
+                if (voice == NULL)
+                    continue;
 
-                mVoice->SetAdpcmLoop(i, &loopParam);
+                if (voice->GetFormat() == SAMPLE_FORMAT_DSP_ADPCM) {
+                    NW4R_WARNING(mValidAdpcmLoop, 1402,
+                                 "AdpcmLoop can not update!");
+
+                    ut::AutoInterruptLock lock;
+
+                    for (int channelIndex = 0;
+                         channelIndex < track.mTrackInfo.channelCount;
+                         channelIndex++) {
+                        StrmChannel* channel =
+                            GetTrackChannel(track, channelIndex);
+
+                        AdpcmLoopParam loop;
+                        loop.loop_pred_scale = channel->adpcmPredScale;
+                        loop.loop_yn1 = 0;
+                        loop.loop_yn2 = 0;
+
+                        voice->SetAdpcmLoop(channelIndex, &loop);
+                    }
+
+                    voice->SetVoiceType(AxVoice::VOICE_TYPE_STREAM);
+                }
             }
-
-            mVoice->SetVoiceType(AxVoice::VOICE_TYPE_STREAM);
         }
-
-        mValidAdpcmLoop = false;
-        mSkipUpdateAdpcmLoop = false;
+        mValidAdpcmLoop = FALSE;
+        mSkipUpdateAdpcmLoop = FALSE;
     }
 
     if (mPlayingDataBlockIndex == mLastBlockIndex - 1) {
@@ -626,9 +867,9 @@ void StrmPlayer::UpdatePlayingBlockIndex() {
     }
 }
 
-void StrmPlayer::UpdateDataLoopAddress(s32 endBlock) {
+void StrmPlayer::UpdateDataLoopAddress(s32 endBufferBlockIndex) {
     if (mStrmInfo.loopFlag) {
-        s32 startBlock = endBlock + 1;
+        s32 startBlock = endBufferBlockIndex + 1;
         if (startBlock >= mPlayingBufferBlockCount) {
             startBlock -= mPlayingBufferBlockCount;
         }
@@ -637,43 +878,75 @@ void StrmPlayer::UpdateDataLoopAddress(s32 endBlock) {
 
         UpdateLoopAddress(startBlock * mStrmInfo.blockSamples,
                           mStrmInfo.lastBlockSamples +
-                              (endBlock * mStrmInfo.blockSamples));
+                              (endBufferBlockIndex * mStrmInfo.blockSamples));
 
-        if (mStrmInfo.format == WaveFile::FORMAT_ADPCM) {
-            if (mVoice->GetFormat() == AxVoice::FORMAT_ADPCM) {
-                mVoice->SetVoiceType(AxVoice::VOICE_TYPE_NORMAL);
+        if (IsAdpcm()) {
+            for (int trackIndex = 0; trackIndex < mTrackCount; trackIndex++) {
 
-                for (int i = 0; i < mChannelCount; i++) {
-                    mVoice->SetAdpcmLoop(i, &mChannels[i].adpcmInfo.loopParam);
+                StrmTrack& track = mTracks[trackIndex];
+                if (!track.mActiveFlag) {
+                    continue;
+                }
+
+                Voice* voice = track.mVoice;
+                if (voice == NULL) {
+                    continue;
+                }
+
+                if (voice->GetFormat() == SAMPLE_FORMAT_DSP_ADPCM) {
+                    voice->SetVoiceType(AxVoice::VOICE_TYPE_NORMAL);
+                    for (int channelIndex = 0;
+                         channelIndex < track.mTrackInfo.channelCount;
+                         channelIndex++) {
+
+                        StrmChannel* channel =
+                            GetTrackChannel(track, channelIndex);
+                        voice->SetAdpcmLoop(channelIndex,
+                                            &channel->adpcmLoopParam);
+                    }
                 }
             }
-
-            if (endBlock == mPlayingBufferBlockCount - 1) {
-                mSkipUpdateAdpcmLoop = true;
+            if (endBufferBlockIndex == mPlayingBufferBlockCount - 1) {
+                mSkipUpdateAdpcmLoop = TRUE;
             }
         }
-
         return;
     }
-
-    SetLoopEndToZeroBuffer(endBlock);
+    SetLoopEndToZeroBuffer(endBufferBlockIndex);
 }
 
-void StrmPlayer::SetLoopEndToZeroBuffer(int endBlock) {
+void StrmPlayer::SetLoopEndToZeroBuffer(int endBufferBlockIndex) {
     {
         ut::AutoInterruptLock lock;
 
-        for (int i = 0; i < mChannelCount; i++) {
-            mVoice->StopAtPoint(i, mChannels[i].bufferAddress,
-                                mStrmInfo.lastBlockSamples +
-                                    (endBlock * mStrmInfo.blockSamples));
+        for (int trackIndex = 0; trackIndex < mTrackCount; trackIndex++) {
+            StrmTrack& track = mTracks[trackIndex];
+            if (!track.mActiveFlag) {
+                continue;
+            }
+            Voice* voice = track.mVoice;
+            if (voice == NULL) {
+                continue;
+            }
+
+            for (int channelIndex = 0;
+                 channelIndex < track.mTrackInfo.channelCount; channelIndex++) {
+                StrmChannel* channel = GetTrackChannel(track, channelIndex);
+
+                voice->StopAtPoint(channelIndex, channel->bufferAddress,
+                                   endBufferBlockIndex *
+                                           mStrmInfo.blockSamples +
+                                       mStrmInfo.lastBlockSamples);
+            }
         }
     }
 
-    mPlayFinishFlag = true;
+    mPlayFinishFlag = TRUE;
 }
 
 void StrmPlayer::UpdateLoadingBlockIndex() {
+    ++mLoadWaitCount;
+
     if (mLoadFinishFlag) {
         return;
     }
@@ -683,25 +956,23 @@ void StrmPlayer::UpdateLoadingBlockIndex() {
             ? mStrmInfo.blockSize
             : mStrmInfo.lastBlockPaddedSize;
 
-    u32 loadSize = mStrmInfo.blockHeaderOffset +
-                   mChannelCount * ut::RoundUp(blockSize, 32);
+    u32 loadSize = blockSize * mChannelCount + mStrmInfo.blockHeaderOffset;
 
     s32 loadOffset =
         mStrmInfo.dataOffset +
         mLoadingDataBlockIndex * (mStrmInfo.blockHeaderOffset +
                                   mStrmInfo.blockSize * mStrmInfo.numChannels);
 
-    bool needUpdateAdpcmLoop = mLoadingBufferBlockIndex == 0 &&
-                               mStrmInfo.format == WaveFile::FORMAT_ADPCM;
+    bool needUpdateAdpcmLoop = mLoadingBufferBlockIndex == 0 && IsAdpcm();
 
     StrmDataLoadTask* pTask = mStrmDataLoadTaskPool.Alloc();
-    pTask->strmPlayer = this;
+    pTask->mStrmPlayer = this;
     pTask->fileStream = mFileStream;
-    pTask->size = loadSize;
-    pTask->offset = loadOffset;
-    pTask->blockSize = blockSize;
-    pTask->bufferBlockIndex = mLoadingBufferBlockIndex;
-    pTask->needUpdateAdpcmLoop = needUpdateAdpcmLoop;
+    pTask->mSize = loadSize;
+    pTask->mOffset = loadOffset;
+    pTask->mBlockSize = blockSize;
+    pTask->mBufferBlockIndex = mLoadingBufferBlockIndex;
+    pTask->mNeedUpdateAdpcmLoop = needUpdateAdpcmLoop;
 
     ut::AutoInterruptLock lock;
     mStrmDataLoadTaskList.PushBack(pTask);
@@ -716,7 +987,7 @@ void StrmPlayer::UpdateLoadingBlockIndex() {
         if (mStrmInfo.loopFlag) {
             mLoadingDataBlockIndex = mLoopStartBlockIndex;
         } else {
-            mLoadFinishFlag = true;
+            mLoadFinishFlag = TRUE;
             return;
         }
     }
@@ -732,22 +1003,27 @@ void StrmPlayer::UpdateLoadingBlockIndex() {
 void StrmPlayer::UpdatePauseStatus() {
     ut::AutoInterruptLock lock;
 
-    bool paused = false;
-
+    bool pauseStatus = FALSE;
     if (mPauseFlag) {
-        paused = true;
+        pauseStatus = TRUE;
     }
-
     if (mLoadWaitFlag) {
-        paused = true;
+        pauseStatus = TRUE;
     }
 
-    if (paused != mPauseStatus) {
-        if (mVoice != NULL) {
-            mVoice->Pause(paused);
-        }
+    if (pauseStatus != mPauseStatus) {
+        for (int trackIndex = 0; trackIndex < mTrackCount; trackIndex++) {
 
-        mPauseStatus = paused;
+            if (!mTracks[trackIndex].mActiveFlag) {
+                continue;
+            }
+
+            Voice* voice = mTracks[trackIndex].mVoice;
+            if (voice != NULL) {
+                voice->Pause(pauseStatus);
+            }
+        }
+        mPauseStatus = pauseStatus;
     }
 }
 
@@ -762,99 +1038,132 @@ int StrmPlayer::CalcLoadingBufferBlockCount() const {
     return mBufferBlockCountBase;
 }
 
-bool StrmPlayer::CalcStartOffset(s32* pBlockIndex, u32* pBlockOffset,
-                                 s32* pLoopCount) {
+bool StrmPlayer::CalcStartOffset(s32* startBlockIndex, u32* startBlockOffset,
+                                 s32* loopCount) {
     if (mStrmInfo.blockSamples == 0) {
-        return false;
+        return FALSE;
     }
 
-    int startSample;
+    int startOffsetSamples;
     if (mStartOffsetType == START_OFFSET_TYPE_SAMPLE) {
-        startSample = mStartOffset;
+        startOffsetSamples = mStartOffset;
     } else if (mStartOffsetType == START_OFFSET_TYPE_MILLISEC) {
-        startSample =
+        startOffsetSamples =
             (mStartOffset * static_cast<s64>(mStrmInfo.sampleRate)) / 1000;
     }
 
-    *pLoopCount = 0;
+    *loopCount = 0;
 
-    if (startSample >= mStrmInfo.loopEnd) {
+    if (startOffsetSamples >= mStrmInfo.loopEnd) {
         if (mStrmInfo.loopFlag) {
             s32 loopStart = mStrmInfo.loopStart;
             s32 loopEnd = mStrmInfo.loopEnd;
             s32 loopLength = loopEnd - loopStart;
 
-            s32 startOffset2 = startSample - loopEnd;
-            *pLoopCount = startOffset2 / loopLength + 1;
+            s32 startOffset2 = startOffsetSamples - loopEnd;
+            *loopCount = startOffset2 / loopLength + 1;
 
             s32 startLoop = startOffset2 / loopLength;
-            startSample = loopStart + (startOffset2 - (startLoop * loopLength));
+            startOffsetSamples =
+                loopStart + (startOffset2 - (startLoop * loopLength));
         } else {
-            return false;
+            return FALSE;
         }
     }
 
-    *pBlockIndex = startSample / static_cast<s32>(mStrmInfo.blockSamples);
+    *startBlockIndex =
+        startOffsetSamples / static_cast<s32>(mStrmInfo.blockSamples);
+    *startBlockOffset = startOffsetSamples % mStrmInfo.blockSamples;
 
-    if (mStrmInfo.format == WaveFile::FORMAT_ADPCM) {
-        s32 startBlock = startSample / mStrmInfo.blockSamples;
-        *pBlockOffset = startSample - (startBlock * mStrmInfo.blockSamples);
-    }
-
-    return true;
+    return TRUE;
 }
 
-void StrmPlayer::VoiceCallbackFunc(Voice* pDropVoice,
+void StrmPlayer::VoiceCallbackFunc(Voice* voice,
                                    Voice::VoiceCallbackStatus status,
-                                   void* pCallbackArg) {
-    StrmPlayer* pStrmPlayer = static_cast<StrmPlayer*>(pCallbackArg);
+                                   void* arg) {
+    StrmTrack* track = reinterpret_cast<StrmTrack*>(arg);
+
+    NW4R_NULL_ASSERT(track, 1762);
+    NW4R_ASSERT(track->mVoice == voice, 1764);
+
     ut::AutoInterruptLock lock;
 
     switch (status) {
     case Voice::CALLBACK_STATUS_FINISH_WAVE:
-    case Voice::CALLBACK_STATUS_CANCEL: {
-        pDropVoice->Free();
-        pStrmPlayer->mVoice = NULL;
+    case Voice::CALLBACK_STATUS_CANCEL:
+        voice->Free();
+        track->mVoice = NULL;
         break;
-    }
-
     case Voice::CALLBACK_STATUS_DROP_VOICE:
-    case Voice::CALLBACK_STATUS_DROP_DSP: {
-        pStrmPlayer->mVoice = NULL;
+    case Voice::CALLBACK_STATUS_DROP_DSP:
+        track->mVoice = NULL;
         break;
-    }
-
-    default: {
+    default:
+        NW4R_ASSERTMSG(false, 1780, "Unknown Voice callback status %d", status);
         return;
-    }
     }
 }
 
-void StrmPlayer::SetAdpcmLoopContext(int channels, u16* pPredScale) {
-    if (mStrmInfo.format != WaveFile::FORMAT_ADPCM) {
+void StrmPlayer::SetAdpcmLoopContext(int channelNum, u16* predScale) {
+    if (!IsAdpcm()) {
         return;
     }
 
-    for (int i = 0; i < channels && i < CHANNEL_MAX; i++) {
-        mAdpcmLoopPredScale[i] = pPredScale[i];
+    for (int channelIndex = 0;
+         channelIndex < channelNum && channelIndex < STRM_CHANNEL_NUM;
+         channelIndex++) {
+        mChannels[channelIndex].adpcmPredScale = predScale[channelIndex];
     }
 
-    mValidAdpcmLoop = true;
+    mValidAdpcmLoop = TRUE;
+}
+
+StrmPlayer::StrmChannel* StrmPlayer::GetTrackChannel(const StrmTrack& track,
+                                                     int channelIndex) {
+    if (channelIndex >= STRM_CHANNEL_NUM_PER_TRACK)
+        return NULL;
+
+    int index = track.mTrackInfo.channelIndexTable[channelIndex];
+    if (index >= STRM_CHANNEL_NUM)
+        return NULL;
+
+    return &mChannels[index];
+}
+
+void StrmPlayer::SetTrackVolume(u32 trackBitFlag, f32 volume) {
+    ut::AutoInterruptLock lock;
+
+    for (int trackNo = 0; trackNo < mTrackCount && trackBitFlag != 0;
+         trackNo++, trackBitFlag >>= 1) {
+
+        if ((trackBitFlag & 0x01) == 0) {
+            continue;
+        }
+
+        mTracks[trackNo].mVolume = volume;
+    }
+}
+
+StrmPlayer::StrmTrack* StrmPlayer::GetPlayerTrack(int trackNo) {
+    if (trackNo > STRM_TRACK_NUM - 1)
+        return NULL;
+
+    return &mTracks[trackNo];
 }
 
 StrmPlayer::StrmHeaderLoadTask::StrmHeaderLoadTask()
-    : strmPlayer(NULL), fileStream(NULL), startOffset(0) {}
+    : player(NULL), fileStream(NULL), startOffset(0) {}
 
 void StrmPlayer::StrmHeaderLoadTask::Execute() {
-    if (!strmPlayer->LoadHeader(fileStream, startOffsetType, startOffset)) {
-        strmPlayer->SetTaskErrorFlag();
+    if (!player->LoadHeader(fileStream, startOffsetType, startOffset)) {
+        player->SetTaskErrorFlag();
     }
 }
 
 void StrmPlayer::StrmHeaderLoadTask::Cancel() {}
 
 void StrmPlayer::StrmHeaderLoadTask::OnCancel() {
-    strmPlayer->SetTaskCancelFlag();
+    player->SetTaskCancelFlag();
 
     if (fileStream != NULL && fileStream->CanCancel()) {
         if (fileStream->CanAsync()) {
@@ -866,33 +1175,35 @@ void StrmPlayer::StrmHeaderLoadTask::OnCancel() {
 }
 
 StrmPlayer::StrmDataLoadTask::StrmDataLoadTask()
-    : strmPlayer(NULL),
+    : mStrmPlayer(NULL),
       fileStream(NULL),
-      size(0),
-      offset(0),
-      blockSize(0),
-      bufferBlockIndex(-1),
-      needUpdateAdpcmLoop(false) {}
+      mSize(0),
+      mOffset(0),
+      mBlockSize(0),
+      mBufferBlockIndex(-1),
+      mNeedUpdateAdpcmLoop(FALSE) {}
 
 void StrmPlayer::StrmDataLoadTask::Execute() {
-    if (!strmPlayer->LoadStreamData(fileStream, offset, size, blockSize,
-                                    bufferBlockIndex, needUpdateAdpcmLoop)) {
-        strmPlayer->SetTaskErrorFlag();
+    if (!mStrmPlayer->LoadStreamData(fileStream, mOffset, mSize, mBlockSize,
+                                     mBufferBlockIndex, mNeedUpdateAdpcmLoop)) {
+        mStrmPlayer->SetTaskErrorFlag();
     }
 
     ut::AutoInterruptLock lock;
-    strmPlayer->mStrmDataLoadTaskList.Erase(this);
-    strmPlayer->mStrmDataLoadTaskPool.Free(this);
+    mStrmPlayer->mStrmDataLoadTaskList.Erase(this);
+    mStrmPlayer->mStrmDataLoadTaskPool.Free(this);
+
+    --mStrmPlayer->mLoadWaitCount;
 }
 
 void StrmPlayer::StrmDataLoadTask::Cancel() {
     ut::AutoInterruptLock lock;
-    strmPlayer->mStrmDataLoadTaskList.Erase(this);
-    strmPlayer->mStrmDataLoadTaskPool.Free(this);
+    mStrmPlayer->mStrmDataLoadTaskList.Erase(this);
+    mStrmPlayer->mStrmDataLoadTaskPool.Free(this);
 }
 
 void StrmPlayer::StrmDataLoadTask::OnCancel() {
-    strmPlayer->SetTaskCancelFlag();
+    mStrmPlayer->SetTaskCancelFlag();
 
     if (fileStream != NULL && fileStream->CanCancel()) {
         if (fileStream->CanAsync()) {

@@ -58,7 +58,7 @@ public:
     void InsertPriorityList(detail::BasicSound* sound);
     void RemovePriorityList(detail::BasicSound* pSound);
 
-    void detail_SortPriorityList(detail::BasicSound* pSound);
+    void detail_SortPriorityList(detail::BasicSound* sound);
     void detail_SortPriorityList();
 
     detail::SeqSound* detail_AllocSeqSound(

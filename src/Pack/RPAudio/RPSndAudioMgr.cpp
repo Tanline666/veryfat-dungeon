@@ -16,14 +16,14 @@
 
 static void* MemDeallocCallbackArg = NULL;
 
-RP_SINGLETON_IMPL_EX(RPSndAudioMgr);
+RP_SINGLETON_IMPL(RPSndAudioMgr);
 
 /**
  * @~english @brief Constructor
  *
  * @~english @param pHeap Parent heap
  */
-RPSndAudioMgr::RPSndAudioMgr(EGG::Heap* pHeap) : mpParentHeap(pHeap) {
+RPSndAudioMgr::RPSndAudioMgr() {
     mSoundHeapLevel = 1;
     unk948 = 0;
     mArchivePath[0] = '\0';
@@ -74,42 +74,18 @@ void RPSndAudioMgr::initialize(Arg* pArg) {
 
     pArgExp->maxVolumeDistance = 10000.0f;
 
-    RPSysSceneCreator::EPackID pack =
-        RP_GET_INSTANCE(RPSysProjectLocal)->getPack();
-
-    // TODO(kiwi) How are these calculated?
-    if (pack == RPSysSceneCreator::EPackID_SportsPack) {
-        pArgExp->heapSize[nw4r::snd::AUX_A] = 0x31400;
-        pArgExp->heapSize[nw4r::snd::AUX_B] = 0x400;
-        pArgExp->heapSize[nw4r::snd::AUX_C] = 0x400;
-    } else if (pack == RPSysSceneCreator::EPackID_PartyPack) {
-        pArgExp->heapSize[nw4r::snd::AUX_A] = 0x25000;
-        pArgExp->heapSize[nw4r::snd::AUX_B] = 0x9A80;
-        pArgExp->heapSize[nw4r::snd::AUX_C] = 0x4080;
-    } else {
-        pArgExp->heapSize[nw4r::snd::AUX_A] = 0x2D000;
-        pArgExp->heapSize[nw4r::snd::AUX_B] = 0x2D000;
-        pArgExp->heapSize[nw4r::snd::AUX_C] = 0x2D000;
-    }
+    pArgExp->heapSize[nw4r::snd::AUX_A] = 0x2D000;
+    pArgExp->heapSize[nw4r::snd::AUX_B] = 0x2D000;
+    pArgExp->heapSize[nw4r::snd::AUX_C] = 0x2D000;
 
     u32 soundHeapSize = pArgExp->soundHeapSize;
     pArgExp->soundHeapSize = 0;
-
-    if (RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
-        RPSysSceneCreator::EPackID_SportsPack) {
-
-        pArgExp->streamBlocks = 3;
-    }
 
     ExpAudioMgr::initialize(pArgExp);
     createSoundHeap(pArgExp->pHeap, soundHeapSize);
     initializeFx(&getSoundHeap(), pArgExp);
 
-    if (RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
-        RPSysSceneCreator::EPackID_HealthPack) {
-
-        setDefaultFx();
-    }
+    setDefaultFx();
 
     mStaticMgr.setupArchive();
     saveState();
@@ -649,52 +625,9 @@ void RPSndAudioMgr::startPauseSe(const char* pNameRemote, const char* pNameTV,
  * @~english @brief Applies the default audio effect configuration
  */
 void RPSndAudioMgr::setDefaultFx() {
-    RPSysSceneCreator::EPackID pack =
-        RP_GET_INSTANCE(RPSysProjectLocal)->getPack();
-
-    if (pack == RPSysSceneCreator::EPackID_PartyPack) {
-        static const nw4r::snd::FxReverbHi::ReverbHiParam reverbHiParam = {
-            0.03f, // preDelayTime
-            1.5f,  // fusedTime
-            0.0f,  // coloration
-            0.1f,  // damping
-            0.2f,  // crossTalk
-            0.5f   // outGain
-        };
-
-        static const nw4r::snd::FxChorus::ChorusParam chorusParam = {
-            5.0f, // delayTime
-            1.0f, // depth
-            0.6f  // rate
-        };
-
-        static const nw4r::snd::FxDelay::DelayParam delayParam = {
-            40.0f, // delay
-            0.0f,  // feedback
-            0.6f   // outGain
-        };
-
-        setFxReverbHi(nw4r::snd::AUX_A, &reverbHiParam);
-        setFxChorus(nw4r::snd::AUX_B, &chorusParam);
-        setFxDelay(nw4r::snd::AUX_C, &delayParam);
-
-    } else if (pack == RPSysSceneCreator::EPackID_SportsPack) {
-        if (nw4r::snd::SoundSystem::GetOutputMode() ==
-            nw4r::snd::OUTPUT_MODE_DPL2) {
-
-            setFxReverbHiDpl2(nw4r::snd::AUX_A, getDefaultFxReverbHiDpl2());
-        } else {
-            setFxReverbHi(nw4r::snd::AUX_A, getDefaultFxReverbHi());
-        }
-
-        clearFx(nw4r::snd::AUX_B);
-        clearFx(nw4r::snd::AUX_C);
-
-    } else /* EPackID_HealthPack, EPackID_MusicPack */ {
-        setFxReverbHi(nw4r::snd::AUX_A, getDefaultFxReverbHi());
-        setFxChorus(nw4r::snd::AUX_B, getDefaultFxChorus());
-        setFxDelay(nw4r::snd::AUX_C, getDefaultFxDelay());
-    }
+    setFxReverbHi(nw4r::snd::AUX_A, getDefaultFxReverbHi());
+    setFxChorus(nw4r::snd::AUX_B, getDefaultFxChorus());
+    setFxDelay(nw4r::snd::AUX_C, getDefaultFxDelay());
 }
 
 /**
@@ -1007,27 +940,7 @@ bool RPSndAudioMgr::startFanfare(const char* pName) {
         mFanfareStart = OSGetTick();
         mFanfareLength = getFanfareLength(pName);
 
-        RPSysSceneCreator::EPackID pack =
-            RP_GET_INSTANCE(RPSysProjectLocal)->getPack();
-
-        if (pack == RPSysSceneCreator::EPackID_PartyPack) {
-            setBgmVolume(0.3f, 3);
-            setStreamVolume(0.3f, 3);
-
-        } else if (pack == RPSysSceneCreator::EPackID_SportsPack) {
-            u32 param = getUserParam(getSoundArchive(), mHandleFanfare.GetId());
-
-            // @bug Overwritten with zero?? Maybe intentional
-#if !defined(BUG_FIX)
-            param = 0;
-#endif
-
-            f32 volume = param / 127.0f;
-            setStreamVolume(volume, 3);
-
-        } else if (pack == RPSysSceneCreator::EPackID_HealthPack) {
-            setStreamVolume(0.3f, 20);
-        }
+        setStreamVolume(0.3f, 20);
     }
 
     return success;
@@ -1064,32 +977,10 @@ void RPSndAudioMgr::setOutputMode(u8 confMode) {
     }
 
     case SC_SND_SURROUND: {
-        RPSysSceneCreator::EPackID pack =
-            RP_GET_INSTANCE(RPSysProjectLocal)->getPack();
-
-        if (pack == RPSysSceneCreator::EPackID_PartyPack ||
-            pack == RPSysSceneCreator::EPackID_HealthPack) {
-
-            outputMode = nw4r::snd::OUTPUT_MODE_STEREO;
-        } else {
-            outputMode = nw4r::snd::OUTPUT_MODE_DPL2;
-        }
+        outputMode = nw4r::snd::OUTPUT_MODE_STEREO;
         break;
     }
     }
 
     nw4r::snd::SoundSystem::SetOutputMode(outputMode);
-
-    if (RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
-        RPSysSceneCreator::EPackID_SportsPack) {
-
-        s16 variable = 0;
-        if (outputMode == nw4r::snd::OUTPUT_MODE_DPL2) {
-            variable = 1;
-        } else if (outputMode == nw4r::snd::OUTPUT_MODE_MONO) {
-            variable = 2;
-        }
-
-        nw4r::snd::SeqSoundHandle::WriteGlobalVariable(0, variable);
-    }
 }

@@ -39,10 +39,10 @@ private:
     static void ClearUpdateCallback(SoundHandle& rHandle);
 
 private:
-    Sound3DManager& m3DManager;              // at 0xAC
-    SoundArchivePlayer* mSoundArchivePlayer; // at 0xB0
-    u32 mUserParam;                          // at 0xB4
-    math::VEC3 mPosition;                    // at 0xB8
+    Sound3DManager& m3DManager;              // at 0x58
+    SoundArchivePlayer* mSoundArchivePlayer; // at 0x5C
+    u32 mUserParam;                          // at 0x60
+    math::VEC3 mPosition;                    // at 0x64
     math::VEC3 mVelocity;
     bool mResetPositionFlag;
 };

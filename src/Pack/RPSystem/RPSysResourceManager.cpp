@@ -50,6 +50,8 @@ const RPSysSceneCreator::ESceneID RPSysResourceManager::CACHED_SCENES[] = {
 const char* RPSysResourceManager::KOKESHI_ARCHIVE_PATH =
     "Common/Kokeshi/common.carc";
 
+const char* RPSysResourceManager::MESSAGE_ARCHIVE_PATH = "health_message.bmg";
+
 /**
  * @~english @brief Constructor
  */
@@ -203,13 +205,10 @@ void* RPSysResourceManager::GetFileFromArchive(EGG::Archive* pArchive,
     return pFile;
 }
 
-/**
- * @~english @brief Gets the specified file from the message archive
- *
- * @~english @param pName Message file name
- */
-void* RPSysResourceManager::GetMessageResource(const char* pName) {
-    return GetFileFromArchive(instance()->GetMessageArchive(), pName);
+void* RPSysResourceManager::GetMessageResource() {
+
+    return GetFileFromArchive(instance()->GetMessageArchive(),
+                              MESSAGE_ARCHIVE_PATH);
 }
 
 /**

@@ -6,7 +6,6 @@
 #include <nw4r/snd/StrmPlayer.h>
 #include <nw4r/ut.h>
 
-
 namespace nw4r {
 namespace snd {
 
@@ -45,8 +44,11 @@ public:
         return mStrmPlayer;
     } // at 0x6C
 
-    bool Prepare(StrmBufferPool* pPool, StrmPlayer::StartOffsetType offsetType,
-                 s32 offset, int voices, ut::FileStream* pStream);
+    StrmPlayer::SetupResult Setup(StrmBufferPool* bufferPool,
+                                  int allocChannelCount, u16 allocTrackFlag);
+
+    bool Prepare(StrmPlayer::StartOffsetType offsetType, s32 offset,
+                 ut::FileStream* pStream);
 
     void* GetFileStreamBuffer() {
         return mFileStreamBuffer;
@@ -62,8 +64,9 @@ private:
     StrmPlayer mStrmPlayer;                    // at 0xD8
     StrmSoundHandle* mTempSpecialHandle;       // at 0x920
     SoundInstanceManager<StrmSound>* mManager; // at 0x924
-    char UNK_0x928[0x93C - 0x928];
-    char mFileStreamBuffer[FILE_STREAM_BUFFER_SIZE]; // at 0x93C
+    MoveValue<f32, int> mTrackVolume[StrmPlayer::STRM_TRACK_NUM];
+    ut::FileStream* mFileStream;
+    int mFileStreamBuffer[FILE_STREAM_BUFFER_SIZE / sizeof(int)]; // at 0x93C
 };
 
 } // namespace detail

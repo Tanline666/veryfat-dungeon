@@ -5,7 +5,7 @@
 #include <revolution/OS.h>
 #include <revolution/WPAD.h>
 
-RP_SINGLETON_IMPL_EX(RPSndSpeakerMgr);
+RP_SINGLETON_IMPL(RPSndSpeakerMgr);
 
 /**
  * @~english @brief Resets the state of each remote speaker
@@ -108,16 +108,6 @@ bool RPSndSpeakerMgr::setEnableSw(s32 chan, bool enable) {
     return enablePrev;
 }
 
-/**
- * @~english @brief Configures the main and remote output volumes of the
- * specified sound handle
- *
- * @~english @param pHandle Sound handle
- * @~english @param playerFlag Player output line flags
- * @~english @param mainOut Main output volume
- * @~english @param remoteOut Remote output volume
- * @~english @param muteOut Main output volume when the remote speaker is muted
- */
 void RPSndSpeakerMgr::setRemoteSend(nw4r::snd::SoundHandle* pHandle,
                                     u32 playerFlag, f32 mainOut, f32 remoteOut,
                                     f32 muteOut) {
@@ -158,10 +148,9 @@ void RPSndSpeakerMgr::setRemoteSend(nw4r::snd::SoundHandle* pHandle,
 
 /**
  * @~english @brief Constructor
- *
- * @~english @param pHeap Parent heap
+ * @~japanese @brief コンストラクタ
  */
-RPSndSpeakerMgr::RPSndSpeakerMgr(EGG::Heap* pHeap) : mpParentHeap(pHeap) {
+RPSndSpeakerMgr::RPSndSpeakerMgr() {
     for (int i = 0; i < RP_MAX_CONTROLLERS; i++) {
         unk1C[i] = 0;
         unk3C[i] = 0;
@@ -184,15 +173,10 @@ RPSndSpeakerMgr::RPSndSpeakerMgr(EGG::Heap* pHeap) : mpParentHeap(pHeap) {
 
 /**
  * @~english @brief Destructor
+ * @~japanese @brief デストラクタ
  */
 RPSndSpeakerMgr::~RPSndSpeakerMgr() {}
 
-/**
- * @~english @brief Callback for new remote connections
- *
- * @~english @param chan Remote channel
- * @~english @param result WPAD library result
- */
 void RPSndSpeakerMgr::setSpeakerOnCallback(s32 chan, s32 result) {
     if (RP_GET_INSTANCE(RPSndSpeakerMgr)->mIsDisconnected) {
         RP_GET_INSTANCE(RPSndSpeakerMgr)->mIsSpeakerOn[chan] = true;
@@ -201,12 +185,6 @@ void RPSndSpeakerMgr::setSpeakerOnCallback(s32 chan, s32 result) {
     }
 }
 
-/**
- * @~english @brief Callback for remote disconnections
- *
- * @~english @param chan Remote channel
- * @~english @param result WPAD library result
- */
 void RPSndSpeakerMgr::setSpeakerOffCallback(s32 chan, s32 result) {
     if (RP_GET_INSTANCE(RPSndSpeakerMgr)->mIsDisconnected) {
         RP_GET_INSTANCE(RPSndSpeakerMgr)->mIsSpeakerOn[chan] = false;
@@ -215,26 +193,16 @@ void RPSndSpeakerMgr::setSpeakerOffCallback(s32 chan, s32 result) {
     }
 }
 
-/**
- * @~english @brief Callback for initializing remote speaker connections
- *
- * @~english @param chan Remote channel
- * @~english @param result WPAD library result
- */
 void RPSndSpeakerMgr::setSpeakerSetupCallback(s32 chan, s32 result) {
     if (result == WPAD_ERR_OK) {
+        //! @bug Nothing is ever done with this value???
+        WPADGetSpeakerVolume();
         RP_GET_INSTANCE(RPSndSpeakerMgr)->mIsSpeakerSetUp[chan] = true;
     }
 
     RP_GET_INSTANCE(RPSndSpeakerMgr)->mTaskQueue[chan].finish = true;
 }
 
-/**
- * @~english @brief Callback for finalizing remote speaker connections
- *
- * @~english @param chan Remote channel
- * @~english @param result WPAD library result
- */
 void RPSndSpeakerMgr::setSpeakerShutdownCallback(s32 chan, s32 result) {
     if (result == WPAD_ERR_OK || result == WPAD_ERR_NO_CONTROLLER) {
         RP_GET_INSTANCE(RPSndSpeakerMgr)->mIsSpeakerSetUp[chan] = false;
@@ -243,9 +211,6 @@ void RPSndSpeakerMgr::setSpeakerShutdownCallback(s32 chan, s32 result) {
     RP_GET_INSTANCE(RPSndSpeakerMgr)->mTaskQueue[chan].finish = true;
 }
 
-/**
- * @~english @brief Attempts to connect to all remote speakers
- */
 void RPSndSpeakerMgr::connectAll() {
     for (int i = 0; i < RP_MAX_CONTROLLERS; i++) {
         s32 dev;
@@ -263,9 +228,7 @@ void RPSndSpeakerMgr::connectAll() {
 
     mIsDisconnected = false;
 }
-/**
- * @~english @brief Attempts to disconnect from all remote speakers
- */
+
 void RPSndSpeakerMgr::disconnectAll() {
     for (int i = 0; i < RP_MAX_CONTROLLERS; i++) {
         nw4r::snd::SoundSystem::GetRemoteSpeaker(i).Shutdown(NULL);
@@ -277,10 +240,6 @@ void RPSndSpeakerMgr::disconnectAll() {
     mIsDisconnected = true;
 }
 
-/**
- * @~english @brief Tests whether the manager has no connections and is in an
- * idle state
- */
 bool RPSndSpeakerMgr::isDisconnectAllFinished() {
     if (mIsDisconnected == false) {
         return false;
@@ -289,13 +248,6 @@ bool RPSndSpeakerMgr::isDisconnectAllFinished() {
     return mTaskRequestCount == mTaskFinishCount;
 }
 
-/**
- * @~english @brief Converts player-indexed bitflags to remote channel output
- * flags
- *
- * @~english @param playerFlag Player flags
- * @~english @return Remote channel output line flags
- */
 u32 RPSndSpeakerMgr::changeBitPlayerToChannel(u32 playerFlag) {
     u32 channelFlag = 0;
 
@@ -318,12 +270,6 @@ u32 RPSndSpeakerMgr::changeBitPlayerToChannel(u32 playerFlag) {
     return channelFlag;
 }
 
-/**
- * @~english @brief Requests a change in the specified remote speaker's state
- *
- * @~english @param chan Remote speaker channel
- * @~english @param on Whether to turn the speaker on
- */
 void RPSndSpeakerMgr::setSpeakerSw(s32 chan, bool on) {
     BOOL enabled = OSDisableInterrupts();
 
@@ -348,12 +294,6 @@ void RPSndSpeakerMgr::setSpeakerSw(s32 chan, bool on) {
     OSRestoreInterrupts(enabled);
 }
 
-/**
- * @~english @brief Processes the specified remote speaker connection
- *
- * @~english @param chan Remote speaker channel
- * @~english @param on Whether to turn the speaker on
- */
 void RPSndSpeakerMgr::taskSpeakerSw(s32 chan, bool on) {
     mIsBusy = true;
 
@@ -370,11 +310,6 @@ void RPSndSpeakerMgr::taskSpeakerSw(s32 chan, bool on) {
     }
 }
 
-/**
- * @~english @brief Tests whether the specified connection task has completed
- *
- * @~english @param chan Remote speaker channel
- */
 bool RPSndSpeakerMgr::isTaskFinished(s32 chan) {
     return RP_GET_INSTANCE(RPSndSpeakerMgr)->mTaskQueue[chan].finish == true;
 }

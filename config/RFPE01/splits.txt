@@ -571,6 +571,11 @@ nw4r/snd/snd_BasicSound.cpp:
 nw4r/snd/snd_BiquadFilterPreset.cpp:
 	.text       start:0x80072E80 end:0x800732C0
 
+nw4r/snd/snd_DisposeCallbackManager.cpp:
+	.text       start:0x80074460 end:0x800747EC
+	.bss        start:0x8078F618 end:0x8078F630
+	.sbss       start:0x80816198 end:0x808161A0
+
 nw4r/snd/snd_DvdSoundArchive.cpp:
 	.text       start:0x800747F0 end:0x80074F18
 	.data       start:0x8070A3C8 end:0x8070A450
@@ -600,6 +605,10 @@ nw4r/snd/snd_NandSoundArchive.cpp:
 	.text       start:0x8007AFD0 end:0x8007B8D8
 	.data       start:0x8070A868 end:0x8070A8E8
 	.sbss       start:0x808161A8 end:0x808161B0
+
+nw4r/snd/snd_PlayerHeap.cpp:
+	.text       start:0x8007B8E0 end:0x8007BAFC
+	.data       start:0x8070A8E8 end:0x8070A8F8
 
 nw4r/snd/snd_RemoteSpeaker.cpp:
 	.text       start:0x8007BB00 end:0x8007C4D0
@@ -669,6 +678,13 @@ nw4r/snd/snd_SoundSystem.cpp:
 	.bss        start:0x8078FF60 end:0x807A5880
 	.sdata      start:0x80813C18 end:0x80813C1C
 	.sbss       start:0x808161C8 end:0x808161D0
+
+nw4r/snd/snd_StrmPlayer.cpp:
+	.text       start:0x80088BF0 end:0x8008B6F8
+	.data       start:0x8070AB50 end:0x8070ABC8
+	.bss        start:0x807A5C40 end:0x807A9C58
+	.sbss       start:0x808161D8 end:0x808161E0
+	.sdata2     start:0x80818578 end:0x808185A0
 
 nw4r/ut/ut_list.cpp:
 	.text       start:0x80091BD0 end:0x80091E80
@@ -1191,6 +1207,12 @@ revolution/OS/OSInterrupt.c:
 	.data       start:0x8071C148 end:0x8071C178
 	.sbss       start:0x808169B0 end:0x808169C8
 
+revolution/OS/OSReset.c:
+	.text       start:0x8014A980 end:0x8014B31C
+	.data       start:0x8071C188 end:0x8071C3F0
+	.sdata      start:0x80813FE8 end:0x80813FF0
+	.sbss       start:0x808169D8 end:0x808169E8
+
 revolution/OS/OSThread.c:
 	.text       start:0x8014BE50 end:0x8014D5B0
 	.bss        start:0x80802618 end:0x80803020
@@ -1207,8 +1229,17 @@ revolution/OS/OSStateTM.c:
 	.bss        start:0x80803020 end:0x808030E0
 	.sbss       start:0x80816A00 end:0x80816A20
 
+revolution/OS/OSNet.c:
+	.text       start:0x8014EF60 end:0x8014F4FC
+
+revolution/OS/OSNandbootInfo.c:
+	.text       start:0x8014F500 end:0x8014F72C
+
 revolution/OS/OSPlayTime.c:
 	.text       start:0x8014F730 end:0x8014FF10
+
+revolution/OS/OSInstall.c:
+	.text       start:0x8014FF10 end:0x80150024
 
 revolution/OS/__start.c:
 	.init       start:0x800062C0 end:0x800065B8
@@ -1542,6 +1573,16 @@ Pack/RPGraphics/RPGrpProjectionObject.cpp:
 Pack/RPGraphics/RPGrpModelRfl.cpp:
 	.text       start:0x80204B08 end:0x80205E1C
 	.ctors      start:0x80688DD4 end:0x80688DD8
+
+Pack/RPAudio/RPSndAudioMgr.cpp:
+	.text       start:0x80206118 end:0x802084E0
+	.data       start:0x80740F78 end:0x80741038
+	.sbss       start:0x80816E38 end:0x80816E40
+
+Pack/RPAudio/RPSndSpeakerMgr.cpp:
+	.text       start:0x802084E0 end:0x80209058
+	.data       start:0x80741038 end:0x80741044
+	.sbss       start:0x80816E40 end:0x80816E48
 
 Pack/RPAudio/RPSndHomeMenuArcMgr.cpp:
 	.text       start:0x802096AC end:0x80209854

@@ -13,13 +13,23 @@ typedef BOOL (*OSShutdownFunction)(BOOL final, u32 event);
 
 typedef enum {
     OS_SD_EVENT_FATAL,
-    OS_SD_EVENT_1,
+    OS_SD_EVENT_REBOOT,
     OS_SD_EVENT_SHUTDOWN,
-    OS_SD_EVENT_3,
+    OS_SD_EVENT_IDLE,
     OS_SD_EVENT_RESTART,
     OS_SD_EVENT_RETURN_TO_MENU,
     OS_SD_EVENT_LAUNCH_APP,
 } OSShutdownEvent;
+
+typedef enum {
+    OS_SETTING_CALENDAR = 1,
+    OS_SETTING_DISPLAY,
+    OS_SETTING_SOUND,
+    OS_SETTING_PARENTAL,
+    OS_SETTING_INTERNET,
+    OS_SETTING_WC24,
+    OS_SETTING_UPDATE,
+} OSSettingMenu;
 
 typedef struct OSShutdownFunctionInfo {
     OSShutdownFunction func;             // at 0x0
@@ -36,9 +46,13 @@ typedef struct OSShutdownFunctionQueue {
 void OSRegisterShutdownFunction(OSShutdownFunctionInfo* info);
 BOOL __OSCallShutdownFunctions(u32 pass, u32 event);
 void __OSShutdownDevices(u32 event);
-void __OSGetDiscState(u8* out);
+u8 __OSGetDiscState(u8 out);
 void OSShutdownSystem(void);
 void OSReturnToMenu(void);
+void __OSReturnToMenul(u32 launchCode, const char* arg, ...);
+void __OSReturnToMenuForError(void);
+void __OSHotResetForError(void);
+
 u32 OSGetResetCode(void);
 /**
  * @~english @deprecated Resets the console. Superseded by OSRestart,

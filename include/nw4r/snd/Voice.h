@@ -42,6 +42,7 @@ public:
     };
 
     static const int PRIORITY_MAX = 255;
+    static const int PRIORITY_NODROP = PRIORITY_MAX;
 
 public:
     Voice();
@@ -63,6 +64,9 @@ public:
     bool IsActive() const {
         return mAxVoice[0][0] != NULL;
     }
+    bool IsRun() const {
+        return IsActive() && mAxVoice[0][0]->IsRun();
+    }
     bool IsPlayFinished() const {
         return IsActive() && mAxVoice[0][0]->IsPlayFinished();
     }
@@ -81,10 +85,18 @@ public:
     void Setup(const WaveInfo& waveParam, u32 startOffset);
 
     void Start();
+    /**
+     * @~english @brief Stops playback of a voice.
+     * @~japanese @brief ボイスの再生を停止する。
+     */
     void Stop();
     void Pause(bool flag);
 
     SampleFormat GetFormat() const;
+
+    void SetVoiceOutParamPitchDisableFlag(bool flag) {
+        mVoiceOutParamPitchDisableFlag = flag;
+    }
 
     void SetVolume(f32 volume);
     void SetVeVolume(f32 target, f32 init);
@@ -96,7 +108,10 @@ public:
     void SetSurroundPan(f32 pan);
 
     void SetLpfFreq(f32 freq);
+    void SetBiquadFilter(int type, f32 value);
     void SetRemoteFilter(int filter);
+    void SetVoiceOutParam(int voiceOutIndex,
+                          const VoiceOutParam& voiceOutParam);
     void SetOutputLine(int flag);
 
     void SetMainOutVolume(f32 volume);

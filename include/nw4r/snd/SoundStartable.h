@@ -3,7 +3,6 @@
 #include <nw4r/types_nw4r.h>
 
 #include <nw4r/snd/BasicSound.h>
-#include <nw4r/snd/SoundArchivePlayer.h>
 
 #define NW4R_SND_DEFINE_START_SOUND_FUNC_INT_VERSION(func, type)               \
     bool func(SoundHandle* pHandle, type id) {                                 \
@@ -78,7 +77,9 @@ public:
         enum EnableFlag {
             ENABLE_START_OFFSET = (1 << 0),
             ENABLE_PLAYER_ID = (1 << 1),
-            ENABLE_PLAYER_PRIORITY = (1 << 2)
+            ENABLE_PLAYER_PRIORITY = (1 << 2),
+            ENABLE_ACTOR_PLAYER_ID = (1 << 3),
+            ENABLE_SEQ_SOUND_INFO = (1 << 4),
         };
 
         enum StartOffsetType {
@@ -88,9 +89,9 @@ public:
         };
 
         struct SeqSoundInfo {
-            const void* pAddress;    // at 0x0
-            const char* pStartLabel; // at 0x4
-            SeqSoundInfo() : pAddress(NULL), pStartLabel(NULL) {}
+            const void* seqDataAddress;     // at 0x0
+            const char* startLocationLabel; // at 0x4
+            SeqSoundInfo() : seqDataAddress(NULL), startLocationLabel(NULL) {}
         };
 
         u32 enableFlag;                  // at 0x0

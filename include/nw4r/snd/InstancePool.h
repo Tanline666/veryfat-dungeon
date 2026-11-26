@@ -34,8 +34,11 @@ private:
  ******************************************************************************/
 template <typename T> class InstancePool : private PoolImpl {
 public:
-    u32 Create(void* pBuffer, u32 size) {
-        return CreateImpl(pBuffer, size, sizeof(T));
+    u32 Create(void* buffer, u32 size) {
+        u32 objSize = (sizeof(T) > sizeof(InstancePool<T>*))
+                          ? sizeof(T)
+                          : sizeof(InstancePool<T>*);
+        return CreateImpl(buffer, size, objSize);
     }
 
     void Destroy(void* pPtr, u32 size) {

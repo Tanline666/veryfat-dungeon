@@ -275,7 +275,7 @@ static void WUDiWaitForIncomingConnection(void) {
     WUDSetVisibility(FALSE, TRUE);
 
     OSCreateAlarm(&_arm);
-    OSSetAlarm(&_arm, OS_SEC_TO_TICKS(waitSec), _resumeSmpSync);
+    OSSetAlarm(&_arm, OSSecondsToTicks(waitSec), _resumeSmpSync);
 }
 
 static u8 WUDiIsSyncDisabled(void) {

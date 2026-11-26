@@ -4,6 +4,7 @@
 
 #include <nw4r/snd/BasicPlayer.h>
 #include <nw4r/snd/DisposeCallback.h>
+#include <nw4r/snd/SeqTrack.h>
 #include <nw4r/snd/SoundThread.h>
 #include <nw4r/ut.h>
 
@@ -52,6 +53,7 @@ public:
     static const int LOCAL_VARIABLE_NUM = 16;
     static const int GLOBAL_VARIABLE_NUM = 16;
     static const int VARIABLE_NUM = LOCAL_VARIABLE_NUM + GLOBAL_VARIABLE_NUM;
+    static const int VARIABLE_DEFAULT_VALUE = -1;
 
     static const int TRACK_NUM = 16;
 
@@ -105,6 +107,7 @@ public:
     void SetChannelPriority(int priority);
     void SetReleasePriorityFix(bool flag);
 
+    s16 GetLocalVariable(int varNo) const;
     void SetLocalVariable(int idx, s16 value);
     static void SetGlobalVariable(int idx, s16 value);
 
@@ -116,6 +119,9 @@ public:
     void Update();
 
     Channel* NoteOn(int bankNo, const NoteOnInfo& rInfo);
+
+    void SetSeqUserprocCallback(SeqUserprocCallback callback, void* arg);
+    void SetTrackMute(u32 trackBitFlag, SeqMute mute);
 
     template <typename T>
     void SetTrackParam(u32 trackFlags, void (SeqTrack::*pSetter)(T), T param) {
@@ -153,6 +159,10 @@ public:
 
     ParserPlayerParam& GetParserPlayerParam() {
         return mParserParam;
+    }
+
+    u32 GetTickCounter() const {
+        return mTickCounter;
     }
 
 private:

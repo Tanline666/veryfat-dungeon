@@ -34,6 +34,9 @@ public:
 
     ParseResult Parse(MmlSeqTrack* pTrack, bool doNoteOn) const;
 
+    static u32 ParseAllocTrack(const void* baseAddress, u32 seqOffset,
+                               u32* allocTrack);
+
     volatile s16* GetVariablePtr(SeqPlayer* pPlayer, SeqTrack* pTrack,
                                  int idx) const;
 

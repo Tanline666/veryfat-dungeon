@@ -510,7 +510,7 @@ bool Emitter::CreateEmitterTmp(EmitterResource* eh,
             return FALSE;
         }
         if (!pManager->Initialize(this, eh)) {
-            NW4R_ASSERT(FALSE, 632);
+            NW4R_ASSERT(false, 632);
             return FALSE;
         }
 

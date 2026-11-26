@@ -103,10 +103,8 @@ public:
 
     /**
      * @~english @brief Gets the specified file from the message archive
-     *
-     * @~english @param pName Message file name
      */
-    static void* GetMessageResource(const char* pName);
+    static void* GetMessageResource();
 
     /**
      * @~english @brief Tests whether a file exists at the specified path
@@ -339,6 +337,8 @@ private:
     static const char* STATIC_DIR_NAMES[1];
     //! Absolute path to the kokeshi asset archive
     static const char* KOKESHI_ARCHIVE_PATH;
+
+    static const char* MESSAGE_ARCHIVE_PATH;
 
     //! Resource lists
     nw4r::ut::List mResourceLists[EList_Max]; // at 0x4

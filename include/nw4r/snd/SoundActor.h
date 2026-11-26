@@ -68,7 +68,7 @@ private:
 private:
     SoundArchivePlayer& mSoundArchivePlayer;      // at 0x4
     ActorPlayer mActorPlayer[ACTOR_PLAYER_COUNT]; // at 0x8
-    detail::SoundActorParam mActorParam;          // at 0x58
+    detail::SoundActorParam mActorParam;          // at 0x48
 };
 // namespace detail
 } // namespace snd

@@ -17,7 +17,6 @@ RemoteSpeaker::RemoteSpeaker()
       mFirstEncodeFlag(false),
       mValidCallbackFlag(false),
       mCommandBusyFlag(false),
-      mForceResumeFlag(false),
       mState(STATE_INVALID),
       mUserCommand(COMMAND_NONE),
       mInternalCommand(COMMAND_NONE),
@@ -33,7 +32,6 @@ RemoteSpeaker::RemoteSpeaker()
 void RemoteSpeaker::InitParam() {
     ClearParam();
 
-    mForceResumeFlag = false;
     mContinueFlag = false;
     mPlayFlag = false;
     mEnableFlag = true;
@@ -61,8 +59,9 @@ bool RemoteSpeaker::Setup(WPADCallback pCallback) {
         mValidCallbackFlag = false;
     }
 
-    mWpadCallback = pCallback;
     mUserCommand = COMMAND_SPEAKER_ON;
+    mWpadCallback = pCallback;
+
     mInitFlag = true;
 
     return true;
@@ -144,6 +143,10 @@ void RemoteSpeaker::ExecCommand(SpeakerCommand command) {
         WPADControlSpeaker(mChannelIndex, WPAD_SPEAKER_OFF, SpeakerOffCallback);
         break;
     }
+
+    default:
+        NW4R_ASSERTMSG(FALSE, 291, "invalid command.");
+        break;
     }
 }
 
@@ -155,7 +158,7 @@ void RemoteSpeaker::UpdateStreamData(const s16* pRmtSamples) {
     bool playFlag = true;
     bool silentFlag = mEnableFlag ? IsAllSampleZero(pRmtSamples) : true;
 
-    if (silentFlag || mForceResumeFlag) {
+    if (silentFlag) {
         playFlag = false;
     }
 
@@ -178,6 +181,8 @@ void RemoteSpeaker::UpdateStreamData(const s16* pRmtSamples) {
 
         s32 result = WPADSendStreamData(mChannelIndex, adpcmBuffer,
                                         SAMPLES_PER_ENCODED_PACKET);
+        NW4R_WARNING(result != WPAD_ERR_OK, 358,
+                     "WPADSendStreamData failed. %d", result);
         if (result != WPAD_ERR_OK) {
             mInternalCommand = COMMAND_SPEAKER_ON;
             mState = STATE_INVALID;
@@ -191,9 +196,10 @@ void RemoteSpeaker::UpdateStreamData(const s16* pRmtSamples) {
         ut::AutoInterruptLock lock;
 
         if (!mContinueFlag) {
-            OSSetAlarm(&mContinueAlarm,
-                       OS_SEC_TO_TICKS(CONTINUOUS_PLAY_INTERVAL_MINUTES * 60LL),
-                       ContinueAlarmHandler);
+            OSSetAlarm(
+                &mContinueAlarm,
+                OSSecondsToTicks(CONTINUOUS_PLAY_INTERVAL_MINUTES * 60LL),
+                ContinueAlarmHandler);
 
             mContinueBeginTime = OSGetTime();
             mContinueFlag = true;
@@ -208,7 +214,8 @@ void RemoteSpeaker::UpdateStreamData(const s16* pRmtSamples) {
 
         mIntervalFlag = true;
         OSCancelAlarm(&mIntervalAlarm);
-        OSSetAlarm(&mIntervalAlarm, OS_SEC_TO_TICKS(1LL), IntervalAlarmHandler);
+        OSSetAlarm(&mIntervalAlarm, OSSecondsToTicks(1LL),
+                   IntervalAlarmHandler);
     }
 
     mPlayFlag = playFlag;
@@ -248,6 +255,7 @@ void RemoteSpeaker::SpeakerOnCallback(s32 chan, s32 result) {
     }
 
     case WPAD_ERR_TRANSFER: {
+        NW4R_WARNING(FALSE, 460, "failed WPAD_SPEAKER_ON");
         r.mState = STATE_INVALID;
         break;
     }
@@ -258,6 +266,7 @@ void RemoteSpeaker::SpeakerOnCallback(s32 chan, s32 result) {
     }
 
     default: {
+        NW4R_ASSERTMSG(FALSE, 467, "unknown WPADCallback result code.");
         r.mState = STATE_INVALID;
         break;
     }
@@ -286,6 +295,7 @@ void RemoteSpeaker::SpeakerPlayCallback(s32 chan, s32 result) {
     }
 
     case WPAD_ERR_TRANSFER: {
+        NW4R_WARNING(FALSE, 505, "failed WPAD_SPEAKER_PLAY");
         r.mState = STATE_INVALID;
         break;
     }
@@ -296,6 +306,7 @@ void RemoteSpeaker::SpeakerPlayCallback(s32 chan, s32 result) {
     }
 
     default: {
+        NW4R_ASSERTMSG(FALSE, 512, "unknown WPADCallback result code.");
         r.mState = STATE_INVALID;
         break;
     }
@@ -359,7 +370,6 @@ void RemoteSpeaker::ContinueAlarmHandler(OSAlarm* pAlarm, OSContext* pCtx) {
     ut::AutoInterruptLock lock;
     RemoteSpeaker* p = static_cast<RemoteSpeaker*>(OSGetAlarmUserData(pAlarm));
 
-    p->mForceResumeFlag = true;
     p->mContinueFlag = false;
 }
 
@@ -371,7 +381,6 @@ void RemoteSpeaker::IntervalAlarmHandler(OSAlarm* pAlarm, OSContext* pCtx) {
 
     if (p->mIntervalFlag) {
         OSCancelAlarm(&p->mContinueAlarm);
-        p->mForceResumeFlag = false;
         p->mContinueFlag = false;
     }
 

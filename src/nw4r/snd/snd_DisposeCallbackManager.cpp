@@ -22,35 +22,35 @@ void DisposeCallbackManager::UnregisterDisposeCallback(
     mCallbackList.Erase(pCallback);
 }
 
-void DisposeCallbackManager::Dispose(void* pData, u32 size, void* pArg) {
+void DisposeCallbackManager::Dispose(void* mem, u32 size, void* pArg) {
 #pragma unused(pArg)
 
-    const void* pStart = pData;
-    const void* pEnd = static_cast<u8*>(pData) + size;
+    const void* start = mem;
+    const void* end = static_cast<u8*>(mem) + size;
 
-    DisposeCallbackList::Iterator it =
-        GetInstance().mCallbackList.GetBeginIter();
+    SoundThread::AutoLock lock;
 
-    while (it != GetInstance().mCallbackList.GetEndIter()) {
-        DisposeCallbackList::Iterator curr = it++;
-        // @bug Unnecessary iteration
-        curr++->InvalidateData(pStart, pEnd);
+    for (DisposeCallbackList::Iterator itr =
+             GetInstance().mCallbackList.GetBeginIter();
+         itr != GetInstance().mCallbackList.GetEndIter();) {
+        DisposeCallbackList::Iterator curItr = itr++;
+        curItr->InvalidateData(start, end);
     }
 }
 
-void DisposeCallbackManager::DisposeWave(void* pData, u32 size, void* pArg) {
+void DisposeCallbackManager::DisposeWave(void* mem, u32 size, void* pArg) {
 #pragma unused(pArg)
 
-    const void* pStart = pData;
-    const void* pEnd = static_cast<u8*>(pData) + size;
+    const void* start = mem;
+    const void* end = static_cast<u8*>(mem) + size;
 
-    DisposeCallbackList::Iterator it =
-        GetInstance().mCallbackList.GetBeginIter();
+    SoundThread::AutoLock lock;
 
-    while (it != GetInstance().mCallbackList.GetEndIter()) {
-        DisposeCallbackList::Iterator curr = it++;
-        // @bug Unnecessary iteration
-        curr++->InvalidateWaveData(pStart, pEnd);
+    for (DisposeCallbackList::Iterator itr =
+             GetInstance().mCallbackList.GetBeginIter();
+         itr != GetInstance().mCallbackList.GetEndIter();) {
+        DisposeCallbackList::Iterator curItr = itr++;
+        curItr->InvalidateWaveData(start, end);
     }
 }
 

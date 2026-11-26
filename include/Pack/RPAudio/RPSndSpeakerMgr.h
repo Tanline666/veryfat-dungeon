@@ -15,7 +15,7 @@
  * @~english @brief Remote speaker manager
  */
 class RPSndSpeakerMgr : public EGG::Disposer {
-    RP_SINGLETON_DECL_EX(RPSndSpeakerMgr);
+    RP_SINGLETON_DECL(RPSndSpeakerMgr);
 
 public:
     /**
@@ -53,8 +53,10 @@ public:
      *
      * @~english @param pHandle Sound handle
      * @~english @param playerFlag Player output line flags
-     * @~english @param mainOut Main output volume
-     * @~english @param remoteOut Remote output volume
+     * @~english @param mainOut Scale of how much to change the main volume
+     * @~japanese @param mainOut 変更するメイン音量の倍率
+     * @~english @param volume Scale of how much to change the remote volume
+     * @~japanese @param volume 変更するリモコン音量の倍率
      * @~english @param muteOut Main output volume when the remote speaker is
      * muted
      */
@@ -62,7 +64,8 @@ public:
                        f32 mainOut, f32 remoteOut, f32 muteOut);
 
     /**
-     * @~english @brief Callback for new remote connections
+     * @~english @brief Callback for new remote connections.
+     * @~japanese @brief 新しいリモコンスピーカー接続のためのコールバック。
      *
      * @~english @param chan Remote channel
      * @~english @param result WPAD library result
@@ -78,7 +81,8 @@ public:
     static void setSpeakerOffCallback(s32 chan, s32 result);
 
     /**
-     * @~english @brief Callback for initializing remote speaker connections
+     * @~english @brief Callback for initializing remote speaker connections.
+     * @~japanese @brief リモコンスピーカー接続を初期化するためのコールバック。
      *
      * @~english @param chan Remote channel
      * @~english @param result WPAD library result

@@ -87,20 +87,44 @@ public:
         }
     }
 
-    void SetOutputLine(int flag) {
+    /**
+     * @~english @brief Sets the output speaker.
+     * @~japanese @brief 出力するスピーカーを設定する。
+     *
+     * @~english @param lineFlag Output speaker bitflag
+     * @~japanese @param lineFlag 出力するスピーカーのビットフラグ
+     */
+    void SetOutputLine(int lineFlag) {
         if (IsAttachedSound()) {
-            mSound->SetOutputLine(flag);
+            mSound->SetOutputLine(lineFlag);
         }
     }
 
+    /**
+     * @~english @brief Sets the main output volume.
+     * @~japanese @brief メイン出力に対する音量を変更する。
+     *
+     * @~english @param volume Scale of how much to change the volume
+     * @~japanese @param volume 変更する音量の倍率
+     */
     void SetMainOutVolume(f32 volume) {
         if (IsAttachedSound()) {
             mSound->SetMainOutVolume(volume);
         }
     }
-    void SetRemoteOutVolume(int remote, f32 volume) {
+
+    /**
+     * @~english @brief Sets a remote's output volume.
+     * @~japanese @brief リモコンの出力音量を設定する。
+     *
+     * @~english @param remoteIndex Remote channel number
+     * @~japanese @param remoteIndex リモコンのチャンネル番号
+     * @~english @param volume Scale of how much to change the volume
+     * @~japanese @param volume 変更する音量の倍率
+     */
+    void SetRemoteOutVolume(int remoteIndex, f32 volume) {
         if (IsAttachedSound()) {
-            mSound->SetRemoteOutVolume(remote, volume);
+            mSound->SetRemoteOutVolume(remoteIndex, volume);
         }
     }
 

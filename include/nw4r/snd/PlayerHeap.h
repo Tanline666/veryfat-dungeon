@@ -18,8 +18,8 @@ namespace detail {
 
 class PlayerHeap : public SoundMemoryAllocatable {
 public:
-    PlayerHeap() : mSound(NULL), mPlayer(NULL) {}
-    virtual ~PlayerHeap() {} //!< // at 0x8
+    PlayerHeap();
+    virtual ~PlayerHeap(); //!< // at 0x8
 
     virtual void* Alloc(u32 size); //!< // at 0xC
 

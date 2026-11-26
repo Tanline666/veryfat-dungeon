@@ -58,7 +58,7 @@ NWC24Err NWC24iGetUniversalTime(s64* pTime) {
     }
 
     if (whenCached == 0 ||
-        whenCached + OS_SEC_TO_TICKS(1) <= __OSGetSystemTime() ||
+        whenCached + OSSecondsToTicks(1) <= __OSGetSystemTime() ||
         nwc24TimeRtc == 0) {
 
         result = NWC24iGetTimeDifference(&nwc24TimeDifference);

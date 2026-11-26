@@ -22,16 +22,21 @@ void SeqSound::InitParam() {
     mStartOffset = 0;
 }
 
-SeqPlayer::SetupResult SeqSound::Setup(SeqTrackAllocator* pAllocator,
-                                       u32 allocTrackFlags, int voices,
-                                       NoteOnCallback* pCallback) {
+SeqPlayer::SetupResult SeqSound::Setup(SeqTrackAllocator* trackAllocator,
+                                       u32 allocTracks,
+                                       NoteOnCallback* callback) {
+    NW4R_NULL_ASSERT(callback, 95);
+
     InitParam();
-    return mSeqPlayer.Setup(pAllocator, allocTrackFlags, voices, pCallback);
+    return mSeqPlayer.Setup(trackAllocator, allocTracks, GetVoiceOutCount(),
+                            callback);
 }
 
-void SeqSound::Prepare(const void* pBase, s32 seqOffset,
+void SeqSound::Prepare(const void* seqBase, s32 seqOffset,
                        SeqPlayer::OffsetType startType, int startOffset) {
-    mSeqPlayer.SetSeqData(pBase, seqOffset);
+    NW4R_NULL_ASSERT(seqBase, 124);
+
+    mSeqPlayer.SetSeqData(seqBase, seqOffset);
     Skip(startType, startOffset);
 
     mPreparedFlag = true;
@@ -100,9 +105,16 @@ void SeqSound::SetReleasePriorityFix(bool flag) {
     mSeqPlayer.SetReleasePriorityFix(flag);
 }
 
-void SeqSound::SetPlayerPriority(int priority) {
-    BasicSound::SetPlayerPriority(priority);
-    mManager->UpdatePriority(this, BasicSound::CalcCurrentPlayerPriority());
+void SeqSound::SetSeqUserprocCallback(SeqUserprocCallback callback, void* arg) {
+    mSeqPlayer.SetSeqUserprocCallback(callback, arg);
+}
+
+void SeqSound::OnUpdatePlayerPriority() {
+    mManager->UpdatePriority(this, CalcCurrentPlayerPriority());
+}
+
+void SeqSound::SetTrackMute(u32 trackBitFlag, SeqMute mute) {
+    mSeqPlayer.SetTrackMute(trackBitFlag, mute);
 }
 
 void SeqSound::SetTrackVolume(u32 trackFlags, f32 volume) {
@@ -113,6 +125,16 @@ void SeqSound::SetTrackPitch(u32 trackFlags, f32 pitch) {
     mSeqPlayer.SetTrackPitch(trackFlags, pitch);
 }
 
+bool SeqSound::ReadVariable(int varNo, s16* var) const {
+    if (!IsStarted()) {
+        *var = SeqPlayer::VARIABLE_DEFAULT_VALUE;
+    } else {
+        *var = mSeqPlayer.GetLocalVariable(varNo);
+    }
+
+    return TRUE;
+}
+
 bool SeqSound::WriteVariable(int idx, s16 value) {
     mSeqPlayer.SetLocalVariable(idx, value);
     return true;
@@ -121,6 +143,14 @@ bool SeqSound::WriteVariable(int idx, s16 value) {
 bool SeqSound::WriteGlobalVariable(int idx, s16 value) {
     SeqPlayer::SetGlobalVariable(idx, value);
     return true;
+}
+
+u32 SeqSound::GetTick() const {
+    if (!IsStarted()) {
+        return NULL;
+    }
+
+    return mSeqPlayer.GetTickCounter();
 }
 
 bool SeqSound::IsAttachedTempSpecialHandle() {
@@ -146,9 +176,9 @@ bool SeqSound::LoadData(SeqLoadCallback pCalllback, void* pCallbackArg) {
         return false;
     }
 
-    mSeqLoadTask.fileStream = mFileStream;
-    mSeqLoadTask.buffer = pData;
-    mSeqLoadTask.bufferSize = size;
+    mSeqLoadTask.mFileStream = mFileStream;
+    mSeqLoadTask.mBuffer = pData;
+    mSeqLoadTask.mBufferSize = size;
     mSeqLoadTask.callback = pCalllback;
     mSeqLoadTask.callbackData = this;
 
@@ -157,24 +187,24 @@ bool SeqSound::LoadData(SeqLoadCallback pCalllback, void* pCallbackArg) {
 }
 
 SeqSound::SeqLoadTask::SeqLoadTask()
-    : fileStream(NULL), buffer(NULL), callback(NULL), callbackData(NULL) {}
+    : mFileStream(NULL), mBuffer(NULL), callback(NULL), callbackData(NULL) {}
 
 void SeqSound::SeqLoadTask::Execute() {
-    fileStream->Seek(0, ut::FileStream::SEEK_ORIGIN_BEG);
+    mFileStream->Seek(0, ut::FileStream::SEEK_ORIGIN_BEG);
 
-    s32 bytesRead = fileStream->Read(buffer, bufferSize);
-    fileStream = NULL;
+    s32 bytesRead = mFileStream->Read(mBuffer, mBufferSize);
+    mFileStream = NULL;
 
     if (bytesRead == DVD_RESULT_CANCELED) {
         if (callback != NULL) {
             callback(false, NULL, callbackData);
         }
-    } else if (bytesRead != bufferSize) {
+    } else if (bytesRead != mBufferSize) {
         if (callback != NULL) {
             callback(false, NULL, callbackData);
         }
     } else {
-        SeqFileReader reader(buffer);
+        SeqFileReader reader(mBuffer);
         const void* pBase = reader.GetBaseAddress();
 
         if (callback != NULL) {
@@ -192,8 +222,8 @@ void SeqSound::SeqLoadTask::Cancel() {
 void SeqSound::SeqLoadTask::OnCancel() {
     callback = NULL;
 
-    if (fileStream != NULL) {
-        fileStream->Cancel();
+    if (mFileStream != NULL) {
+        mFileStream->Cancel();
     }
 }
 

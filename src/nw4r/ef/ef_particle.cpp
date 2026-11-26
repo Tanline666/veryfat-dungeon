@@ -298,7 +298,7 @@ u8 Particle::GetAlphaFlick() const {
         break;
 
     default:
-        NW4R_ASSERT(FALSE, 351);
+        NW4R_ASSERT(false, 351);
         break;
     }
 

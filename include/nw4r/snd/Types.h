@@ -100,7 +100,11 @@ struct SoundAmbientParam {
           pan(0.0f),
           surroundPan(0.0f),
           fxSend(0.0f),
-          lpf(0.0f) {}
+          lpf(0.0f),
+          biquadFilterValue(0.0f),
+          biquadFilterType(0),
+          priority(0),
+          userData(0) {}
 };
 
 namespace detail {

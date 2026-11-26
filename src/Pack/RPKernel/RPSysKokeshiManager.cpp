@@ -264,8 +264,7 @@ void RPSysKokeshiManager::LoadStaticResource() {
     }
     }
 
-    void* pCommonRes =
-        RPSysResourceManager::GetMessageResource(COMMON_MESSAGE_NAME);
+    void* pCommonRes = RPSysResourceManager::GetMessageResource();
 
     mpCommonMessage = new (pResHeap) RPSysMessage(pCommonRes, pResHeap);
 

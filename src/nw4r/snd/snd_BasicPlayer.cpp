@@ -27,13 +27,13 @@ void PlayerParamSet::Init() {
         remoteOutVolume[i] = 1.0f;
     }
     for (int i = 0; i < VOICE_OUT_MAX; i++) {
-        VoiceOutParam* pParam = &voiceOutParam[i];
-        pParam->volume = 1.0f;
-        pParam->pitch = 1.0f;
-        pParam->pan = 0.0f;
-        pParam->surroundPan = 0.0f;
-        pParam->fxSend = 0.0f;
-        pParam->lpf = 0.0f;
+        VoiceOutParam* param = &voiceOutParam[i];
+        param->volume = 1.0f;
+        param->pitch = 1.0f;
+        param->pan = 0.0f;
+        param->surroundPan = 0.0f;
+        param->fxSend = 0.0f;
+        param->lpf = 0.0f;
     }
 }
 

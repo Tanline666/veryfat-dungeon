@@ -21,7 +21,7 @@
  * @~english @brief Audio manager
  */
 class RPSndAudioMgr : public EGG::ExpAudioMgr {
-    RP_SINGLETON_DECL_EX(RPSndAudioMgr);
+    RP_SINGLETON_DECL(RPSndAudioMgr);
 
 public:
     /**

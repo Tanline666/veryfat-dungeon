@@ -200,19 +200,19 @@ private:
     bool SetupStrmBuffer(const SoundArchive* pArchive, void* pBuffer,
                          u32 bufferSize);
 
-    StartResult
-    PrepareSeqImpl(detail::SeqSound* pSound,
-                   const SoundArchive::SoundInfo* pSndInfo,
-                   const SoundArchive::SeqSoundInfo* pSeqInfo,
-                   SoundStartable::StartInfo::StartOffsetType startType,
-                   int startOffset, int voices);
+    void UpdateCommonSoundParam(detail::BasicSound* sound,
+                                const SoundArchive::SoundInfo* commonInfo);
 
-    StartResult
-    PrepareStrmImpl(detail::StrmSound* pSound,
-                    const SoundArchive::SoundInfo* pSndInfo,
-                    const SoundArchive::StrmSoundInfo* pStrmInfo,
-                    SoundStartable::StartInfo::StartOffsetType startType,
-                    int startOffset, int voices);
+    StartResult PrepareSeqImpl(
+        detail::SeqSound* pSound, const SoundArchive::SoundInfo* pSndInfo,
+        const SoundArchive::SeqSoundInfo* pSeqInfo,
+        SoundStartable::StartInfo::StartOffsetType startType, int startOffset,
+        const void* externalSeqDataAddress, const char* externalSeqStartLabel);
+
+    StartResult PrepareStrmImpl(
+        detail::StrmSound* pSound, const SoundArchive::SoundInfo* pSndInfo,
+        const SoundArchive::StrmSoundInfo* pStrmInfo,
+        SoundStartable::StartInfo::StartOffsetType startType, int startOffset);
 
     StartResult
     PrepareWaveSoundImpl(detail::WaveSound* pSound,

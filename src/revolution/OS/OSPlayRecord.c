@@ -2,7 +2,7 @@
 #include <revolution/OS.h>
 
 // Why?!? :(
-#define MY_SEC_TO_TICKS(x) (x * (s64)OS_SEC_TO_TICKS(1))
+#define MY_SEC_TO_TICKS(x) (x * (s64)OSSecondsToTicks(1))
 
 typedef enum {
     PLAY_RECORD_STATE_STARTED,   //!< __OSStartPlayRecord

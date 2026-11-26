@@ -18,6 +18,10 @@ public:
     IOStream() : mAvailable(false), mCallback(NULL), mArg(NULL) {}
     virtual ~IOStream() {} // at 0xC
 
+    /**
+     * @~english @brief Closes an opened stream.
+     * @~japanese @brief オープンしているストリームをクローズする。
+     */
     virtual void Close() = 0; // at 0x10
 
     virtual s32 Read(void* pDst, u32 size) = 0; // at 0x14

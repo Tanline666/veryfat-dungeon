@@ -9,7 +9,7 @@ BOOL NETGetUniversalCalendar(OSCalendarTime* pTime) {
     s64 now;
 
     if (whenCached == 0 ||
-        whenCached + OS_SEC_TO_TICKS(60) < __OSGetSystemTime()) {
+        whenCached + OSSecondsToTicks(60) < __OSGetSystemTime()) {
 
         NWC24iSynchronizeRtcCounter(FALSE);
         whenCached = __OSGetSystemTime();

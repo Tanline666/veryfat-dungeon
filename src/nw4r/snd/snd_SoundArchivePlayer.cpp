@@ -498,7 +498,7 @@ void SoundArchivePlayer::SetGroupWaveDataAddress(u32 id, const void* pAddr) {
 
 SoundStartable::StartResult
 SoundArchivePlayer::detail_SetupSound(SoundHandle* pHandle, u32 id, bool hold,
-                                      const StartInfo* pStartInfo) {
+                                      const StartInfo* startInfo) {
 
     if (!IsAvailable()) {
         return SoundStartable::START_ERR_NOT_AVAILABLE;
@@ -520,22 +520,30 @@ SoundArchivePlayer::detail_SetupSound(SoundHandle* pHandle, u32 id, bool hold,
         SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC;
 
     int startOffset = 0;
+    const void* externalSeqDataAddress = NULL;
+    const char* externalSeqStartLabel = NULL;
 
-    if (pStartInfo != NULL) {
-        if (pStartInfo->enableFlag &
+    if (startInfo != NULL) {
+        if (startInfo->enableFlag &
             SoundStartable::StartInfo::ENABLE_START_OFFSET) {
-            startType = pStartInfo->startOffsetType;
-            startOffset = pStartInfo->startOffset;
+            startType = startInfo->startOffsetType;
+            startOffset = startInfo->startOffset;
         }
 
-        if (pStartInfo->enableFlag &
+        if (startInfo->enableFlag &
             SoundStartable::StartInfo::ENABLE_PLAYER_ID) {
-            playerId = pStartInfo->playerId;
+            playerId = startInfo->playerId;
         }
 
-        if (pStartInfo->enableFlag &
+        if (startInfo->enableFlag &
             SoundStartable::StartInfo::ENABLE_PLAYER_PRIORITY) {
-            playerPriority = pStartInfo->playerPriority;
+            playerPriority = startInfo->playerPriority;
+        }
+
+        if (startInfo->enableFlag &
+            SoundStartable::StartInfo::ENABLE_SEQ_SOUND_INFO) {
+            externalSeqDataAddress = startInfo->seqSoundInfo.seqDataAddress;
+            externalSeqStartLabel = startInfo->seqSoundInfo.startLocationLabel;
         }
     }
 
@@ -543,7 +551,7 @@ SoundArchivePlayer::detail_SetupSound(SoundHandle* pHandle, u32 id, bool hold,
 
     SoundPlayer& rPlayer = GetSoundPlayer(playerId);
 
-    detail::BasicSound* pSound = NULL;
+    detail::BasicSound* sound = NULL;
     detail::SeqSound* pSeqSound = NULL;
     detail::StrmSound* pStrmSound = NULL;
     detail::WaveSound* pWaveSound = NULL;
@@ -556,14 +564,15 @@ SoundArchivePlayer::detail_SetupSound(SoundHandle* pHandle, u32 id, bool hold,
         }
 
         SoundStartable::StartResult result = PrepareSeqImpl(
-            pSeqSound, &sndInfo, &seqInfo, startType, startOffset, 1);
+            pSeqSound, &sndInfo, &seqInfo, startType, startOffset,
+            externalSeqDataAddress, externalSeqStartLabel);
 
         if (result != SoundStartable::START_SUCCESS) {
             pSeqSound->Shutdown();
             return result;
         }
 
-        pSound = pSeqSound;
+        sound = pSeqSound;
         break;
     }
 
@@ -574,14 +583,14 @@ SoundArchivePlayer::detail_SetupSound(SoundHandle* pHandle, u32 id, bool hold,
         }
 
         SoundStartable::StartResult result = PrepareStrmImpl(
-            pStrmSound, &sndInfo, &strmInfo, startType, startOffset, 1);
+            pStrmSound, &sndInfo, &strmInfo, startType, startOffset);
 
         if (result != SoundStartable::START_SUCCESS) {
             pStrmSound->Shutdown();
             return result;
         }
 
-        pSound = pStrmSound;
+        sound = pStrmSound;
         break;
     }
 
@@ -599,7 +608,7 @@ SoundArchivePlayer::detail_SetupSound(SoundHandle* pHandle, u32 id, bool hold,
             return result;
         }
 
-        pSound = pWaveSound;
+        sound = pWaveSound;
         break;
     }
 
@@ -608,79 +617,117 @@ SoundArchivePlayer::detail_SetupSound(SoundHandle* pHandle, u32 id, bool hold,
     }
     }
 
-    pHandle->detail_AttachSound(pSound);
+    pHandle->detail_AttachSound(sound);
     return SoundStartable::START_SUCCESS;
 }
 
 SoundStartable::StartResult SoundArchivePlayer::PrepareSeqImpl(
-    detail::SeqSound* pSound, const SoundArchive::SoundInfo* pSndInfo,
-    const SoundArchive::SeqSoundInfo* pSeqInfo,
+    detail::SeqSound* sound, const SoundArchive::SoundInfo* commonInfo,
+    const SoundArchive::SeqSoundInfo* info,
     SoundStartable::StartInfo::StartOffsetType startType, int startOffset,
-    int voices) {
+    const void* externalSeqDataAddress, const char* externalSeqStartLabel) {
 
-    const void* pSeqBin = detail_GetFileAddress(pSndInfo->fileId);
-    ut::FileStream* pFileStream = NULL;
+    const detail::SeqFile* seqFile = NULL;
+    ut::FileStream* fileStream = NULL;
 
-    if (pSeqBin == NULL) {
-        detail::PlayerHeap* pHeap = pSound->GetPlayerHeap();
-        if (pHeap == NULL) {
+    u32 seqOffset = 0;
+    u32 allocTrack = info->allocTrack;
+
+    if (externalSeqDataAddress) {
+        seqFile =
+            reinterpret_cast<const detail::SeqFile*>(externalSeqDataAddress);
+        seqOffset = 0;
+
+        detail::SeqFileReader seqFileReader(seqFile);
+        if (externalSeqStartLabel != NULL) {
+            bool result = seqFileReader.ReadOffsetByLabel(externalSeqStartLabel,
+                                                          &seqOffset);
+            if (!result) {
+                return SoundStartable::
+                    START_ERR_INVALID_SEQ_START_LOCATION_LABEL;
+            }
+        }
+        seqOffset = detail::MmlParser::ParseAllocTrack(
+            seqFileReader.GetBaseAddress(), seqOffset, &allocTrack);
+    }
+
+    if (seqFile == NULL) {
+        seqFile = reinterpret_cast<const detail::SeqFile*>(
+            detail_GetFileAddress(commonInfo->fileId));
+        seqOffset = info->dataOffset;
+
+        if (externalSeqStartLabel != NULL) {
+            detail::SeqFileReader seqFileReader(seqFile);
+            bool result = seqFileReader.ReadOffsetByLabel(externalSeqStartLabel,
+                                                          &seqOffset);
+            if (!result) {
+                return SoundStartable::
+                    START_ERR_INVALID_SEQ_START_LOCATION_LABEL;
+            }
+        }
+    }
+
+    if (seqFile == NULL) {
+        detail::PlayerHeap* heap = sound->GetPlayerHeap();
+        if (heap == NULL) {
             return SoundStartable::START_ERR_NOT_DATA_LOADED;
         }
 
-        void* pStreamBuffer = pSound->GetFileStreamBuffer();
-        u32 streamBufferSize = pSound->GetFileStreamBufferSize();
+        void* fileStreamBuffer = sound->GetFileStreamBuffer();
+        NW4R_NULL_ASSERT(fileStreamBuffer, 1477);
+        u32 fileStreamBufferSize = sound->GetFileStreamBufferSize();
 
-        pFileStream = mSoundArchive->detail_OpenFileStream(
-            pSndInfo->fileId, pStreamBuffer, streamBufferSize);
+        fileStream = mSoundArchive->detail_OpenFileStream(
+            commonInfo->fileId, fileStreamBuffer, fileStreamBufferSize);
 
-        if (pFileStream == NULL) {
+        if (fileStream == NULL) {
             return SoundStartable::START_ERR_CANNOT_OPEN_FILE;
         }
 
-        if (pHeap->GetFreeSize() < pFileStream->GetSize()) {
-            pFileStream->Close();
+        if (heap->GetFreeSize() < fileStream->GetSize()) {
+            fileStream->Close();
             return SoundStartable::START_ERR_NOT_ENOUGH_PLAYER_HEAP;
         }
     }
 
-    detail::SeqPlayer::SetupResult result = pSound->Setup(
-        mSeqTrackAllocator, pSeqInfo->allocTrack, voices, &mSeqCallback);
+    detail::SeqPlayer::SetupResult result =
+        sound->Setup(mSeqTrackAllocator, allocTrack, &mSeqCallback);
 
     while (result != detail::SeqPlayer::SETUP_SUCCESS) {
         if (result == detail::SeqPlayer::SETUP_ERR_CANNOT_ALLOCATE_TRACK) {
             if (mSeqSoundInstanceManager.GetActiveCount() == 1) {
-                if (pFileStream != NULL) {
-                    pFileStream->Close();
+                if (fileStream != NULL) {
+                    fileStream->Close();
                 }
-
+                //! Warning requires new TU as snd_debug does not exist in
+                //! product. Do not add at moment
                 return SoundStartable::START_ERR_LOW_PRIORITY;
             }
 
-            detail::BasicSound* pDropSound =
+            detail::BasicSound* lowest =
                 mSeqSoundInstanceManager.GetLowestPrioritySound();
 
-            if (pSound == pDropSound) {
-                if (pFileStream != NULL) {
-                    pFileStream->Close();
+            if (sound == lowest) {
+                if (fileStream != NULL) {
+                    fileStream->Close();
                 }
 
                 return SoundStartable::START_ERR_LOW_PRIORITY;
             }
 
-            pDropSound->Stop(0);
-            result = pSound->Setup(mSeqTrackAllocator, pSeqInfo->allocTrack,
-                                   voices, &mSeqCallback);
+            lowest->Stop(0);
+            result =
+                sound->Setup(mSeqTrackAllocator, allocTrack, &mSeqCallback);
         } else {
             return SoundStartable::START_ERR_UNKNOWN;
         }
     }
 
-    pSound->SetInitialVolume(pSndInfo->volume / 127.0f);
-    pSound->SetChannelPriority(pSeqInfo->channelPriority);
-    pSound->SetReleasePriorityFix(pSeqInfo->releasePriorityFixFlag);
-    pSound->SetRemoteFilter(pSndInfo->remoteFilter);
-    pSound->SetPanMode(pSndInfo->panMode);
-    pSound->SetPanCurve(pSndInfo->panCurve);
+    UpdateCommonSoundParam(sound, commonInfo);
+    sound->SetChannelPriority(info->channelPriority);
+    sound->SetReleasePriorityFix(info->releasePriorityFixFlag);
+    sound->SetSeqUserprocCallback(mSeqUserprocCallback,
+                                  mSeqUserprocCallbackArg);
 
     detail::SeqPlayer::OffsetType seqOffsetType;
 
@@ -708,83 +755,101 @@ SoundStartable::StartResult SoundArchivePlayer::PrepareSeqImpl(
     }
     }
 
-    if (pSeqBin != NULL) {
-        detail::SeqFileReader reader(pSeqBin);
-        pSound->Prepare(reader.GetBaseAddress(), pSeqInfo->dataOffset,
-                        seqOffsetType, startOffset);
+    if (seqFile != NULL) {
+        detail::SeqFileReader seqFileReader(seqFile);
+        sound->Prepare(seqFileReader.GetBaseAddress(), seqOffset, seqOffsetType,
+                       startOffset);
     } else {
-        pSound->Prepare(pFileStream, pSeqInfo->dataOffset, seqOffsetType,
-                        startOffset);
+        sound->Prepare(fileStream, seqOffset, seqOffsetType, startOffset);
     }
 
     return SoundStartable::START_SUCCESS;
 }
 
 SoundStartable::StartResult SoundArchivePlayer::PrepareStrmImpl(
-    detail::StrmSound* pSound, const SoundArchive::SoundInfo* pSndInfo,
-    const SoundArchive::StrmSoundInfo* pStrmInfo,
-    SoundStartable::StartInfo::StartOffsetType startType, int startOffset,
-    int voices) {
+    detail::StrmSound* sound, const SoundArchive::SoundInfo* commonInfo,
+    const SoundArchive::StrmSoundInfo* info,
+    SoundStartable::StartInfo::StartOffsetType startType, int startOffset) {
 
-    // StrmSoundInfo is empty in this version of NW4R
-#pragma unused(pStrmInfo)
+    detail::StrmPlayer::SetupResult setupResult = sound->Setup(
+        &mStrmBufferPool, info->allocChannelCount, info->allocTrackFlag);
 
-    detail::StrmPlayer::StartOffsetType strmOffsetType;
+    while (setupResult != detail::StrmPlayer::SETUP_SUCCESS) {
+        if (setupResult ==
+            detail::StrmPlayer::SETUP_ERR_CANNOT_ALLOCATE_BUFFER) {
+            if (mStrmSoundInstanceManager.GetActiveCount() == 1) {
+                return START_ERR_NOT_ENOUGH_INSTANCE;
+            }
+
+            detail::StrmSound* lowest =
+                mStrmSoundInstanceManager.GetLowestPrioritySound();
+            if (sound == lowest) {
+                return START_ERR_NOT_ENOUGH_INSTANCE;
+            }
+
+            lowest->Stop(0);
+            setupResult =
+                sound->Setup(&mStrmBufferPool, info->allocChannelCount,
+                             info->allocTrackFlag);
+        } else {
+            return START_ERR_UNKNOWN;
+        }
+    }
+
+    detail::StrmPlayer::StartOffsetType strmStartOffsetType;
 
     switch (startType) {
     case SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC: {
-        strmOffsetType = detail::StrmPlayer::START_OFFSET_TYPE_MILLISEC;
+        strmStartOffsetType = detail::StrmPlayer::START_OFFSET_TYPE_MILLISEC;
         break;
     }
 
     case SoundStartable::StartInfo::START_OFFSET_TYPE_TICK: {
-        strmOffsetType = detail::StrmPlayer::START_OFFSET_TYPE_SAMPLE;
+        strmStartOffsetType = detail::StrmPlayer::START_OFFSET_TYPE_SAMPLE;
         startOffset = 0;
         break;
     }
 
     case SoundStartable::StartInfo::START_OFFSET_TYPE_SAMPLE: {
-        strmOffsetType = detail::StrmPlayer::START_OFFSET_TYPE_SAMPLE;
+        strmStartOffsetType = detail::StrmPlayer::START_OFFSET_TYPE_SAMPLE;
         break;
     }
 
     default: {
-        strmOffsetType = detail::StrmPlayer::START_OFFSET_TYPE_SAMPLE;
+        strmStartOffsetType = detail::StrmPlayer::START_OFFSET_TYPE_SAMPLE;
         startOffset = 0;
         break;
     }
     }
 
-    void* pStreamBuffer = pSound->GetFileStreamBuffer();
-    u32 streamBufferSize = pSound->GetFileStreamBufferSize();
+    void* fileStreamBuffer = sound->GetFileStreamBuffer();
+    NW4R_NULL_ASSERT(fileStreamBuffer, 1704);
+    s32 fileStreamBufferSize = sound->GetFileStreamBufferSize();
 
-    ut::FileStream* pFileStream = mSoundArchive->detail_OpenFileStream(
-        pSndInfo->fileId, pStreamBuffer, streamBufferSize);
+    ut::FileStream* fileStream = mSoundArchive->detail_OpenFileStream(
+        commonInfo->fileId, fileStreamBuffer, fileStreamBufferSize);
 
-    if (pFileStream == NULL) {
+    if (fileStream == NULL) {
         return SoundStartable::START_ERR_CANNOT_OPEN_FILE;
     }
 
-    if (!pSound->Prepare(&mStrmBufferPool, strmOffsetType, startOffset, voices,
-                         pFileStream)) {
-        return SoundStartable::START_ERR_UNKNOWN;
+    bool result = sound->Prepare(strmStartOffsetType, startOffset, fileStream);
+    if (!result) {
+        return START_ERR_UNKNOWN;
     }
 
-    pSound->SetInitialVolume(pSndInfo->volume / 127.0f);
-    pSound->SetRemoteFilter(pSndInfo->remoteFilter);
-    pSound->SetPanMode(pSndInfo->panMode);
-    pSound->SetPanCurve(pSndInfo->panCurve);
+    UpdateCommonSoundParam(sound, commonInfo);
 
     return SoundStartable::START_SUCCESS;
 }
 
 SoundStartable::StartResult SoundArchivePlayer::PrepareWaveSoundImpl(
-    detail::WaveSound* pSound, const SoundArchive::SoundInfo* pSndInfo,
+    detail::WaveSound* sound, const SoundArchive::SoundInfo* commonInfo,
     const SoundArchive::WaveSoundInfo* pWsdInfo,
     SoundStartable::StartInfo::StartOffsetType startType, int startOffset,
     int voices) {
 
-    const void* pWsdBin = detail_GetFileAddress(pSndInfo->fileId);
+    const void* pWsdBin = detail_GetFileAddress(commonInfo->fileId);
     if (pWsdBin == NULL) {
         return SoundStartable::START_ERR_NOT_DATA_LOADED;
     }
@@ -815,19 +880,27 @@ SoundStartable::StartResult SoundArchivePlayer::PrepareWaveSoundImpl(
     }
     }
 
-    if (!pSound->Prepare(pWsdBin, pWsdInfo->subNo, wsdOffsetType, startOffset,
-                         voices, &mWsdCallback, pSndInfo->fileId)) {
+    if (!sound->Prepare(pWsdBin, pWsdInfo->subNo, wsdOffsetType, startOffset,
+                        voices, &mWsdCallback, commonInfo->fileId)) {
         return SoundStartable::START_ERR_UNKNOWN;
     }
 
-    pSound->SetInitialVolume(pSndInfo->volume / 127.0f);
-    pSound->SetChannelPriority(pWsdInfo->channelPriority);
-    pSound->SetReleasePriorityFix(pWsdInfo->releasePriorityFixFlag);
-    pSound->SetRemoteFilter(pSndInfo->remoteFilter);
-    pSound->SetPanMode(pSndInfo->panMode);
-    pSound->SetPanCurve(pSndInfo->panCurve);
+    sound->SetInitialVolume(commonInfo->volume / 127.0f);
+    sound->SetChannelPriority(pWsdInfo->channelPriority);
+    sound->SetReleasePriorityFix(pWsdInfo->releasePriorityFixFlag);
+    sound->SetRemoteFilter(commonInfo->remoteFilter);
+    sound->SetPanMode(commonInfo->panMode);
+    sound->SetPanCurve(commonInfo->panCurve);
 
     return SoundStartable::START_SUCCESS;
+}
+
+void SoundArchivePlayer::UpdateCommonSoundParam(
+    detail::BasicSound* sound, const SoundArchive::SoundInfo* commonInfo) {
+    sound->SetInitialVolume(commonInfo->volume / 127.0f);
+    sound->SetRemoteFilter(commonInfo->remoteFilter);
+    sound->SetPanMode(commonInfo->panMode);
+    sound->SetPanCurve(commonInfo->panCurve);
 }
 
 bool SoundArchivePlayer::LoadGroup(u32 id, SoundMemoryAllocatable* pAllocatable,

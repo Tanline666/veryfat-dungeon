@@ -96,13 +96,13 @@ static BOOL OnShutdown(BOOL final, u32 event) {
             }
 
             case OS_SD_EVENT_SHUTDOWN:
-            case OS_SD_EVENT_3: {
+            case OS_SD_EVENT_IDLE: {
                 __WPADShutdown();
                 result = FALSE;
                 break;
             }
 
-            case OS_SD_EVENT_1:
+            case OS_SD_EVENT_REBOOT:
             case OS_SD_EVENT_RESTART:
             case OS_SD_EVENT_RETURN_TO_MENU:
             case OS_SD_EVENT_LAUNCH_APP: {
@@ -219,7 +219,7 @@ static void __wpadSendDataSub(s32 chan, WPADCommand command) {
 
         p->cmdBlkCB = command.cmdCB;
         p->lastReportID = reportID;
-        p->lastReportSendTime = __OSGetSystemTime() + OS_SEC_TO_TICKS(2);
+        p->lastReportSendTime = __OSGetSystemTime() + OSSecondsToTicks(2);
         p->UNK_0x910 = 0;
 
         OSRestoreInterrupts(enabled);

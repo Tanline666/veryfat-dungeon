@@ -34,7 +34,7 @@ public:
      ******************************************************************************/
     class PlayerCallback {
     public:
-        NW4R_UT_LINKLIST_NODE_DECL(); //!< // at 0x0
+        ut::LinkListNode mLink; //!< // at 0x0
 
         virtual ~PlayerCallback() {}               //!< // at 0x8
         virtual void OnUpdateFrameSoundThread() {} //!< // at 0xC
@@ -42,11 +42,16 @@ public:
         virtual void OnShutdownSoundThread() {}    //!< // at 0x14
     };
 
-    NW4R_UT_LINKLIST_TYPEDEF_DECL(PlayerCallback);
+private:
+    typedef ut::LinkList<PlayerCallback, offsetof(PlayerCallback, mLink)>
+        PlayerCallbackList;
 
-    /******************************************************************************
-     * AutoLock
-     ******************************************************************************/
+public:
+    /**
+     * @~english @brief Class for automatically locking the SoundThread's mutex.
+     * @~japanese @brief
+     * SoundThreadのミューテックスを自動的にロックするためのクラス。
+     */
     class AutoLock : private ut::NonCopyable {
     public:
         AutoLock() {
@@ -65,7 +70,15 @@ public:
     void Shutdown();
 
     void RegisterPlayerCallback(PlayerCallback* pCallback);
-    void UnregisterPlayerCallback(PlayerCallback* pCallback);
+    /**
+     * @~english @brief Terminates a player's registration.
+     * @~japanese @brief プレイヤーの登録を解除する。
+     *
+     * @~english @param callback Pointer to callback to be deleted from the
+     * SoundThread
+     * @~japanese @param callback SoundThreadの削除するコールバックへのポインタ
+     */
+    void UnregisterPlayerCallback(PlayerCallback* callback);
 
 private:
     enum ThreadMessage {
@@ -106,6 +119,7 @@ private:
 
     u32 mProcessTick; //!< // at 0x390
     bool mCreateFlag; //!< // at 0x394
+    bool mPauseFlag;
 };
 
 } // namespace detail

@@ -48,7 +48,7 @@ void BasicSound::InitParam() {
     mExtMoveVolume.InitValue(1.0f);
     mLpfFreq = 0.0f;
     mBiquadFilterType = BIQUAD_FILTER_TYPE_NONE;
-    mBiquadFilterType = 0.0f;
+    mBiquadFilterValue = 0.0f;
     mOutputLineFlag = (mSoundPlayer != NULL)
                           ? mSoundPlayer->GetDefaultOutputLine()
                           : OUTPUT_LINE_MAIN;
@@ -80,10 +80,10 @@ void BasicSound::StartPrepared() {
 }
 
 void BasicSound::Stop(int frames) {
-    BasicPlayer& rPlayer = GetBasicPlayer();
+    BasicPlayer& basicPlayer = GetBasicPlayer();
 
-    if (frames == 0 || !rPlayer.IsActive() || !rPlayer.IsStarted() ||
-        rPlayer.IsPause()) {
+    if (frames == 0 || !basicPlayer.IsActive() || !basicPlayer.IsStarted() ||
+        basicPlayer.IsPause()) {
         Shutdown();
         return;
     }
@@ -163,9 +163,9 @@ bool BasicSound::IsPause() const {
 }
 
 void BasicSound::Update() {
-    BasicPlayer& rPlayer = GetBasicPlayer();
+    BasicPlayer& basicPlayer = GetBasicPlayer();
 
-    if (mAutoStopFlag && rPlayer.IsActive()) {
+    if (mAutoStopFlag && basicPlayer.IsActive()) {
         if (mAutoStopCounter == 0) {
             if ((mPauseState == PAUSE_STATE_NORMAL) ||
                 (mPauseState == PAUSE_STATE_UNPAUSING)) {
@@ -190,11 +190,11 @@ void BasicSound::Update() {
         startPlayer = true;
     }
 
-    if (rPlayer.IsStarted() && mUpdateCounter < ULONG_MAX) {
+    if (basicPlayer.IsStarted() && mUpdateCounter < ULONG_MAX) {
         mUpdateCounter++;
     }
 
-    if (!rPlayer.IsActive()) {
+    if (!basicPlayer.IsActive()) {
         Shutdown();
         return;
     }
@@ -220,36 +220,42 @@ void BasicSound::Update() {
     }
 
     if (mAmbientInfo.paramUpdateCallback != NULL) {
-        SoundAmbientParam ambParam;
+        SoundAmbientParam ambientParam;
         if (mUpdateCounter > 0) {
-            ambParam.volume = mAmbientParam.volume;
-            ambParam.pitch = mAmbientParam.pitch;
-            ambParam.pan = mAmbientParam.pan;
-            ambParam.surroundPan = mAmbientParam.surroundPan;
-            ambParam.fxSend = mAmbientParam.fxSend;
-            ambParam.lpf = mAmbientParam.lpf;
-            ambParam.biquadFilterValue = mAmbientParam.biquadFilterValue;
-            ambParam.biquadFilterType = mAmbientParam.biquadFilterType;
-            ambParam.priority = mAmbientParam.priority;
-            ambParam.userData = mAmbientParam.userData;
+            ambientParam.volume = mAmbientParam.volume;
+            ambientParam.pitch = mAmbientParam.pitch;
+            ambientParam.pan = mAmbientParam.pan;
+            ambientParam.surroundPan = mAmbientParam.surroundPan;
+            ambientParam.fxSend = mAmbientParam.fxSend;
+            ambientParam.lpf = mAmbientParam.lpf;
+            ambientParam.biquadFilterValue = mAmbientParam.biquadFilterValue;
+            ambientParam.biquadFilterType = mAmbientParam.biquadFilterType;
+            ambientParam.priority = mAmbientParam.priority;
+            ambientParam.userData = mAmbientParam.userData;
         } else {
-            ambParam.userData = 0;
+            ambientParam.userData = 0;
         }
 
         for (int i = 0; i < mVoiceOutCount; i++) {
-            ambParam.voiceOutParam[i] = rPlayer.GetVoiceOutParam(i);
+            ambientParam.voiceOutParam[i] = basicPlayer.GetVoiceOutParam(i);
         }
 
         mAmbientInfo.paramUpdateCallback->detail_UpdateAmbientParam(
-            mAmbientInfo.arg, mId, mVoiceOutCount, &ambParam);
+            mAmbientInfo.arg, mId, mVoiceOutCount, &ambientParam);
 
-        mAmbientParam.volume = ambParam.volume;
-        mAmbientParam.pitch = ambParam.pitch;
-        mAmbientParam.pan = ambParam.pan;
-        mAmbientParam.surroundPan = ambParam.surroundPan;
+        mAmbientParam.volume = ambientParam.volume;
+        mAmbientParam.pitch = ambientParam.pitch;
+        mAmbientParam.pan = ambientParam.pan;
+        mAmbientParam.surroundPan = ambientParam.surroundPan;
+        mAmbientParam.fxSend = ambientParam.fxSend;
+        mAmbientParam.lpf = ambientParam.lpf;
+        mAmbientParam.biquadFilterValue = ambientParam.biquadFilterValue;
+        mAmbientParam.biquadFilterType = ambientParam.biquadFilterType;
+        mAmbientParam.priority = ambientParam.priority;
+        mAmbientParam.userData = ambientParam.userData;
 
         for (int i = 0; i < mVoiceOutCount; i++) {
-            rPlayer.SetVoiceOutParam(i, ambParam.voiceOutParam[i]);
+            basicPlayer.SetVoiceOutParam(i, ambientParam.voiceOutParam[i]);
         }
     }
 
@@ -266,7 +272,7 @@ void BasicSound::Update() {
     }
 
     if (startPlayer) {
-        if (rPlayer.Start()) {
+        if (basicPlayer.Start()) {
             mStartedFlag = TRUE;
             mStartFlag = FALSE;
         } else {
@@ -277,7 +283,7 @@ void BasicSound::Update() {
 
     if (mPauseState == PAUSE_STATE_PAUSING) {
         if (mPauseFadeVolume.IsFinished()) {
-            rPlayer.Pause(TRUE);
+            basicPlayer.Pause(TRUE);
             mPauseState = PAUSE_STATE_PAUSED;
         }
     } else if (mPauseState == PAUSE_STATE_UNPAUSING) {
@@ -287,7 +293,7 @@ void BasicSound::Update() {
     }
 
     if (mUnPauseFlag) {
-        rPlayer.Pause(FALSE);
+        basicPlayer.Pause(FALSE);
         mUnPauseFlag = FALSE;
     }
 }
@@ -298,23 +304,23 @@ void BasicSound::UpdateMoveValue() {
 }
 
 void BasicSound::UpdateParam() {
-    f32 vol = 1.0f;
-    vol *= mInitVolume;
-    vol *= GetSoundPlayer()->GetVolume();
-    vol *= mExtMoveVolume.GetValue();
-    vol *= mFadeVolume.GetValue();
-    vol *= mPauseFadeVolume.GetValue();
-    vol *= mAmbientParam.volume;
-    vol *= mActorParam.volume;
+    f32 volume = 1.0f;
+    volume *= mInitVolume;
+    volume *= GetSoundPlayer()->GetVolume();
+    volume *= mExtMoveVolume.GetValue();
+    volume *= mFadeVolume.GetValue();
+    volume *= mPauseFadeVolume.GetValue();
+    volume *= mAmbientParam.volume;
+    volume *= mActorParam.volume;
 
     f32 pan = 0.0f;
     pan += mExtPan;
     pan += mAmbientParam.pan;
     pan += mActorParam.pan;
 
-    f32 surPan = 0.0f;
-    surPan += mExtSurroundPan;
-    surPan += mAmbientParam.surroundPan;
+    f32 surroundPan = 0.0f;
+    surroundPan += mExtSurroundPan;
+    surroundPan += mAmbientParam.surroundPan;
 
     f32 pitch = 1.0f;
     pitch *= mExtPitch;
@@ -325,24 +331,29 @@ void BasicSound::UpdateParam() {
     lpfFreq += mAmbientParam.lpf;
     lpfFreq += GetSoundPlayer()->GetLpfFreq();
 
-    int biqFilType = mBiquadFilterType;
-    f32 biqFilVal = mBiquadFilterValue;
-    if (biqFilType == BIQUAD_FILTER_TYPE_NONE) {
-        biqFilType = GetSoundPlayer()->GetBiquadFilterType();
-        biqFilVal = GetSoundPlayer()->GetBiquadFilterValue();
+    int biquadFilterType = mBiquadFilterType;
+    f32 biquadFilterValue = mBiquadFilterValue;
+    if (biquadFilterType == BIQUAD_FILTER_TYPE_NONE) {
+        biquadFilterType = GetSoundPlayer()->GetBiquadFilterType();
+        biquadFilterValue = GetSoundPlayer()->GetBiquadFilterValue();
+
+        if (biquadFilterType == BIQUAD_FILTER_TYPE_NONE) {
+            biquadFilterType = mAmbientParam.biquadFilterType;
+            biquadFilterValue = mAmbientParam.biquadFilterValue;
+        }
     }
 
-    int outFlag = mOutputLineFlag;
+    int outputLineFlag = mOutputLineFlag;
 
-    f32 mainVol = 1.0f;
-    mainVol *= mMainOutVolume;
-    mainVol *= GetSoundPlayer()->GetMainOutVolume();
+    f32 mainOutVolume = 1.0f;
+    mainOutVolume *= mMainOutVolume;
+    mainOutVolume *= GetSoundPlayer()->GetMainOutVolume();
 
-    f32 rcVol[WPAD_MAX_CONTROLLERS];
+    f32 remoteOutVolume[WPAD_MAX_CONTROLLERS];
     for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-        rcVol[i] = 1.0f;
-        rcVol[i] *= GetSoundPlayer()->GetRemoteOutVolume(i);
-        rcVol[i] *= mRemoteOutVolume[i];
+        remoteOutVolume[i] = 1.0f;
+        remoteOutVolume[i] *= GetSoundPlayer()->GetRemoteOutVolume(i);
+        remoteOutVolume[i] *= mRemoteOutVolume[i];
     }
 
     f32 mainSend = 0.0f;
@@ -357,32 +368,32 @@ void BasicSound::UpdateParam() {
     }
     fxSend[0] += mAmbientParam.fxSend;
 
-    BasicPlayer& rPlayer = GetBasicPlayer();
-    rPlayer.SetVolume(vol);
-    rPlayer.SetPan(pan);
-    rPlayer.SetSurroundPan(surPan);
-    rPlayer.SetPitch(pitch);
-    rPlayer.SetLpfFreq(lpfFreq);
-    rPlayer.SetBiquadFilter(biqFilType, biqFilVal);
-    rPlayer.SetOutputLine(outFlag);
-    rPlayer.SetMainOutVolume(mainVol);
+    BasicPlayer& basicPlayer = GetBasicPlayer();
+    basicPlayer.SetVolume(volume);
+    basicPlayer.SetPan(pan);
+    basicPlayer.SetSurroundPan(surroundPan);
+    basicPlayer.SetPitch(pitch);
+    basicPlayer.SetLpfFreq(lpfFreq);
+    basicPlayer.SetBiquadFilter(biquadFilterType, biquadFilterValue);
+    basicPlayer.SetOutputLine(outputLineFlag);
+    basicPlayer.SetMainOutVolume(mainOutVolume);
     for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-        rPlayer.SetRemoteOutVolume(i, rcVol[i]);
+        basicPlayer.SetRemoteOutVolume(i, remoteOutVolume[i]);
     }
-    rPlayer.SetMainSend(mainSend);
+    basicPlayer.SetMainSend(mainSend);
     for (int i = 0; i < AUX_BUS_NUM; i++) {
-        rPlayer.SetFxSend(static_cast<AuxBus>(i), fxSend[i]);
+        basicPlayer.SetFxSend(static_cast<AuxBus>(i), fxSend[i]);
     }
 }
 
 void BasicSound::Shutdown() {
-    BasicPlayer& rPlayer = GetBasicPlayer();
+    BasicPlayer& basicPlayer = GetBasicPlayer();
 
-    if (rPlayer.IsActive()) {
+    if (basicPlayer.IsActive()) {
         if (mFadeOutFlag) {
-            rPlayer.SetVolume(0.0f);
+            basicPlayer.SetVolume(0.0f);
         }
-        rPlayer.Stop();
+        basicPlayer.Stop();
     }
 
     SetId(INVALID_ID);
@@ -441,8 +452,8 @@ void BasicSound::DetachSoundPlayer(SoundPlayer* pPlayer) {
     mSoundPlayer = NULL;
 }
 
-void BasicSound::AttachSoundActor(SoundActor* pActor) {
-    mSoundActor = pActor;
+void BasicSound::AttachSoundActor(SoundActor* actor) {
+    mSoundActor = actor;
 }
 
 void BasicSound::DetachSoundActor(SoundActor* pActor) {

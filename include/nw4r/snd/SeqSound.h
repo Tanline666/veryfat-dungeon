@@ -38,12 +38,10 @@ public:
         return mPreparedFlag;
     } //!< at 0x2C
 
-    virtual void SetPlayerPriority(int priority); //!< at 0x4C
-
+protected:
+    virtual void InitParam();                   //!< at 0x58
     virtual bool IsAttachedTempSpecialHandle(); //!< at 0x5C
     virtual void DetachTempSpecialHandle();     //!< at 0x60
-
-    virtual void InitParam(); //!< at 0x64
 
     virtual BasicPlayer& GetBasicPlayer() {
         return mSeqPlayer;
@@ -52,8 +50,11 @@ public:
         return mSeqPlayer;
     } //!< at 0x6C
 
+    virtual void OnUpdatePlayerPriority();
+
+public:
     SeqPlayer::SetupResult Setup(SeqTrackAllocator* pAllocator,
-                                 u32 allocTrackFlags, int voices,
+                                 u32 allocTrackFlags,
                                  NoteOnCallback* pCallback);
 
     void Prepare(const void* pBase, s32 seqOffset,
@@ -67,10 +68,15 @@ public:
     void SetTempoRatio(f32 tempo);
     void SetChannelPriority(int priority);
     void SetReleasePriorityFix(bool flag);
+    void SetSeqUserprocCallback(SeqUserprocCallback callback, void* arg);
 
+    u32 GetTick() const;
+
+    void SetTrackMute(u32 trackBitFlag, SeqMute mute);
     void SetTrackVolume(u32 trackFlags, f32 volume);
     void SetTrackPitch(u32 trackFlags, f32 pitch);
 
+    bool ReadVariable(int varNo, s16* var) const;
     bool WriteVariable(int idx, s16 value);
     static bool WriteGlobalVariable(int idx, s16 value);
 
@@ -88,18 +94,19 @@ private:
     /******************************************************************************
      * SeqLoadTask
      ******************************************************************************/
-    struct SeqLoadTask : public Task {
+    class SeqLoadTask : public Task {
+    public:
         SeqLoadTask();
 
         virtual void Execute();  //!< at 0xC
         virtual void Cancel();   //!< at 0x10
         virtual void OnCancel(); //!< at 0x14
 
-        ut::FileStream* fileStream; //!< at 0x10
-        void* buffer;               //!< at 0x14
-        int bufferSize;             //!< at 0x18
-        SeqLoadCallback callback;   //!< at 0x1C
-        SeqSound* callbackData;     //!< at 0x20
+        ut::FileStream* mFileStream; //!< at 0x10
+        void* mBuffer;               //!< at 0x14
+        int mBufferSize;             //!< at 0x18
+        SeqLoadCallback callback;    //!< at 0x1C
+        SeqSound* callbackData;      //!< at 0x20
     };
 
     static const int FILE_STREAM_BUFFER_SIZE = 512;
@@ -122,8 +129,8 @@ private:
     volatile bool mLoadingFlag;  //!< at 0x288
     volatile bool mPreparedFlag; //!< at 0x289
 
-    ut::FileStream* mFileStream;                     //!< at 0x28C
-    char mFileStreamBuffer[FILE_STREAM_BUFFER_SIZE]; //!< at 0x290
+    ut::FileStream* mFileStream;                                  //!< at 0x28C
+    int mFileStreamBuffer[FILE_STREAM_BUFFER_SIZE / sizeof(int)]; //!< at 0x290
 
     SeqLoadTask mSeqLoadTask; //!< at 0x490
 };

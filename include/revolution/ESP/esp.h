@@ -18,6 +18,10 @@ typedef enum {
     ES_IOCTLV_SEEK_CONTENT_FILE = 35,
 } ESIoctl;
 
+typedef struct ESTicketView {
+    u8 dummy[0xC4];
+} ESTicketView;
+
 typedef struct ESPTicket {
     u8 dummy[0x2A4];
 } ESPTicket;
@@ -26,8 +30,11 @@ typedef struct ESPTmd {
     u8 dummy[0x49E4];
 } ESPTmd;
 
+s32 ESP_InitLib(void);
 s32 ESP_ReadContentFile(s32 fd, void* dst, u32 len);
 s32 ESP_SeekContentFile(s32 fd, s32 offset, s32 origin);
+
+s32 ESP_DiGetTicketView(const void* ticket, ESTicketView* ticketView);
 
 #ifdef __cplusplus
 }

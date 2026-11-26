@@ -971,7 +971,7 @@ bool DrawStrategyImpl::_SetupTexture(Particle* pp, const EmitterDrawSetting& ed,
                                  (texData->mipmap > 1) ? TRUE : FALSE);
                     break;
                 default:
-                    NW4R_ASSERT(FALSE, 954);
+                    NW4R_ASSERT(false, 954);
                 }
 
                 f32 lodmax = -1.0f + texData->mipmap;

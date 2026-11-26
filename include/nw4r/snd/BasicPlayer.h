@@ -159,8 +159,8 @@ public:
     }
 
 private:
-    PlayerParamSet mPlayerParamSet; // at 0x4
-    u32 mId;                        // at 0xB0
+    PlayerParamSet mPlayerParamSet; //!< // at 0x4
+    u32 mId;                        //!< // at 0xB0
 };
 
 } // namespace detail

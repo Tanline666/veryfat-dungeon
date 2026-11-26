@@ -52,10 +52,14 @@ static void WriteSramCallback(EXIChannel chan, OSContext* ctx) {
 #pragma unused(chan)
 #pragma unused(ctx)
 
+    OS_DEFAULT_ASSERT(!Scb.locked, 270);
+
     Scb.sync = WriteSram(Scb.block + Scb.pos, Scb.pos, OS_SRAM_SIZE - Scb.pos);
     if (Scb.sync) {
         Scb.pos = OS_SRAM_SIZE;
     }
+
+    OS_DEFAULT_ASSERT(Scb.sync, 276);
 }
 
 static BOOL WriteSram(const void* src, u32 pos, s32 size) {
@@ -85,6 +89,7 @@ void __OSInitSram(void) {
     Scb.enabled = FALSE;
     Scb.locked = FALSE;
     Scb.sync = ReadSram(&Scb);
+    OS_DEFAULT_ASSERT(Scb.sync, 330);
     Scb.pos = OS_SRAM_SIZE;
     OSSetGbsMode(OSGetGbsMode());
 }
@@ -94,6 +99,7 @@ static void* LockSram(u32 pos) {
 
     enabled = OSDisableInterrupts();
 
+    OS_DEFAULT_ASSERT(!Scb.locked, 353);
     if (Scb.locked) {
         OSRestoreInterrupts(enabled);
         return NULL;
@@ -114,6 +120,7 @@ static BOOL UnlockSram(BOOL save, u32 pos) {
     OSSram* sram;
     OSSramEx* sramEx;
 
+    OS_DEFAULT_ASSERT(Scb.locked, 387);
     if (save) {
         if (pos == 0) {
             sram = &Scb.sram;
@@ -162,11 +169,12 @@ BOOL __OSSyncSram(void) {
     return Scb.sync;
 }
 
-BOOL __OSReadROM(void* dst, s32 size, const void* src) {
+BOOL __OSReadROM(void* dst, s32 length, const void* src) {
     u32 imm;
     BOOL error = FALSE;
 
-    DCInvalidateRange(dst, size);
+    OS_DEFAULT_ASSERT(length <= 1024, 509);
+    DCInvalidateRange(dst, length);
 
     if (!EXILock(CHAN_0, EXI_DEV_INT, NULL)) {
         return FALSE;
@@ -180,7 +188,7 @@ BOOL __OSReadROM(void* dst, s32 size, const void* src) {
     imm = (u32)src << 6;
     error |= !EXIImm(CHAN_0, &imm, sizeof(imm), EXI_WRITE, NULL);
     error |= !EXISync(CHAN_0);
-    error |= !EXIDma(CHAN_0, dst, size, EXI_READ, NULL);
+    error |= !EXIDma(CHAN_0, dst, length, EXI_READ, NULL);
     error |= !EXISync(CHAN_0);
     error |= !EXIDeselect(CHAN_0);
     EXIUnlock(CHAN_0);

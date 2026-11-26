@@ -105,6 +105,9 @@ BOOL __OSInitSTM(void) {
     StmVdInUse = FALSE;
     StmImDesc = IOS_Open("/dev/stm/immediate", IPC_OPEN_NONE);
     if (StmImDesc < 0) {
+#if defined(DEBUG)
+        OSReport("[OS] Note: STM is not included in the firmware.\n");
+#endif
         StmReady = FALSE;
         success = FALSE;
         goto exit;
@@ -112,6 +115,9 @@ BOOL __OSInitSTM(void) {
 
     StmEhDesc = IOS_Open("/dev/stm/eventhook", IPC_OPEN_NONE);
     if (StmEhDesc < 0) {
+#if defined(DEBUG)
+        OSReport("[OS] Note: STM is not included in the firmware.\n");
+#endif
         StmReady = FALSE;
         success = FALSE;
         goto exit;

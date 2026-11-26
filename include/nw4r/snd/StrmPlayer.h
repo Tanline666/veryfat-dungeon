@@ -13,7 +13,6 @@
 
 #include <revolution/OS.h>
 
-
 namespace nw4r {
 namespace snd {
 namespace detail {
@@ -23,48 +22,63 @@ class StrmPlayer : public BasicPlayer, public SoundThread::PlayerCallback {
     friend class StrmDataLoadTask;
 
 public:
+    static const int STRM_TRACK_NUM = 8;
+    static const int STRM_CHANNEL_NUM = 16;
+    static const int STRM_CHANNEL_NUM_PER_TRACK = 2;
+
+    static const int LOAD_BUFFER_CHANNEL_NUM = 2;
+    static const int BUFFER_BLOCK_COUNT_MAX = 32;
+
+    enum SetupResult {
+        SETUP_SUCCESS,
+        SETUP_ERR_CANNOT_ALLOCATE_BUFFER,
+        SETUP_ERR_UNKNOWN
+    };
+
     enum StartOffsetType {
         START_OFFSET_TYPE_SAMPLE,
         START_OFFSET_TYPE_MILLISEC
     };
 
-    struct StrmHeader {
-        // TODO(kiwi) Why 8 if the player only supports 2???
-        static const int STRM_CHANNEL_MAX = 8;
-
-        StrmInfo strmInfo;                     // at 0x0
-        AdpcmInfo adpcmInfo[STRM_CHANNEL_MAX]; // at 0x38
-        u16 loopYn1[STRM_CHANNEL_MAX];         // at 0x1B8
-        u16 loopYn2[STRM_CHANNEL_MAX];         // at 0x1D8
+    struct StrmTrack {
+        bool mActiveFlag;                         //!< //!< // at 0x0
+        Voice* mVoice;                            //!< //!< // at 0x4
+        StrmFileReader::StrmTrackInfo mTrackInfo; //!< //!< // at 0x8
+        f32 mVolume;                              //!< //!< // at 0x30
+        f32 mPan;                                 //!< //!< // at 0x34
     };
 
 public:
     StrmPlayer();
-    virtual ~StrmPlayer(); // at 0x8
+    virtual ~StrmPlayer(); //!< // at 0x8
 
-    virtual bool Start();          // at 0xC
-    virtual void Stop();           // at 0x10
-    virtual void Pause(bool flag); // at 0x14
+    virtual bool Start(); //!< // at 0xC
+    /**
+     * @~english @brief Stops playback of a stream.
+     * @~japanese @brief ストリームの再生を停止する。
+     */
+    virtual void Stop();           //!< // at 0x10
+    virtual void Pause(bool flag); //!< // at 0x14
 
     virtual bool IsActive() const {
         return mActiveFlag;
-    } // at 0x18
+    } //!< // at 0x18
     virtual bool IsStarted() const {
         return mStartedFlag;
-    } // at 0x1C
+    } //!< // at 0x1C
     virtual bool IsPause() const {
         return mPauseFlag;
-    }; // at 0x20
+    }; //!< // at 0x20
 
     virtual void OnUpdateFrameSoundThread() {
         Update();
-    } // at 0xC
+    } //!< // at 0xC
     virtual void OnUpdateVoiceSoundThread() {
         UpdateBuffer();
-    } // at 0x10
+    } //!< // at 0x10
     virtual void OnShutdownSoundThread() {
         Stop();
-    } // at 0x14
+    } //!< // at 0x14
 
     bool IsPrepared() const {
         return mPreparedFlag;
@@ -77,51 +91,72 @@ public:
         mTaskCancelFlag = true;
     }
 
-    bool Setup(StrmBufferPool* pBufferPool);
+    SetupResult Setup(StrmBufferPool* bufferPool, int allocChannelCount,
+                      u16 allocTrackFlag, int voiceOutCount);
     void Shutdown();
 
-    bool Prepare(ut::FileStream* pFileStream, int voices,
-                 StartOffsetType offsetType, int offset);
+    bool Prepare(ut::FileStream* pFileStream, StartOffsetType offsetType,
+                 int offset);
     void InitParam();
 
     void Update();
+
+    void SetTrackVolume(u32 trackBitFlag, f32 volume);
+
+    StrmTrack* GetPlayerTrack(int trackNo);
 
 private:
     /******************************************************************************
      * StrmHeaderLoadTask
      ******************************************************************************/
-    struct StrmHeaderLoadTask : public Task {
+    class StrmHeaderLoadTask : public Task {
+    public:
         StrmHeaderLoadTask();
 
-        virtual void Execute();  // at 0xC
-        virtual void Cancel();   // at 0x10
-        virtual void OnCancel(); // at 0x14
+        virtual void Execute();  //!< // at 0xC
+        virtual void Cancel();   //!< // at 0x10
+        virtual void OnCancel(); //!< // at 0x14
 
-        StrmPlayer* strmPlayer;          // at 0x10
-        ut::FileStream* fileStream;      // at 0x14
-        StartOffsetType startOffsetType; // at 0x18
-        s32 startOffset;                 // at 0x1C
+    public:
+        StrmPlayer* player;              //!< // at 0x10
+        ut::FileStream* fileStream;      //!< // at 0x14
+        StartOffsetType startOffsetType; //!< // at 0x18
+        s32 startOffset;                 //!< // at 0x1C
+    };
+
+    /**
+     * @~english @brief Struct representing a channel within an audio stream.
+     * @~japanese @brief
+     * オーディオストリーム中のチャンネルを表現するストラクト。
+     */
+    struct StrmChannel {
+        void* bufferAddress;           //!< // at 0x0
+        AdpcmParam adpcmParam;         //!< // at 0x4
+        AdpcmLoopParam adpcmLoopParam; //!< // at 0x2C
+        u16 adpcmPredScale;            //!< // at 0x32
     };
 
     /******************************************************************************
      * StrmDataLoadTask
      ******************************************************************************/
-    struct StrmDataLoadTask : public Task {
+    class StrmDataLoadTask : public Task {
+    public:
         StrmDataLoadTask();
 
-        virtual void Execute();  // at 0xC
-        virtual void Cancel();   // at 0x10
-        virtual void OnCancel(); // at 0x14
+        virtual void Execute();  //!< // at 0xC
+        virtual void Cancel();   //!< // at 0x10
+        virtual void OnCancel(); //!< // at 0x14
 
-        StrmPlayer* strmPlayer;     // at 0x10
-        ut::FileStream* fileStream; // at 0x14
-        u32 size;                   // at 0x18
-        s32 offset;                 // at 0x1C
-        u32 blockSize;              // at 0x20
-        s32 bufferBlockIndex;       // at 0x24
-        bool needUpdateAdpcmLoop;   // at 0x28
+    public:
+        StrmPlayer* mStrmPlayer;    //!< // at 0x10
+        ut::FileStream* fileStream; //!< // at 0x14
+        u32 mSize;                  //!< // at 0x18
+        s32 mOffset;                //!< // at 0x1C
+        u32 mBlockSize;             //!< // at 0x20
+        s32 mBufferBlockIndex;      //!< // at 0x24
+        bool mNeedUpdateAdpcmLoop;  //!< // at 0x28
 
-        NW4R_UT_LINKLIST_NODE_DECL(); // at 0x2C
+        NW4R_UT_LINKLIST_NODE_DECL(); //!< // at 0x2C
     };
 
     NW4R_UT_LINKLIST_TYPEDEF_DECL(StrmDataLoadTask);
@@ -130,8 +165,7 @@ private:
     static const int DATA_BLOCK_COUNT_MAX = 32;
     static const int DATA_BLOCK_SIZE_MAX = 0x2000;
 
-    // TODO(kiwi) How is this calculated?
-    static const int LOAD_BUFFER_SIZE = 0x4000 + 32;
+    static const int LOAD_BUFFER_SIZE = 0x4000;
 
 private:
     bool LoadHeader(ut::FileStream* pFileStream, StartOffsetType offsetType,
@@ -140,12 +174,20 @@ private:
                         u32 blockSize, int blockIndex,
                         bool needUpdateAdpcmLoop);
 
-    bool SetupPlayer(const StrmHeader* pStrmHeader);
+    bool CheckDiskDriveError() const;
+
+    bool SetupPlayer();
 
     bool AllocChannels(int channels, int voices);
     void FreeChannels();
 
+    bool AllocVoices(int voiceOutCount);
+    void FreeStrmBuffers();
+    void FreeVoices();
+    bool AllocStrmBuffers();
+
     void UpdateBuffer();
+    void UpdateVoiceParams(StrmTrack* track);
     void UpdateLoopAddress(u32 startSample, u32 endSample);
     void UpdatePlayingBlockIndex();
     void UpdateDataLoopAddress(s32 endBlock);
@@ -160,63 +202,71 @@ private:
                                   Voice::VoiceCallbackStatus status,
                                   void* pCallbackArg);
 
-    void SetAdpcmLoopContext(int channels, u16* pPredScale);
+    StrmChannel* GetTrackChannel(const StrmTrack& track, int channelIndex);
+
+    void SetAdpcmLoopContext(int channels, u16* predScale);
+
+    bool IsAdpcm() const {
+        return mStrmInfo.sampleFormat == SAMPLE_FORMAT_DSP_ADPCM;
+    }
+    static u32 GetSampleByByte(u32 byte, SampleFormat format);
 
 private:
-    StrmInfo mStrmInfo; // at 0x80
+    StrmFileReader::StrmInfo mStrmInfo; //!< // at 0xC0
 
-    bool mSetupFlag;           // at 0xB8
-    bool mActiveFlag;          // at 0xB9
-    bool mStartedFlag;         // at 0xBA
-    bool mPreparedFlag;        // at 0xBB
-    bool mTaskErrorFlag;       // at 0xBC
-    bool mTaskCancelFlag;      // at 0xBD
-    bool mLoadingDelayFlag;    // at 0xBE
-    bool mPauseFlag;           // at 0xBF
-    bool mPauseStatus;         // at 0xC0
-    bool mLoadWaitFlag;        // at 0xC1
-    bool mNoRealtimeLoadFlag;  // at 0xC2
-    bool mSkipUpdateAdpcmLoop; // at 0xC3
-    bool mValidAdpcmLoop;      // at 0xC4
-    bool mPlayFinishFlag;      // at 0xC5
-    bool mLoadFinishFlag;      // at 0xC6
+    bool mSetupFlag;           //!< // at 0x100
+    bool mActiveFlag;          //!< // at 0x101
+    bool mStartedFlag;         //!< // at 0x102
+    bool mPreparedFlag;        //!< // at 0x103
+    bool mTaskErrorFlag;       //!< // at 0x104
+    bool mTaskCancelFlag;      //!< // at 0x105
+    bool mLoadingDelayFlag;    //!< // at 0x106
+    bool mPauseFlag;           //!< // at 0x107
+    bool mPauseStatus;         //!< // at 0x108
+    bool mLoadWaitFlag;        //!< // at 0x109
+    bool mNoRealtimeLoadFlag;  //!< // at 0x10A
+    bool mSkipUpdateAdpcmLoop; //!< // at 0x10B
+    bool mValidAdpcmLoop;      //!< // at 0x10C
+    bool mPlayFinishFlag;      //!< // at 0x10D
+    bool mLoadFinishFlag;      //!< // at 0x10E
+    bool mAllocStrmBufferFlag; //!< // at 0x10F
 
-    s32 mLoopCounter;    // at 0xC8
-    int mPrepareCounter; // at 0xCC
+    s32 mLoopCounter;    //!< // at 0x110
+    int mPrepareCounter; //!< // at 0x114
 
-    int mChangeNumBlocks;      // at 0xD0
-    int mDataBlockSize;        // at 0xD4
-    int mBufferBlockCount;     // at 0xD8
-    int mBufferBlockCountBase; // at 0xDC
+    int mChangeNumBlocks;      //!< // at 0x118
+    int mDataBlockSize;        //!< // at 0x11C
+    int mBufferBlockCount;     //!< // at 0x120
+    int mBufferBlockCountBase; //!< // at 0x124
 
-    int mLoadingBufferBlockCount; // at 0xE0
-    int mLoadingBufferBlockIndex; // at 0xE4
-    int mLoadingDataBlockIndex;   // at 0xE8
+    int mLoadingBufferBlockCount; //!< // at 0x128
+    int mLoadingBufferBlockIndex; //!< // at 0x12C
+    int mLoadingDataBlockIndex;   //!< // at 0x130
 
-    int mPlayingBufferBlockCount; // at 0xEC
-    int mPlayingBufferBlockIndex; // at 0xF0
-    int mPlayingDataBlockIndex;   // at 0xF4
-    int mLoopStartBlockIndex;     // at 0xF8
-    int mLastBlockIndex;          // at 0xFC
+    int mPlayingBufferBlockCount; //!< // at 0x134
+    int mPlayingBufferBlockIndex; //!< // at 0x138
+    int mPlayingDataBlockIndex;   //!< // at 0x13C
+    int mLoopStartBlockIndex;     //!< // at 0x140
+    int mLastBlockIndex;          //!< // at 0x144
+    volatile int mLoadWaitCount;  //!< // at 0x148
 
-    StartOffsetType mStartOffsetType; // at 0x100
-    int mStartOffset;                 // at 0x104
+    StartOffsetType mStartOffsetType; //!< // at 0x14C
+    int mStartOffset;                 //!< // at 0x150
 
-    StrmHeaderLoadTask mStrmHeaderLoadTask;                       // at 0x108
-    StrmDataLoadTaskList mStrmDataLoadTaskList;                   // at 0x128
-    InstancePool<StrmDataLoadTask> mStrmDataLoadTaskPool;         // at 0x134
-    StrmDataLoadTask mStrmDataLoadTaskArea[DATA_BLOCK_COUNT_MAX]; // at 0x138
+    StrmHeaderLoadTask mStrmHeaderLoadTask;               //!< // at 0x154
+    StrmDataLoadTaskList mStrmDataLoadTaskList;           //!< // at 0x174
+    InstancePool<StrmDataLoadTask> mStrmDataLoadTaskPool; //!< // at 0x180
+    StrmDataLoadTask
+        mStrmDataLoadTaskArea[DATA_BLOCK_COUNT_MAX]; //!< // at 0x184
 
-    StrmBufferPool* mBufferPool; // at 0x7B8
-    ut::FileStream* mFileStream; // at 0x7BC
-    Voice* mVoice;               // at 0x7C0
-    s32 mChannelCount;           // at 0x7C4
-    s32 mVoiceOutCount;          // at 0x7C8
+    StrmBufferPool* mBufferPool; //!< // at 0x804
+    ut::FileStream* mFileStream; //!< // at 0x808
+    s32 mTrackCount;             //!< // at 0x80C
+    s32 mChannelCount;           //!< // at 0x810
+    s32 mVoiceOutCount;          //!< // at 0x814
 
-    StrmChannel mChannels[CHANNEL_MAX];   // at 0x7CC
-    u16 mAdpcmLoopPredScale[CHANNEL_MAX]; // at 0x83C
-    u16 mAdpcmLoopYn1[CHANNEL_MAX];       // at 0x840
-    u16 mAdpcmLoopYn2[CHANNEL_MAX];       // at 0x844
+    StrmChannel mChannels[STRM_CHANNEL_NUM]; //!< // at 0x818
+    StrmTrack mTracks[STRM_TRACK_NUM];
 
     static u8 sLoadBuffer[LOAD_BUFFER_SIZE] ALIGN(32);
     static OSMutex sLoadBufferMutex;

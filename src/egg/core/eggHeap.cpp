@@ -80,7 +80,6 @@ void* Heap::alloc(u32 size, int align, Heap* pHeap) {
         return pBlock;
     }
 
-#line 129
     EGG_ASSERT_MSG(false, "cannot allocate %d from heap %x\n", size, pHeap);
     return NULL;
 }

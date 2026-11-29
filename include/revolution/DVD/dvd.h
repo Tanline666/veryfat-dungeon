@@ -111,6 +111,12 @@ BOOL DVDReadAbsAsyncPrio(DVDCommandBlock* block, void* dst, u32 size,
 BOOL DVDInquiryAsync(DVDCommandBlock* block, DVDDriveInfo* info,
                      DVDCommandCallback callback);
 s32 DVDGetCommandBlockStatus(const DVDCommandBlock* block);
+/**
+ * @~english @brief Gets the current disk drive status.
+ * @~japanese @brief ディスクドライブの現在の状態を取得する。
+ *
+ * @return s32
+ */
 s32 DVDGetDriveStatus(void);
 void DVDPause(void);
 void DVDResume(void);

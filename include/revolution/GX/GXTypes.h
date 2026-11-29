@@ -535,13 +535,16 @@ typedef enum _GXSpotFn {
 
 typedef enum _GXTevAlphaArg {
     GX_CA_APREV,
-    GX_CA_A0,
-    GX_CA_A1,
+    GX_CA_A0, //!< @~english TEV register input alpha ID 0
+              //!< @~japanese TEVレジスタ入力アルファID 0
+    GX_CA_A1, //!< @~english TEV register input alpha ID 1
+              //!< @~japanese TEVレジスタ入力アルファID 1
     GX_CA_A2,
     GX_CA_TEXA,
     GX_CA_RASA,
-    GX_CA_KONST,
-    GX_CA_ZERO,
+    GX_CA_KONST, //!< @~english Constant alpha register input
+                 //!< @~japanese 定数のアルファレジスタ入力
+    GX_CA_ZERO,  //!< @~english Constant zero @~japanese 定数の0
     GX_CA_ONE
 } GXTevAlphaArg;
 
@@ -554,14 +557,22 @@ typedef enum _GXTevBias {
 } GXTevBias;
 
 typedef enum _GXTevColorArg {
-    GX_CC_CPREV,
-    GX_CC_APREV,
-    GX_CC_C0,
-    GX_CC_A0,
-    GX_CC_C1,
-    GX_CC_A1,
-    GX_CC_C2,
-    GX_CC_A2,
+    GX_CC_CPREV, //!< @~english Most recent colour register
+                 //!< @~japanese 直近のカラーレジスタ
+    GX_CC_APREV, //!< @~english Most recent alpha register
+                 //!< @~japanese 直近のアルファレジスタ
+    GX_CC_C0,    //!< @~english TEV colour register ID 0
+                 //!< @~japanese TEVカラーレジスタID 0
+    GX_CC_A0,    //!< @~english TEV alpha register ID 0
+                 //!< @~japanese TEVアルファレジスタID 0
+    GX_CC_C1,    //!< @~english TEV colour register ID 1
+                 //!< @~japanese TEVカラーレジスタID 1
+    GX_CC_A1,    //!< @~english TEV alpha register ID 1
+                 //!< @~japanese TEVアルファレジスタID 1
+    GX_CC_C2,    //!< @~english TEV colour register ID 2
+                 //!< @~japanese TEVカラーレジスタID 2
+    GX_CC_A2,    //!< @~english TEV alpha register ID 2
+                 //!< @~japanese TEVアルファレジスタID 2
     GX_CC_TEXC,
     GX_CC_TEXA,
     GX_CC_RASC,
@@ -569,7 +580,7 @@ typedef enum _GXTevColorArg {
     GX_CC_ONE,
     GX_CC_HALF,
     GX_CC_KONST,
-    GX_CC_ZERO,
+    GX_CC_ZERO, //!< @~english Constant zero @~japanese 定数の0
     GX_CC_TEXRRR,
     GX_CC_TEXGGG,
     GX_CC_TEXBBB,
@@ -585,8 +596,8 @@ typedef enum _GXTevColorChan {
 } GXTevColorChan;
 
 typedef enum _GXTevOp {
-    GX_TEV_ADD,
-    GX_TEV_SUB,
+    GX_TEV_ADD, //!< @~english Addition @~japanese 加算
+    GX_TEV_SUB, //!< @~japanese Subtraction @~japanese 減算
 
     GX_TEV_COMP_R8_GT = 8,
     GX_TEV_COMP_R8_EQ,
@@ -746,17 +757,18 @@ typedef enum _GXTexCacheSize {
 } GXTexCacheSize;
 
 typedef enum _GXTexCoordID {
-    GX_TEXCOORD0,
-    GX_TEXCOORD1,
-    GX_TEXCOORD2,
-    GX_TEXCOORD3,
-    GX_TEXCOORD4,
-    GX_TEXCOORD5,
-    GX_TEXCOORD6,
-    GX_TEXCOORD7,
+    GX_TEXCOORD0, //!< @~english Texture ID 0 @~japanese テクスチャ座標 ID 0
+    GX_TEXCOORD1, //!< @~english Texture ID 1 @~japanese テクスチャ座標 ID 1
+    GX_TEXCOORD2, //!< @~english Texture ID 2 @~japanese テクスチャ座標 ID 2
+    GX_TEXCOORD3, //!< @~english Texture ID 3 @~japanese テクスチャ座標 ID 3
+    GX_TEXCOORD4, //!< @~english Texture ID 4 @~japanese テクスチャ座標 ID 4
+    GX_TEXCOORD5, //!< @~english Texture ID 5 @~japanese テクスチャ座標 ID 5
+    GX_TEXCOORD6, //!< @~english Texture ID 6 @~japanese テクスチャ座標 ID 6
+    GX_TEXCOORD7, //!< @~english Texture ID 7 @~japanese テクスチャ座標 ID 7
 
     GX_MAX_TEXCOORD,
-    GX_TEXCOORD_NULL = 255
+    GX_TEXCOORD_NULL = 255 //!< @~english Do not use texture coordinates
+                           //!< @~japanese テクスチャ座標を使用してない
 } GXTexCoordID;
 
 typedef enum _GXTexFilter {
@@ -826,8 +838,10 @@ typedef enum _GXTexGenSrc {
 } GXTexGenSrc;
 
 typedef enum _GXTexGenType {
-    GX_TG_MTX3x4,
-    GX_TG_MTX2x4,
+    GX_TG_MTX3x4, //!< @~english Convert source attributes to 3x4 matrix
+                  //!< @~japanese 元の属性を3x4行列に変換する
+    GX_TG_MTX2x4, //!< @~english Convert source attributes to 2x4 matrix
+                  //!< @~japanese 元の属性を2x4行列に変換する
     GX_TG_BUMP0,
     GX_TG_BUMP1,
     GX_TG_BUMP2,

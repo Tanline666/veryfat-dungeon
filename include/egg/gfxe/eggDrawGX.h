@@ -37,6 +37,13 @@ public:
         CIRCLE_MAX,
     };
 
+    enum Cylinder {
+        CYLINDER_16,
+        CYLINDER_32,
+
+        CYLINDER_MAX,
+    };
+
     enum ColorChannel {
         COLORCHAN_LIGHT,
         COLORCHAN_COLOR,
@@ -109,6 +116,7 @@ public:
     static void BeginDrawCube();
     static void BeginDrawSphere();
     static void BeginDrawLine(ColorChannel chan, ZMode zMode);
+    static void BeginDrawCylinder();
     static void BeginDrawCornY();
     static void BeginDrawCircleZ(ColorChannel chan, ZMode zMode);
     static void BeginDrawPolygon(ColorChannel chan);
@@ -122,6 +130,8 @@ public:
     static void DrawLineStrip(const nw4r::math::VEC3* pPoints, u16 num,
                               GXColor color, u8 width);
     static void DrawCircle2D(Circle circle, f32 x, f32 y, f32 radius,
+                             GXColor color);
+    static void DrawCylinder(Cylinder cylinder, const nw4r::math::MTX34& rMtx,
                              GXColor color);
     static void DrawCornY(Circle circle, const nw4r::math::MTX34& rMtx,
                           GXColor color);
@@ -173,12 +183,7 @@ public:
     static void DrawDL(DL dl, const nw4r::math::MTX34& rMtx, GXColor color);
 
     static void DrawDLWorld(DL dl, const nw4r::math::MTX34& rMtx,
-                            GXColor color) {
-        nw4r::math::MTX34 mtx;
-        nw4r::math::MTX34Mult(&mtx, &s_cameraMtx, &rMtx);
-
-        DrawDL(dl, mtx, color);
-    }
+                            GXColor color);
 
     static void SetZMode(ZMode zMode);
     static void SetBlendMode(Blend blendMode);

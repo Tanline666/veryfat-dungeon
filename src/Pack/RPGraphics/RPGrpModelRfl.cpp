@@ -333,7 +333,7 @@ void RPGrpModelRfl::DrawGX(const RFLCharModel* pModel, u32 diffMask,
                 GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_ZERO,
                                 GX_CC_ZERO, GX_CC_KONST);
                 GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO,
-                                GX_CS_SCALE_1, 1, GX_TEVPREV);
+                                GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
                 GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_ZERO,
                                 GX_CA_ZERO, GX_CA_A2);
                 GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO,

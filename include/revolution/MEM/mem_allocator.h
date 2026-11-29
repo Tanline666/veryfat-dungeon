@@ -28,6 +28,16 @@ typedef struct MEMAllocator {
 } MEMAllocator;
 
 void* MEMAllocFromAllocator(MEMAllocator* allocator, u32 size);
+/**
+ * @~english @brief Returns a memory block back to the allocator and
+ * frees the block.
+ * @~japanese @brief アロケータにメモリブロックを返却し、ブロックを解放する。
+ *
+ * @~english @param allocator Pointer to MEMAllocator
+ * @~japanese @param allocator MEMAllocatorへのポインタ
+ * @~english @param block Pointer to memory block to be freed
+ * @~japanese @param block 解放するメモリブロックへのポインタ
+ */
 void MEMFreeToAllocator(MEMAllocator* allocator, void* block);
 
 void MEMInitAllocatorForExpHeap(MEMAllocator* allocator, MEMiHeapHead* heap,

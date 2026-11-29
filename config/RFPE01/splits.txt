@@ -417,6 +417,12 @@ nw4r/g3d/g3d_scnmdl.cpp:
 	.rodata     start:0x8068B280 end:0x8068B28C
 	.data       start:0x80709358 end:0x807093A0
 
+nw4r/g3d/g3d_scngroupex.cpp:
+	.text       start:0x8005AFF0 end:0x8005BEBC
+	.rodata     start:0x8068B290 end:0x8068B2A0
+	.data       start:0x807093A0 end:0x80709448
+	.sdata      start:0x80813BC8 end:0x80813BE8
+
 nw4r/g3d/g3d_init.cpp:
 	.text       start:0x8005C100 end:0x8005C1F8
 	.data       start:0x80709448 end:0x80709490
@@ -756,6 +762,10 @@ egg/gfxe/eggDrawGX.cpp:
 	.ctors      start:0x80688D28 end:0x80688D2C
 	.rodata     start:0x8068FF60 end:0x80690158
 
+egg/gfxe/eggModelEx.cpp:
+	.text       start:0x800AC4B8 end:0x800AD708
+	.rodata     start:0x80690290 end:0x806902E0
+
 egg/gfxe/eggScreen.cpp:
 	.text       start:0x800B0948 end:0x800B228C
 	.ctors      start:0x80688D2C end:0x80688D30
@@ -793,6 +803,12 @@ egg/core/eggThread.cpp:
 	.text       start:0x800BB4FC end:0x800BB898
 	.data       start:0x8070B748 end:0x8070B760
 	.bss        start:0x807AA328 end:0x807AA334
+
+egg/core/eggTaskThread.cpp:
+	.text       start:0x800BBC44 end:0x800BC254
+	.data       start:0x8070B760 end:0x8070B778
+	.bss        start:0x807AA338 end:0x807AA358
+	.sbss       start:0x80816380 end:0x80816388
 
 egg/core/eggGraphicsFifo.cpp:
 	.text       start:0x800BC254 end:0x800BC398
@@ -1583,6 +1599,17 @@ Pack/RPAudio/RPSndSpeakerMgr.cpp:
 	.text       start:0x802084E0 end:0x80209058
 	.data       start:0x80741038 end:0x80741044
 	.sbss       start:0x80816E40 end:0x80816E48
+	.sdata2     start:0x80819FD8 end:0x80819FE0
+
+Pack/RPAudio/RPSndUtility.cpp:
+	.text       start:0x80209058 end:0x80209138
+	.sbss       start:0x80816E48 end:0x80816E50
+	.sdata2     start:0x80819FE0 end:0x80819FF0
+
+Pack/RPAudio/RPSndMoveParam.cpp:
+	.text       start:0x80209138 end:0x802096AC
+	.data       start:0x80741048 end:0x80741060
+	.bss        start:0x808118A0 end:0x808118B0
 
 Pack/RPAudio/RPSndHomeMenuArcMgr.cpp:
 	.text       start:0x802096AC end:0x80209854

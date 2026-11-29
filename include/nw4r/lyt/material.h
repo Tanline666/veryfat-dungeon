@@ -67,7 +67,16 @@ public:
     Material(const res::Material* pRes, const ResBlockSet& rBlockSet);
     virtual ~Material(); // at 0x8
 
-    virtual bool SetupGX(bool modulate, u8 alpha); // at 0xC
+    /**
+     * @~english @brief Transmits a Material object's settings through GX
+     * commands.
+     * @~japanese @brief GXコマンドでMaterialオブジェクトの設定を送信する。
+     *
+     * @param bModVtxCol
+     * @~english @param alpha Alpha value of material colour
+     * @~japanese @param alpha マテリアルカラーのアルファ値
+     */
+    virtual bool SetupGX(bool bModVtxCol, u8 alpha); // at 0xC
 
     virtual void BindAnimation(AnimTransform* pAnimTrans);   // at 0x10
     virtual void UnbindAnimation(AnimTransform* pAnimTrans); // at 0x14

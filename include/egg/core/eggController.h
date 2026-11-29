@@ -225,7 +225,15 @@ public:
 
     void sceneReset();
 
+    /**
+     * @~english @brief Starts a Wii Remote's rumble.
+     * @~japanese @brief Wiiリモコンの振動を開始する。
+     */
     void startMotor();
+    /**
+     * @~english @brief Stops a Wii Remote's rumble.
+     * @~japanese @brief Wiiリモコンの振動を停止する。
+     */
     void stopMotor();
 
     void createRumbleMgr(u8 overlap_num = 1);

@@ -31,6 +31,19 @@ static MEMList* FindListContainHeap_(MEMiHeapHead* heap) {
     return list;
 }
 
+static BOOL ListContainsHeap_(MEMList* list, const MEMiHeapHead* heap) {
+    MEMiHeapHead* pHeapHd = NULL;
+
+    while (NULL !=
+           (pHeapHd = (MEMiHeapHead*)MEMGetNextListObject(list, pHeapHd))) {
+        if (pHeapHd == heap) {
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
 void MEMiInitHeapHead(MEMiHeapHead* heap, u32 magic, void* start, void* end,
                       u16 opt) {
     heap->magic = magic;
@@ -53,11 +66,18 @@ void MEMiInitHeapHead(MEMiHeapHead* heap, u32 magic, void* start, void* end,
     OSUnlockMutex(&sRootMutex);
 }
 
-void MEMiFinalizeHeap(MEMiHeapHead* heap) {
+void MEMiFinalizeHeap(MEMiHeapHead* pHeapHd) {
+    MEMList* pList;
+
     OSLockMutex(&sRootMutex);
-    MEMRemoveListObject(FindListContainHeap_(heap), heap);
+
+    pList = FindListContainHeap_(pHeapHd);
+    // clang-format off
+    OS_DEFAULT_ASSERT(ListContainsHeap_( pList, pHeapHd ), 264);
+    // clang-format on
+    MEMRemoveListObject(FindListContainHeap_(pHeapHd), pHeapHd);
     OSUnlockMutex(&sRootMutex);
-    heap->magic = 0;
+    pHeapHd->magic = 0;
 }
 
 MEMiHeapHead* MEMFindContainHeap(const void* memBlock) {

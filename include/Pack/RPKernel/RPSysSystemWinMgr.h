@@ -2,6 +2,7 @@
 #define RP_KERNEL_SYSTEM_WINDOW_MGR_H
 #include <Pack/types_pack.h>
 
+#include <Pack/RPKernel/RPSysLayout.h>
 #include <Pack/RPSingleton.h>
 
 //! @addtogroup rp_kernel
@@ -14,7 +15,7 @@ class RPSysMessage;
  * @~english @brief System window manager
  */
 class RPSysSystemWinMgr {
-    RP_SINGLETON_DECL_EX(RPSysSystemWinMgr);
+    RP_SINGLETON_DECL(RPSysSystemWinMgr);
 
 public:
     enum E_ALIGN {};
@@ -46,30 +47,29 @@ public:
                          int argc, ...);
 
     void setCursors();
-
-    void setDefaultCursor(E_BUTTON button) {
-        unkAF = 0;
-        unkB0 = button;
-        unkAB = 0;
-        unkAC = 0;
-        unkAD = 0;
-        unkAE = 0;
-    }
+    /**
+        void setDefaultCursor(E_BUTTON button) {
+            unkAF = 0;
+            unkB0 = button;
+            unkAB = 0;
+            unkAC = 0;
+            unkAD = 0;
+            unkAE = 0;
+        }
+            */
 
     E_RESULT getResult() {
         return mResult;
     }
 
 private:
-    char unk8[0x90 - 0x8];
-    E_RESULT mResult; // at 0x90
-    char unk94[0xAB - 0x94];
-    u8 unkAB;
-    u8 unkAC;
-    u8 unkAD;
-    u8 unkAE;
-    u8 unkAF;
-    u8 unkB0;
+    u32 unk4;
+    RPSysLayout* mLayout; //!< at 0x8
+    char unkC[76];
+    RPSysLytAnmObj* mLytAnmObj; //!< at 0x58
+    u8 unk5C[128];
+
+    E_RESULT mResult; // keeping here just in case.
 };
 
 //! @}

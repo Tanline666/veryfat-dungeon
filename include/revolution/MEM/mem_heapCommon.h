@@ -44,6 +44,17 @@ typedef struct MEMiHeapHead {
 void MEMiInitHeapHead(MEMiHeapHead* heap, u32 magic, void* start, void* end,
                       u16 opt);
 void MEMiFinalizeHeap(MEMiHeapHead* heap);
+/**
+ * @~english @brief Finds the heap containing the specified memory block.
+ * @~japanese @brief 指定したメモリブロックを含有するヒープを検索する。
+ *
+ * @~english @param memBlock Memory block to search for
+ * @~japanese @param memBlock 検索対象のメモリブロック
+ * @~english @return If block is found in a heap, pointer to heap handle
+ * (otherwise NULL)
+ * @~japanese @return
+ * ブロックがヒープに見つかれば、そのヒープのハンドルへのポインタ（さもなければNULL）
+ */
 MEMiHeapHead* MEMFindContainHeap(const void* memBlock);
 
 static uintptr_t GetUIntPtr(const void* p) {

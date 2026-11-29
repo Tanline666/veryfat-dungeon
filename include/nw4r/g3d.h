@@ -25,6 +25,7 @@
 #include <nw4r/g3d/maya.h>
 #include <nw4r/g3d/obj.h>
 #include <nw4r/g3d/rtti.h>
+#include <nw4r/g3d/scngroupex.h>
 #include <nw4r/g3d/scnmdl.h>
 #include <nw4r/g3d/scnmdl1mat1shp.h>
 #include <nw4r/g3d/scnmdlsmpl.h>

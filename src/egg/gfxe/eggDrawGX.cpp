@@ -175,6 +175,11 @@ void DrawGX::BeginDrawLine(ColorChannel chan, ZMode zMode) {
     SetVtxState(VTXTYPE_LINE);
 }
 
+void DrawGX::BeginDrawCylinder() {
+    ResetMaterial(COLORCHAN_LIGHT);
+    SetVtxState(VTXTYPE_CYLINDER);
+}
+
 void DrawGX::BeginDrawCornY() {
     ResetMaterial(COLORCHAN_LIGHT);
     SetVtxState(VTXTYPE_CONE);
@@ -374,6 +379,23 @@ void DrawGX::DrawCircle2D(Circle circle, f32 x, f32 y, f32 radius,
 
     GXSetCullMode(GX_CULL_NONE);
     DrawDL(s_circleDLTbl[circle], mtx, color);
+}
+
+void DrawGX::DrawCylinder(Cylinder cylinder, const nw4r::math::MTX34& rMtx,
+                          GXColor color) {
+    switch (cylinder) {
+    case CYLINDER_16: {
+        DrawDLWorld(DL_CYLINDER_16, rMtx, color);
+        break;
+    }
+    case CYLINDER_32: {
+        DrawDLWorld(DL_CYLINDER_32, rMtx, color);
+        break;
+    }
+    default: {
+        break;
+    }
+    }
 }
 
 void DrawGX::DrawCornY(Circle circle, const nw4r::math::MTX34& rMtx,
@@ -1132,6 +1154,13 @@ void DrawGX::SetBlendMode(Blend blendMode) {
 
     GXSetBlendMode(BLEND[blendMode].m_blendMode, BLEND[blendMode].m_srcFactor,
                    BLEND[blendMode].m_dstFactor, BLEND[blendMode].m_op);
+}
+
+void DrawGX::DrawDLWorld(DL dl, const nw4r::math::MTX34& rMtx, GXColor color) {
+    nw4r::math::MTX34 mtx;
+    nw4r::math::MTX34Mult(&mtx, &s_cameraMtx, &rMtx);
+
+    DrawDL(dl, mtx, color);
 }
 
 } // namespace EGG

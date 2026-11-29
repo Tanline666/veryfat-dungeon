@@ -384,11 +384,6 @@ inline bool LessByGetValueForSortXlu(const ScnObj* pLhs, const ScnObj* pRhs) {
 
 } // namespace
 
-/******************************************************************************
- *
- * ScnObjGather
- *
- ******************************************************************************/
 IScnObjGather::CullingStatus ScnObjGather::Add(ScnObj* pObj, bool opa,
                                                bool xlu) {
     IScnObjGather::CullingStatus status =

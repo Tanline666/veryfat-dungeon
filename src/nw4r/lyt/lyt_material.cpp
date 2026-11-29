@@ -789,7 +789,7 @@ void Material::SetColorElement(u32 idx, s16 value) {
     }
 }
 
-bool Material::SetupGX(bool modulate, u8 alpha) {
+bool Material::SetupGX(bool bModVtxCol, u8 alpha) {
     static GXTevKColorSel kColSels[GX_MAX_TEXMAP] = {
         GX_TEV_KCSEL_K3_A, GX_TEV_KCSEL_K3_B, GX_TEV_KCSEL_K3_G,
         GX_TEV_KCSEL_K3_R, GX_TEV_KCSEL_K2_A, GX_TEV_KCSEL_K2_B,
@@ -827,7 +827,7 @@ bool Material::SetupGX(bool modulate, u8 alpha) {
     bool useRasStage = false;
 
     if (useVtxColor) {
-        useRasStage = useRasStage || modulate;
+        useRasStage = useRasStage || bModVtxCol;
     }
 
     if (useMatColor) {

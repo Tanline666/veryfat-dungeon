@@ -309,6 +309,15 @@ s32 WPADSetDataFormat(s32 chan, u32 format);
 
 s32 WPADGetInfoAsync(s32 chan, WPADInfo* pInfo, WPADCallback pCallback);
 
+/**
+ * @~english @brief Controls the rumble motor of the specified Wii Remote.
+ * @~japanese @brief 指定したWiiリモコンの振動を制御する。
+ *
+ * @~english @param chan Wii Remote channel
+ * @~japanese @param chan Wiiリモコンのチャンネル
+ * @~english @param command Rumble command (WPAD_MOTOR_OFF or WPAD_MOTOR_ON)
+ * @~japanese @param command 振動コマンド（WPAD_MOTOR_OFFかWPAD_MOTOR_ON）
+ */
 void WPADControlMotor(s32 chan, u32 command);
 void WPADEnableMotor(BOOL enable);
 BOOL WPADIsMotorEnabled(void);

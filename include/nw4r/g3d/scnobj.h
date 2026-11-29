@@ -253,15 +253,26 @@ public:
         CULLINGSTATUS_INTERSECT,
         CULLINGSTATUS_INSIDE,
         CULLINGSTATUS_OUTSIDE,
-        CULLINGSTATUS_NOTEST
+        CULLINGSTATUS_NOTEST = 0
     };
 
 public:
     virtual ~IScnObjGather() {} // at 0x8
 
-    virtual CullingStatus Add(ScnObj* pObj, bool opa, bool xlu) = 0; // at 0xC
-    virtual void Clear() = 0;                                        // at 0x10
-    virtual void ZSort() = 0;                                        // at 0x14
+    /**
+     * @~english @brief Adds the given ScnObj to the rendering target.
+     * @~japanese @brief 指定したScnObjを描画対象に加える。
+     *
+     * @~english @param obj Pointer to ScnObj instance
+     * @~japanese @param obj ScnObjインスタンスへのポインタ
+     * @param bAddToOpa
+     * @param bAddToXlu
+     * @return CullingStatus
+     */
+    virtual CullingStatus Add(ScnObj* obj, bool bAddToOpa,
+                              bool bAddToXlu) = 0; // at 0xC
+    virtual void Clear() = 0;                      // at 0x10
+    virtual void ZSort() = 0;                      // at 0x14
 
     virtual void Sort() = 0; // at 0x18
     virtual void Sort(LessThanFunc pOpaFunc,

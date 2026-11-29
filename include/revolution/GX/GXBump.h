@@ -18,6 +18,15 @@ void GXSetIndTexCoordScale(GXIndTexStageID stage, GXIndTexScale scaleS,
 void GXSetIndTexOrder(GXIndTexStageID stage, GXTexCoordID coord,
                       GXTexMapID map);
 void GXSetNumIndStages(u8 num);
+/**
+ * @~english @brief Disables indirect texture processing for the specified
+ * regular TEV stage.
+ * @~japanese @brief
+ * 指定されたレギュラーTEVステージのインダイレクトテクスチャ処理を禁止する。
+ *
+ * @~english @param stage TEV stage ID
+ * @~japanese @param stage TEVステージのID
+ */
 void GXSetTevDirect(GXTevStageID stage);
 
 void __GXUpdateBPMask(void);

@@ -66,8 +66,10 @@ void GXSetZScaleOffset(f32 scale, f32 offset);
  * @~japanese @param x シザリング矩形の領域の左上の位置（X座軸）
  * @~english @param y Upper left position of the scissor box region (Y-axis)
  * @~japanese @param y シザリング矩形の領域の左上の位置（Y座軸）
- * @param w
- * @param h
+ * @~english @param w Width of scissor box region
+ * @~japanese @param w シザリング矩形の領域の幅
+ * @~english @param h Height of scissor box region
+ * @~japanese @param h シザリング矩形の領域の高さ
  */
 void GXSetScissor(u32 x, u32 y, u32 w, u32 h);
 /**

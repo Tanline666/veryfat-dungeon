@@ -364,13 +364,11 @@ void RemoteSpeaker::NotifyCallback(s32 chan, s32 result) {
     }
 }
 
-void RemoteSpeaker::ContinueAlarmHandler(OSAlarm* pAlarm, OSContext* pCtx) {
-#pragma unused(pCtx)
+void RemoteSpeaker::ContinueAlarmHandler(OSAlarm* alarm, OSContext* context) {
+#pragma unused(context)
 
     ut::AutoInterruptLock lock;
-    RemoteSpeaker* p = static_cast<RemoteSpeaker*>(OSGetAlarmUserData(pAlarm));
-
-    p->mContinueFlag = false;
+    RemoteSpeaker* p = static_cast<RemoteSpeaker*>(OSGetAlarmUserData(alarm));
 }
 
 void RemoteSpeaker::IntervalAlarmHandler(OSAlarm* pAlarm, OSContext* pCtx) {

@@ -15,6 +15,15 @@ public:
     virtual ~Allocator();
 
     virtual void* alloc(u32 size);
+    /**
+     * @~english @brief Returns a memory block back to the allocator and
+     * frees the block.
+     * @~japanese @brief
+     * アロケータにメモリブロックを返却し、ブロックを解放する。
+     *
+     * @~english @param pBlock Pointer to memory block
+     * @~japanese @param pBlock メモリブロックへのポインタ
+     */
     virtual void free(void* pBlock);
 };
 

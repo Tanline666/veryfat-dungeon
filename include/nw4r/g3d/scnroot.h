@@ -109,7 +109,18 @@ public:
 
     virtual ~ScnObjGather() {} // at 0x8
 
-    virtual CullingStatus Add(ScnObj* pObj, bool opa, bool xlu); // at 0xC
+    /**
+     * @~english @brief Adds the given ScnObj to the rendering target.
+     * @~japanese @brief 指定したScnObjを描画対象に加える。
+     *
+     * @~english @param obj Pointer to ScnObj instance
+     * @~japanese @param obj ScnObjインスタンスへのポインタ
+     * @param bAddToOpa
+     * @param bAddToXlu
+     * @return CullingStatus
+     */
+    virtual CullingStatus Add(ScnObj* obj, bool bAddToOpa,
+                              bool bAddToXlu); //!< // at 0xC
     virtual void Clear() {
         mNumScnObjOpa = mNumScnObjXlu = 0;
     } // at 0x10

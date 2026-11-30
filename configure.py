@@ -1008,6 +1008,15 @@ config.libs = [
         "lib": "RP",
         "mw_version": config.linker_version,
         "cflags": cflags_rp,
+        "progress_category": "ski",
+        "objects": [
+            Object(NonMatching, "Pack/RPHealth/RPSkiScene/RPHealthSkiPlayer.cpp"),
+        ],
+    },
+    {
+        "lib": "RP",
+        "mw_version": config.linker_version,
+        "cflags": cflags_rp,
         "progress_category": "jog",
         "objects": [
             Object(NonMatching, "Pack/RPHealth/RPJogScene/RPHealthJogGoal.cpp"),
@@ -1052,6 +1061,8 @@ config.progress_categories = [
     ProgressCategory("utility", "RPUtility"),
     # Health
     ProgressCategory("healthcommon", "RPHealthCommon"),
+    # RPSkiScene
+    ProgressCategory("ski", "Ski Slalom"),
     # RPJogScene
     ProgressCategory("jog", "Basic/2P/Free Run"),
 ]

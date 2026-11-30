@@ -1659,6 +1659,12 @@ Pack/RPHealth/RPHealthCapture.cpp:
 	.rodata     start:0x806B5830 end:0x806B5900
 	.data       start:0x80746DB8 end:0x80746E18
 
+Pack/RPHealth/RPSkiScene/RPHealthSkiPlayer.cpp:
+	.text       start:0x80308FA8 end:0x8030D348
+	.rodata     start:0x806B69E8 end:0x806B6DD8
+	.data       start:0x807479A8 end:0x80747B18
+	.sdata2     start:0x8081BEF0 end:0x8081BFD8
+
 Pack/RPHealth/RPJogScene/RPHealthJogGoal.cpp:
 	.text       start:0x80575C88 end:0x8057665C
 	.ctors      start:0x80688E38 end:0x80688E3C

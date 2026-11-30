@@ -629,6 +629,7 @@ nw4r/snd/snd_SeqFile.cpp:
 
 nw4r/snd/snd_SeqPlayer.cpp:
 	.text       start:0x8007C8B0 end:0x8007E078
+	.data       start:0x8070A8F8 end:0x8070A980
 
 nw4r/snd/snd_SeqSound.cpp:
 	.text       start:0x8007E080 end:0x8007E95C
@@ -821,6 +822,17 @@ egg/core/eggSceneManager.cpp:
 	.sbss       start:0x80816398 end:0x808163A8
 	.sdata2     start:0x80818C68 end:0x80818C74
 
+egg/core/eggController.cpp:
+	.text       start:0x800BD4E8 end:0x800BF070
+	.ctors      start:0x80688D48 end:0x80688D4C
+	.data       start:0x8070B7D8 end:0x8070B888
+	.bss        start:0x807AA358 end:0x807AAFC8
+
+egg/core/eggStream.cpp:
+	.text       start:0x800BF070 end:0x800C0EAC
+	.data       start:0x8070B888 end:0x8070B8A0
+	.bss        start:0x807AAFC8 end:0x807AB3C8
+
 egg/core/eggVideo.cpp:
 	.text       start:0x800C1320 end:0x800C1658
 	.rodata     start:0x80690370 end:0x806905C8
@@ -912,6 +924,16 @@ MSL/direct_io.c:
 
 MSL/file_io.c:
 	.text       start:0x800CC650 end:0x800CC8F8
+
+MSL/printf.c:
+	.text       start:0x800CD1B0 end:0x800CF678
+	.rodata     start:0x80690CC0 end:0x80690CE8
+	.data       start:0x8070C170 end:0x8070C3A0
+	.sdata      start:0x80813CB8 end:0x80813CC0
+	.sdata2     start:0x80818D98 end:0x80818DA0
+
+MSL/scanf.c:
+	.text       start:0x800CF698 end:0x800D0B70
 
 MSL/Math/e_acos.c:
 	.text       start:0x800D5244 end:0x800D5510
@@ -1049,7 +1071,11 @@ revolution/DVD/dvdfatal.c:
 revolution/DVD/dvdDeviceError.c:
 	.text       start:0x80125870 end:0x80125B00
 	.rodata     start:0x80691DF0 end:0x80691E0C
+	.data       start:0x80718928 end:0x80718AC0
+	.bss        start:0x807FF300 end:0x807FF320
+	.sdata      start:0x80813E00 end:0x80813E04
 	.sbss       start:0x808167B0 end:0x808167B4
+	.sdata2     start:0x80819500 end:0x80819504
 
 revolution/DVD/dvd_broadway.c:
 	.text       start:0x80125B00 end:0x801281B0
@@ -1589,6 +1615,7 @@ Pack/RPGraphics/RPGrpProjectionObject.cpp:
 Pack/RPGraphics/RPGrpModelRfl.cpp:
 	.text       start:0x80204B08 end:0x80205E1C
 	.ctors      start:0x80688DD4 end:0x80688DD8
+	.rodata     start:0x8069A520 end:0x8069A530
 
 Pack/RPAudio/RPSndAudioMgr.cpp:
 	.text       start:0x80206118 end:0x802084E0
@@ -1621,3 +1648,23 @@ Pack/RPUtility/RPUtlDohMath.cpp:
 
 Pack/RPHealth/RPHealthCommon/RPHealthWiiBoard.cpp:
 	.text       start:0x802B3ED8 end:0x802B4A70
+
+Pack/RPHealth/RPHealthPackBootScene.cpp:
+	.text       start:0x802E9F4C end:0x802EA3F8
+	.rodata     start:0x806B5800 end:0x806B5830
+	.data       start:0x80746CA8 end:0x80746DB8
+
+Pack/RPHealth/RPHealthCapture.cpp:
+	.text       start:0x802EA3F8 end:0x802EBC4C
+	.rodata     start:0x806B5830 end:0x806B5900
+	.data       start:0x80746DB8 end:0x80746E18
+
+Pack/RPHealth/RPJogScene/RPHealthJogGoal.cpp:
+	.text       start:0x80575C88 end:0x8057665C
+	.ctors      start:0x80688E38 end:0x80688E3C
+	.bss        start:0x80812FE0 end:0x80813040
+	.sdata2     start:0x80820688 end:0x808206B8
+
+Pack/RPHealth/RPJogScene/RPHealthJogGround.cpp:
+	.text       start:0x8057665C end:0x80577700
+	.ctors      start:0x80688E3C end:0x80688E40

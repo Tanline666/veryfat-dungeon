@@ -5,7 +5,7 @@
 extern "C" {
 #endif
 
-void* memcpy(void*, const void*, size_t);
+void* memcpy(void* dst, const void* src, size_t n);
 void* memset(void* dst, int val, size_t n);
 void* memmove(void*, const void*, size_t);
 void* memchr(const void*, int, size_t);

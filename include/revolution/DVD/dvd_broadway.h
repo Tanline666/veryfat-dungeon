@@ -11,6 +11,7 @@ extern "C" {
 // Forward declarations
 typedef struct DVDDiskID DVDDiskID;
 typedef struct DVDDriveInfo DVDDriveInfo;
+typedef struct DVDVideoReportKey DVDVideoReportKey;
 typedef struct ESPTicket ESPTicket;
 typedef struct ESPTmd ESPTmd;
 typedef struct OSAlarm OSAlarm;
@@ -37,6 +38,23 @@ typedef enum {
 
 typedef void (*DVDLowCallback)(u32 intType);
 
+#define DVD_LOW_ERROR_STATUS_MASK 0xFF000000
+#define DVD_LOW_ERROR_ERROR_MASK 0x00FFFFFF
+
+enum DVDLowError {
+    DVD_LOW_ERROR_OK,
+
+    DVD_LOW_ERROR_COVER_OPEN_NO_DISK = 0x23A00,
+    DVD_LOW_ERROR_COVER_CLOSED = 0x62800,
+
+    DVD_LOW_ERROR_UNRECOVERABLE_READ = 0x31100,
+    DVD_LOW_ERROR_INVALID_COMMAND = 0x52000,
+    DVD_LOW_ERROR_NO_SET_AUDIO_BUFFER = 0x52001,
+    DVD_LOW_ERROR_LBA_OUT_OF_RANGE = 0x52100,
+
+    DVD_LOW_ERROR_GAME_DISK = 0x53100,
+};
+
 BOOL DVDLowInit(void);
 BOOL DVDLowReadDiskID(DVDDiskID* out, DVDLowCallback callback);
 BOOL DVDLowOpenPartition(u32 offset, const ESPTicket* ticket, u32 certsSize,
@@ -51,6 +69,8 @@ BOOL DVDLowRequestError(DVDLowCallback callback);
 BOOL DVDLowSetSpinupFlag(BOOL enable);
 BOOL DVDLowReset(DVDLowCallback callback);
 BOOL DVDLowAudioBufferConfig(BOOL enable, u32 size, DVDLowCallback callback);
+BOOL DVDLowReportKey(DVDVideoReportKey* key, u32 format, u32 sec,
+                     DVDLowCallback callback);
 BOOL DVDLowSetMaximumRotation(u32 speed, DVDLowCallback callback);
 BOOL DVDLowRead(void* dst, u32 size, u32 offset, DVDLowCallback callback);
 BOOL DVDLowSeek(u32 offset, DVDLowCallback callback);

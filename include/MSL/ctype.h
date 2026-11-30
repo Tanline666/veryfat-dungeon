@@ -5,8 +5,13 @@
 extern "C" {
 #endif
 
+#define __msl_digit 1 << 3;
+
 typedef struct __CMap {
-    char UNK_0x0[0x10];
+    char CmptName[8];
+    const u16* to_cmap_table;
+    //!< TODO: Hack!
+    char padding[4];
     const u8* to_lower_table; // at 0x10
     const u8* to_upper_table; // at 0x14
 } __CMap;
@@ -18,6 +23,12 @@ typedef struct __Locale {
 } __Locale;
 
 extern __Locale _current_locale;
+
+inline int isdigit(int x) {
+    return ((x < 0) || (x >= 256))
+               ? 0
+               : (int)(&_current_locale)->cmap->to_cmap_table[x] & __msl_digit;
+}
 
 inline int tolower(int x) {
     return (x < 0 || x >= 256)

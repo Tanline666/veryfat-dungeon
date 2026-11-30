@@ -1,0 +1,14 @@
+#ifndef MSL_CFLOAT
+#define MSL_CFLOAT
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define LDBL_MAX_EXP 1024
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

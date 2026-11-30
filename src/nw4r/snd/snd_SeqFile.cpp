@@ -40,6 +40,43 @@ const void* SeqFileReader::GetBaseAddress() const {
     return ut::AddOffsetToPtr(mDataBlock, mDataBlock->baseOffset);
 }
 
+bool SeqFileReader::ReadOffsetByLabel(const char* labelName,
+                                      u32* offsetPtr) const {
+    NW4R_NULL_ASSERT(offsetPtr, 117);
+
+    const SeqFile::LabelBlock* labelBlock =
+        reinterpret_cast<const SeqFile::LabelBlock*>(ut::AddOffsetToPtr(
+            mHeader, Util::ReadBigEndian(mHeader->labelBlockOffset)));
+    if (labelBlock == NULL) {
+        return FALSE;
+    }
+
+    const size_t labelNameLen = strlen(labelName);
+
+    for (int index = 0;
+         index < Util::ReadBigEndian(labelBlock->labelInfoTable.count);
+         index++) {
+        const u32 ofs = labelBlock->labelInfoTable.item[index];
+        const SeqFile::LabelInfo* labelInfo =
+            reinterpret_cast<const SeqFile::LabelInfo*>(
+                ut::AddOffsetToPtr(labelBlock, Util::ReadBigEndian(ofs) + 8));
+
+        NW4R_NULL_ASSERT(labelInfo, 133);
+
+        if (labelNameLen != Util::ReadBigEndian(labelInfo->nameLen)) {
+            continue;
+        }
+        if (strncmp(labelName, &labelInfo->name, labelNameLen) != NULL) {
+            continue;
+        }
+
+        *offsetPtr = Util::ReadBigEndian(labelInfo->offset);
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
 } // namespace detail
 } // namespace snd
 } // namespace nw4r

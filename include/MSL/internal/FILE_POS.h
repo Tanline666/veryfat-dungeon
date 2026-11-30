@@ -7,7 +7,14 @@
 extern "C" {
 #endif
 
+size_t __fwrite(const void* ptr, size_t memb_size, size_t num_memb, FILE* file);
 long int ftell(FILE*);
+
+typedef struct {
+    char* CharStr;
+    size_t MaxCharCount;
+    size_t CharsWritten;
+} __OutStrCtrl;
 
 #ifdef __cplusplus
 }

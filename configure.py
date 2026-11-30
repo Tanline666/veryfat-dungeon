@@ -669,7 +669,7 @@ config.libs = [
             Object(Matching, "nw4r/snd/snd_PlayerHeap.cpp"),
             Object(Matching, "nw4r/snd/snd_RemoteSpeaker.cpp"),
             Object(Matching, "nw4r/snd/snd_RemoteSpeakerManager.cpp"),
-            Object(NonMatching, "nw4r/snd/snd_SeqFile.cpp"),
+            Object(Matching, "nw4r/snd/snd_SeqFile.cpp"),
             Object(NonMatching, "nw4r/snd/snd_SeqPlayer.cpp"),
             Object(NonMatching, "nw4r/snd/snd_SeqSound.cpp"),
             Object(Matching, "nw4r/snd/snd_SeqSoundHandle.cpp"),
@@ -726,6 +726,8 @@ config.libs = [
             Object(Matching, "egg/core/eggTaskThread.cpp"),
             Object(Matching, "egg/core/eggGraphicsFifo.cpp"),
             Object(Matching, "egg/core/eggSceneManager.cpp"),
+            Object(NonMatching, "egg/core/eggController.cpp"),
+            Object(NonMatching, "egg/core/eggStream.cpp"),
             Object(Matching, "egg/core/eggVideo.cpp"),
             Object(NonMatching, "egg/core/eggXfb.cpp"),
             Object(Matching, "egg/core/eggDvdFile.cpp"),
@@ -747,7 +749,7 @@ config.libs = [
         "lib": "runtime",
         "mw_version": config.linker_version,
         "cflags": cflags_runtime,
-        "progress_category": "sdk",  # str | List[str]
+        "progress_category": "runtime",  # str | List[str]
         "objects": [
             Object(NonMatching, "runtime/global_destructor_chain.c"),
             Object(Matching, "runtime/__init_cpp_exceptions.cpp"),
@@ -759,11 +761,12 @@ config.libs = [
         "lib": "MSL_C",
         "mw_version": config.linker_version,
         "cflags": cflags_runtime,
-        "progress_category": "sdk",
+        "progress_category": "runtime",
         "objects": [
             Object(NonMatching, "MSL/secure_error.c"),
             Object(NonMatching, "MSL/direct_io.c"),
             Object(NonMatching, "MSL/file_io.c"),
+            Object(NonMatching, "MSL/printf.c"),
             Object(Matching, "MSL/Math/e_acos.c"),
             Object(Matching, "MSL/Math/e_asin.c"),
             Object(Matching, "MSL/Math/k_rem_pio2.c"),
@@ -798,7 +801,7 @@ config.libs = [
             Object(Matching, "revolution/DVD/dvderror.c"),
             Object(Matching, "revolution/DVD/dvdidutils.c"),
             Object(Matching, "revolution/DVD/dvdfatal.c"),
-            Object(NonMatching, "revolution/DVD/dvdDeviceError.c"),
+            Object(Matching, "revolution/DVD/dvdDeviceError.c"),
             Object(Matching, "revolution/DVD/dvd_broadway.c"),
             Object(Matching, "revolution/EUART/euart.c"),
             Object(NonMatching, "revolution/EXI/EXIBios.c"),
@@ -997,6 +1000,18 @@ config.libs = [
         "progress_category": "healthcommon",
         "objects": [
             Object(NonMatching, "Pack/RPHealth/RPHealthCommon/RPHealthWiiBoard.cpp"),
+            Object(NonMatching, "Pack/RPHealth/RPHealthPackBootScene.cpp"),
+            Object(NonMatching, "Pack/RPHealth/RPHealthCapture.cpp"),
+        ],
+    },
+    {
+        "lib": "RP",
+        "mw_version": config.linker_version,
+        "cflags": cflags_rp,
+        "progress_category": "jog",
+        "objects": [
+            Object(NonMatching, "Pack/RPHealth/RPJogScene/RPHealthJogGoal.cpp"),
+            Object(NonMatching, "Pack/RPHealth/RPJogScene/RPHealthJogGround.cpp"),
         ],
     },
 ]
@@ -1021,20 +1036,24 @@ def link_order_callback(module_id: int, objects: List[str]) -> List[str]:
 
 
 # Optional extra categories for progress tracking
-# Adjust as desired for your project
 config.progress_categories = [
     ProgressCategory("nw4r", "NW4R"),
     ProgressCategory("egg", "EGG"),
+    ProgressCategory("runtime", "Runtime"),
     ProgressCategory("sdk", "RVL SDK"),
     ProgressCategory("hbm", "homeButtonLib"),
     ProgressCategory("rfl", "RVLFaceLib"),
     ProgressCategory("kbd", "Software Keyboard"),
+    # Pack libraries
     ProgressCategory("kernel", "RPKernel"),
     ProgressCategory("system", "RPSystem"),
     ProgressCategory("graphics", "RPGraphics"),
     ProgressCategory("audio", "RPAudio"),
     ProgressCategory("utility", "RPUtility"),
+    # Health
     ProgressCategory("healthcommon", "RPHealthCommon"),
+    # RPJogScene
+    ProgressCategory("jog", "Basic/2P/Free Run"),
 ]
 config.progress_each_module = args.verbose
 # Optional extra arguments to `objdiff-cli report generate`

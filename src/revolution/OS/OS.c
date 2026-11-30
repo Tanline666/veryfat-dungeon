@@ -152,9 +152,9 @@ void __OSGetIOSRev(OSIOSRev* rev) {
     u32 builddate = *(u32*)OSPhysicalToUncached(OS_PHYS_IOS_BUILD_DATE);
 
     rev->idHi = version >> 24 & 0xFF;
-    rev->idLo = version >> 16 & 0xFF;
-    rev->verMajor = version >> 8 & 0xFF;
-    rev->verMinor = version >> 0 & 0xFF;
+    rev->verMajor = version >> 16 & 0xFF;
+    rev->verMinor = version >> 8 & 0xFF;
+    rev->verMicro = version >> 0 & 0xFF;
 
     rev->buildMon = (builddate >> 16 & 0xF) + (builddate >> 20 & 0xF) * 10;
     rev->buildDay = (builddate >> 8 & 0xF) + (builddate >> 12 & 0xF) * 10;
@@ -398,10 +398,10 @@ static void CheckFirmare(void) {
     const GXColor textColor = {255, 255, 255, 0};
     __OSGetIOSRev(&rev);
 
-    myVersion = rev.idLo << 16 | rev.verMajor << 8 | rev.verMinor;
+    myVersion = rev.verMajor << 16 | rev.verMinor << 8 | rev.verMicro;
 
-    if (rev.idLo != (OS_MINIMUM_IOS_VERSION >> 16) ||
-        rev.idLo == (OS_MINIMUM_IOS_VERSION >> 16) &&
+    if (rev.verMajor != (OS_MINIMUM_IOS_VERSION >> 16) ||
+        rev.verMajor == (OS_MINIMUM_IOS_VERSION >> 16) &&
             myVersion < OS_MINIMUM_IOS_VERSION) {
         OSReport("OS ERROR: This firmware is an improper version for this SDK. "
                  "Please use a correct Firmware.\n");
@@ -484,7 +484,8 @@ static void ReportOSInfo(void) {
     }
 
     __OSGetIOSRev(&rev);
-    OSReport("Firmware     : %d.%d.%d ", rev.idLo, rev.verMajor, rev.verMinor);
+    OSReport("Firmware     : %d.%d.%d ", rev.verMajor, rev.verMinor,
+             rev.verMicro);
     OSReport("(%d/%d/%d)\n", rev.buildMon, rev.buildDay, rev.buildYear);
 
     OSReport("Memory %d MB\n", OS_MEM_B_TO_MB(OSGetConsoleSimulatedMem1Size() +

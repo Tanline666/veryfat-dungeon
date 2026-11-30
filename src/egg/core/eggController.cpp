@@ -22,7 +22,6 @@ NullController sNullGCCont;
 u32 CoreStatus::getFSStickButton() {
     u32 buttons = 0;
 
-#line 53
     EGG_ASSERT_MSG(isFreestyle(), "This Status is not for Free Style");
 
     f32 sx = getFSStickX();

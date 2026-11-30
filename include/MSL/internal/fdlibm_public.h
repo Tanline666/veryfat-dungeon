@@ -16,6 +16,7 @@ double atan(double x);
 double ceil(double x);
 double copysign(double x, double y);
 double cos(double x);
+double fabs(double x);
 double floor(double x);
 double frexp(double x, int* eptr);
 double ldexp(double value, int exp);

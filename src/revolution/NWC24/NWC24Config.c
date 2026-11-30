@@ -166,7 +166,7 @@ const char* NWC24GetMBoxDir(void) {
     __OSGetIOSRev(&rev);
 
     // Debug: "Firmware older than 0.7.6 is not supported"
-    if (rev.idLo == 0 &&
+    if (rev.verMajor == 0 &&
         (rev.verMajor == 7 && rev.verMinor == 0 || rev.verMajor < 7)) {
         // clang-format off
 #line 666

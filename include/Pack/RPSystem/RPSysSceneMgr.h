@@ -201,7 +201,7 @@ public:
      */
     bool isBlank();
 
-    bool isFading();
+    bool isFade();
 
     /**
      * @~english @brief Tests whether the scene is fading out

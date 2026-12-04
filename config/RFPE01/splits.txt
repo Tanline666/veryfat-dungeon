@@ -462,6 +462,12 @@ nw4r/lyt/lyt_group.cpp:
 	.text       start:0x8005E9E0 end:0x8005ED3C
 	.data       start:0x80709588 end:0x80709594
 
+nw4r/lyt/lyt_layout.cpp:
+	.text       start:0x8005ED40 end:0x8005FD98
+	.data       start:0x80709598 end:0x807095D8
+	.sbss       start:0x80816130 end:0x80816138
+	.sdata2     start:0x80818150 end:0x80818158
+
 nw4r/lyt/lyt_picture.cpp:
 	.text       start:0x8005FDA0 end:0x8006041C
 	.ctors      start:0x80688CE0 end:0x80688CE4
@@ -473,13 +479,16 @@ nw4r/lyt/lyt_textBox.cpp:
 	.text       start:0x80060420 end:0x80061C8C
 	.ctors      start:0x80688CE4 end:0x80688CE8
 	.data       start:0x80709650 end:0x807096D4
+	.sdata      start:0x80813BF8 end:0x80813BFC
 	.sbss       start:0x80816140 end:0x80816144
+	.sdata2     start:0x80818160 end:0x80818178
 
 nw4r/lyt/lyt_window.cpp:
 	.text       start:0x80061C90 end:0x8006422C
 	.ctors      start:0x80688CE8 end:0x80688CEC
 	.data       start:0x807096D8 end:0x807097A0
 	.sbss       start:0x80816148 end:0x8081614C
+	.sdata2     start:0x80818178 end:0x80818190
 
 nw4r/lyt/lyt_bounding.cpp:
 	.text       start:0x80064230 end:0x800642FC
@@ -490,11 +499,12 @@ nw4r/lyt/lyt_bounding.cpp:
 nw4r/lyt/lyt_material.cpp:
 	.text       start:0x80064300 end:0x80067210
 	.data       start:0x80709818 end:0x80709888
-	.sdata2     start:0x80818188 end:0x808181B0
+	.sdata2     start:0x80818190 end:0x808181B0
 	.sbss2      start:0x80823800 end:0x80823808
 
 nw4r/lyt/lyt_texMap.cpp:
 	.text       start:0x80067210 end:0x800675C0
+	.sdata2     start:0x808181B0 end:0x808181C4
 
 nw4r/lyt/lyt_drawInfo.cpp:
 	.text       start:0x800675C0 end:0x80067680
@@ -600,6 +610,13 @@ nw4r/snd/snd_FxChorus.cpp:
 	.text       start:0x80075F70 end:0x8007640C
 	.data       start:0x8070A450 end:0x8070A474
 
+nw4r/snd/snd_FxChorusDpl2.cpp:
+	.text       start:0x80076410 end:0x80076A5C
+
+nw4r/snd/snd_FxDelay.cpp:
+	.text       start:0x80076A60 end:0x80076F3C
+	.data       start:0x8070A4A0 end:0x8070A4C4
+
 nw4r/snd/snd_InstancePool.cpp:
 	.text       start:0x80079160 end:0x80079448
 
@@ -649,6 +666,26 @@ nw4r/snd/snd_Sound3DActor.cpp:
 	.rodata     start:0x8068DA60 end:0x8068DA74
 	.data       start:0x8070A9E0 end:0x8070AA10
 	.sdata2     start:0x808184D8 end:0x808184DC
+
+nw4r/snd/snd_Sound3DCalculator.cpp:
+	.text       start:0x800802F0 end:0x80080DBC
+	.sdata2     start:0x808184E0 end:0x80818528
+
+nw4r/snd/snd_Sound3DEngine.cpp:
+	.text       start:0x80080DC0 end:0x80081150
+	.data       start:0x8070AA10 end:0x8070AA30
+	.sdata2     start:0x80818528 end:0x8081853C
+
+nw4r/snd/snd_Sound3DListener.cpp:
+	.text       start:0x80081150 end:0x800813B8
+	.sdata2     start:0x80818540 end:0x8081854C
+
+nw4r/snd/snd_Sound3DManager.cpp:
+	.text       start:0x800813C0 end:0x800816F8
+	.ctors      start:0x80688CFC end:0x80688D00
+	.data       start:0x8070AA30 end:0x8070AA68
+	.bss        start:0x8078F928 end:0x8078F93C
+	.sdata2     start:0x80818550 end:0x80818558
 
 nw4r/snd/snd_SoundActor.cpp:
 	.text       start:0x80081700 end:0x80081918
@@ -758,10 +795,26 @@ nw4r/ut/ut_TextWriterBase.cpp:
 	.sbss       start:0x80816240 end:0x80816258
 	.sdata2     start:0x80818670 end:0x80818684
 
+egg/gfxe/eggStateGX.cpp:
+	.text       start:0x8009BB04 end:0x8009C700
+
 egg/gfxe/eggDrawGX.cpp:
 	.text       start:0x8009E734 end:0x800A11F8
 	.ctors      start:0x80688D28 end:0x80688D2C
 	.rodata     start:0x8068FF60 end:0x80690158
+
+egg/gfxe/eggLightManager.cpp:
+	.text       start:0x800A7CDC end:0x800A9544
+
+egg/gfxe/eggLightTexture.cpp:
+	.text       start:0x800A9544 end:0x800AAE78
+	.rodata     start:0x80690210 end:0x80690280
+	.bss        start:0x807AA0A0 end:0x807AA0D8
+	.sdata      start:0x80813C70 end:0x80813C80
+
+egg/gfxe/eggLightTextureManager.cpp:
+	.text       start:0x800AAE78 end:0x800ABCA0
+	.data       start:0x8070B390 end:0x8070B3B0
 
 egg/gfxe/eggModelEx.cpp:
 	.text       start:0x800AC4B8 end:0x800AD708
@@ -1018,6 +1071,21 @@ revolution/BTE/gki/common/gki_time.c:
 revolution/BTE/rvl/gki_ppc.c:
 	.text       start:0x800F22A0 end:0x800F25A4
 	.bss        start:0x807C57E0 end:0x807EE2C0
+
+revolution/BTE/hci/src/hcisu_h2.c:
+	.text       start:0x800F25B0 end:0x800F2C70
+
+revolution/BTE/stack/btu/btu_task1.c:
+	.text       start:0x800F3D10 end:0x800F4154
+
+revolution/BTE/bta/sys/bta_sys_conn.c:
+	.text       start:0x800F4228 end:0x800F447C
+
+revolution/BTE/bta/sys/bta_sys_main.c:
+	.text       start:0x800F447C end:0x800F46C0
+	.data       start:0x807121B0 end:0x807121E8
+	.bss        start:0x807F1BF8 end:0x807F1C88
+	.sbss       start:0x808166B0 end:0x808166B8
 
 revolution/BTE/stack/btm/btm_devctl.c:
 	.text       start:0x800FC430 end:0x800FDDB8
@@ -1601,6 +1669,16 @@ Pack/RPGraphics/RPGrpScreen.cpp:
 	.text       start:0x801FFDF8 end:0x80200178
 	.ctors      start:0x80688DCC end:0x80688DD0
 
+Pack/RPGraphics/RPGrpView.cpp:
+	.text       start:0x80200178 end:0x802012B0
+	.ctors      start:0x80688DD0 end:0x80688DD4
+	.data       start:0x80740D00 end:0x80740D40
+	.bss        start:0x808117A8 end:0x808117F8
+
+Pack/RPGraphics/RPGrpViewRender2D.cpp:
+	.text       start:0x802012B0 end:0x8020138C
+	.data       start:0x80740D40 end:0x80740D70
+
 Pack/RPGraphics/RPGrpCaptureTexture.cpp:
 	.text       start:0x80204630 end:0x80204904
 	.data       start:0x80740E40 end:0x80740E4C
@@ -1642,9 +1720,23 @@ Pack/RPAudio/RPSndHomeMenuArcMgr.cpp:
 	.text       start:0x802096AC end:0x80209854
 	.data       start:0x80741060 end:0x807410D8
 
+Pack/RPUtility/RPUtlLoadSaveDataScene.cpp:
+	.text       start:0x8020AB08 end:0x8020BDB8
+	.data       start:0x807411B8 end:0x80741220
+
 Pack/RPUtility/RPUtlDohMath.cpp:
 	.text       start:0x8020C3BC end:0x8020C998
 	.ctors      start:0x80688DD8 end:0x80688DDC
+	.bss        start:0x808118B0 end:0x80811978
+	.sbss       start:0x80816E58 end:0x80816E68
+	.sdata2     start:0x8081A090 end:0x8081A0A0
+
+Pack/RPUtility/RPUtlDohGraphSun.cpp:
+	.text       start:0x8020C998 end:0x8020DC9C
+	.data       start:0x80741220 end:0x80741280
+
+Pack/RPHealth/RPHealthCommon/RPHealthMainScene.cpp:
+	.text       start:0x80214C2C end:0x80216544
 
 Pack/RPHealth/RPHealthCommon/RPHealthWiiBoard.cpp:
 	.text       start:0x802B3ED8 end:0x802B4A70
@@ -1659,18 +1751,18 @@ Pack/RPHealth/RPHealthCapture.cpp:
 	.rodata     start:0x806B5830 end:0x806B5900
 	.data       start:0x80746DB8 end:0x80746E18
 
-Pack/RPHealth/RPSkiScene/RPHealthSkiPlayer.cpp:
+Pack/RPHealth/RPHealthSki/RPHealthSkiPlayer.cpp:
 	.text       start:0x80308FA8 end:0x8030D348
 	.rodata     start:0x806B69E8 end:0x806B6DD8
 	.data       start:0x807479A8 end:0x80747B18
 	.sdata2     start:0x8081BEF0 end:0x8081BFD8
 
-Pack/RPHealth/RPJogScene/RPHealthJogGoal.cpp:
+Pack/RPHealth/RPHealthJogging/RPHealthJogGoal.cpp:
 	.text       start:0x80575C88 end:0x8057665C
 	.ctors      start:0x80688E38 end:0x80688E3C
 	.bss        start:0x80812FE0 end:0x80813040
 	.sdata2     start:0x80820688 end:0x808206B8
 
-Pack/RPHealth/RPJogScene/RPHealthJogGround.cpp:
+Pack/RPHealth/RPHealthJogging/RPHealthJogGround.cpp:
 	.text       start:0x8057665C end:0x80577700
 	.ctors      start:0x80688E3C end:0x80688E40

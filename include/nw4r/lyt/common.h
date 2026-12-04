@@ -2,6 +2,7 @@
 #define NW4R_LYT_COMMON_H
 #include <nw4r/types_nw4r.h>
 
+#include <nw4r/lyt/resources.h>
 #include <nw4r/math.h>
 #include <nw4r/ut.h>
 
@@ -152,6 +153,19 @@ inline const char* GetStrTableStr(const void* pTable, int index) {
 
 bool TestFileHeader(const res::BinaryFileHeader& rHeader);
 bool TestFileHeader(const res::BinaryFileHeader& rHeader, u32 signature);
+
+inline bool TestFileVersion(const res::BinaryFileHeader& fileHeader) {
+    const u32 majorVer = ut::BitExtract(fileHeader.version, 8, 8);
+    const u32 minorVer = ut::BitExtract(fileHeader.version, 0, 8);
+    bool ret = majorVer == 0 && (minorVer >= 8 && minorVer <= 10);
+
+    NW4R_WARNING(
+        ret, 80,
+        "Version check failed. library ver. '%d.%d', file ver. '%d.%d').", 0, 8,
+        majorVer, minorVer);
+
+    return ret;
+}
 
 bool EqualsResName(const char* pLhs, const char* pRhs);
 bool EqualsMaterialName(const char* pLhs, const char* pRhs);

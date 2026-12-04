@@ -68,11 +68,10 @@ struct Pane {
 
 } // namespace res
 
-/******************************************************************************
- *
- * Pane
- *
- ******************************************************************************/
+/**
+ * @~english @brief Base class for panes.
+ * @~japanese @brief ペインの基底クラス。
+ */
 class Pane : public detail::PaneBase {
 public:
     NW4R_UT_RTTI_DECL(Pane);
@@ -90,15 +89,65 @@ private:
 public:
     Pane();
     Pane(const res::Pane* pRes);
+    /**
+     * @~english @brief Destructor
+     * @~japanese @brief デストラクタ
+     */
     virtual ~Pane(); // at 0x8
 
-    virtual void CalculateMtx(const DrawInfo& rInfo); // at 0x10
-    void CalculateMtxChild(const DrawInfo& rInfo);
+    /**
+     * @~english @brief Calculates the rendering matrix.
+     * @~japanese @brief 描画行列を計算する。
+     *
+     * @~english @param drawInfo Reference to rendering information
+     * @~japanese @param drawInfo 描画情報への参照
+     */
+    virtual void CalculateMtx(const DrawInfo& drawInfo); // at 0x10
+    void CalculateMtxChild(const DrawInfo& drawInfo);
 
-    virtual void Draw(const DrawInfo& rInfo);     // at 0x14
-    virtual void DrawSelf(const DrawInfo& rInfo); // at 0x18
+    /**
+     * @~english @brief Renders all panes (including child panes).
+     * @~japanese @brief 子ペインを含む、全てのペインを描画する。
+     * @~english @note As this function performs the rendering itself through
+     * DrawSelf(), it does nothing in the product version.
+     * @~japanese @note この関数は DrawSelf()
+     * で描画を行うから、製品版では何をしてない。
+     *
+     * @~english @param drawInfo Reference to rendering information
+     * @~japanese @param drawInfo 描画情報への参照
+     */
+    virtual void Draw(const DrawInfo& drawInfo); // at 0x14
+    /**
+     * @~english @brief Performs the self-rendering process.
+     * @~japanese @brief 自身の描画処理を行う。
+     * @~english @note Does nothing in the product version.
+     * @~japanese @note 製品版では何をしてない。
+     *
+     * @~english @param drawInfo Reference to rendering information
+     * @~japanese @param drawInfo 描画情報への参照
+     */
+    virtual void DrawSelf(const DrawInfo& drawInfo); // at 0x18
 
-    virtual void Animate(u32 option = 0);     // at 0x1C
+    /**
+     * @~english @brief Calculates animation results for the pane and its
+     * children.
+     * @~japanese @brief ペインと子ペインとのアニメ結果を計算する。
+     *
+     * @~english @param option If set to ANIMOPTION_SKIP_INVISIBLE, excludes
+     * hidden panes from the calculation
+     * @~japanese @param option
+     * ANIMOPTION_SKIP_INVISIBLEに設定したら非表示のペインを計算から除く
+     */
+    virtual void Animate(u32 option = 0); // at 0x1C
+    /**
+     * @~english @brief Calculates animation results for the pane itself.
+     * @~japanese @brief ペイン自身のアニメ結果を計算する。
+     *
+     * @~english @param option If set to ANIMOPTION_SKIP_INVISIBLE, excludes
+     * hidden panes from the calculation
+     * @~japanese @param option
+     * ANIMOPTION_SKIP_INVISIBLEに設定したら非表示のペインを計算から除く
+     */
     virtual void AnimateSelf(u32 option = 0); // at 0x20
 
     virtual ut::Color GetVtxColor(u32 idx) const;       // at 0x24
@@ -108,14 +157,56 @@ public:
     virtual u8 GetVtxColorElement(u32 idx) const;       // at 0x34
     virtual void SetVtxColorElement(u32 idx, u8 value); // at 0x38
 
-    virtual Pane* FindPaneByName(const char* pName, bool recursive); // at 0x3C
-    virtual Material* FindMaterialByName(const char* pName,
-                                         bool recursive); // at 0x40
+    /**
+     * @~english @brief Searches for panes with the specified name.
+     * @~japanese @brief 指定した名前を持つペインを検索する。
+     *
+     * @~english @param findName Pane name to search for
+     * @~japanese @param findName 検索するペイン名
+     * @~english @param bRecursive Whether to also search child panes
+     * @~japanese @param bRecursive 子ペインも検索するかどうか
+     * @~english @return A pointer to a pane with the given name if it
+     * exists, otherwise NULL
+     * @~japanese @return 指定した名前を持つペインが存在したらそのペイン
+     * へのポインタ、さもなければNULL
+     */
+    virtual Pane* FindPaneByName(const char* pName,
+                                 bool recursive = TRUE); // at 0x3C
+    /**
+     * @~english @brief Searches for materials with the specified name.
+     * @~japanese @brief 指定した名前を持つマテリアルを検索する。
+     *
+     * @~english @param findName Material name to search for
+     * @~japanese @param findName 検索するマテリアル名
+     * @~english @param bRecursive Whether to also search child panes
+     * @~japanese @param bRecursive 子ペインも検索するかどうか
+     * @~english @return A pointer to a material with the given name if it
+     * exists, otherwise NULL
+     * @~japanese @return 指定した名前を持つマテリアルが存在したらそのマテリアル
+     * へのポインタ、さもなければNULL
+     */
+    virtual Material* FindMaterialByName(const char* findName,
+                                         bool bRecursive); // at 0x40
 
+    /**
+     * @~english @brief Binds a given animation to the pane.
+     * @~japanese @brief 指定したアニメーションをペインに関連付ける。
+     *
+     * @~english @param pAnimTrans Pointer to animation
+     * @~japanese @param pAnimTrans アニメーションへのポインタ
+     * @~english @param bRecursive If set to TRUE, binds child panes too
+     * (default is TRUE)
+     * @~japanese @param bRecursive TRUEに設定したら子ペインも関連付ける
+     *（デフォルトはTRUE）
+     * @~english @param bDisable If set to TRUE, disables bound animations
+     * @~japanese @param bDisable TRUEに設定したら関連付けたアニメを無効化
+     * （デフォルトはFALSE）
+     */
     virtual void BindAnimation(AnimTransform* pAnimTrans,
-                               bool recursive); // at 0x44
+                               bool bRecursive = TRUE,
+                               bool bDisable = FALSE); // at 0x44
     virtual void UnbindAnimation(AnimTransform* pAnimTrans,
-                                 bool recursive); // at 0x48
+                                 bool bRecursive); // at 0x48
 
     virtual void UnbindAllAnimation(bool recursive);             // at 0x4C
     virtual void UnbindAnimationSelf(AnimTransform* pAnimTrans); // at 0x50
@@ -240,6 +331,13 @@ public:
         detail::SetVerticalPosition(&mBasePosition, position);
     }
 
+    /**
+     * @~english @brief Checks if a pane is visible or not.
+     * @~japanese @brief ペインが表示されるかどうかを調べる。
+     *
+     * @~english @return TRUE if displayed
+     * @~japanese @return 表示されるならTRUE
+     */
     bool IsVisible() const {
         return detail::TestBit(mFlag, BIT_VISIBLE);
     }
@@ -254,6 +352,14 @@ public:
         detail::SetBit(&mFlag, BIT_INFLUENCED_ALPHA, influenced);
     }
 
+    /**
+     * @~english @brief Checks whether location adjustment is performed for the
+     * pane.
+     * @~japanese @brief ペインの位置調整が行うかどうかを調べる。
+     *
+     * @~english @return TRUE if location adjustment is performed
+     * @~japanese @return 位置調整が行ったらTRUE
+     */
     bool IsLocationAdjust() const {
         return detail::TestBit(mFlag, BIT_LOCATION_ADJUST);
     }
@@ -270,6 +376,10 @@ public:
         return mUserData;
     }
     void SetUserData(const char* pUserData);
+
+    void SetExtUserDataList(const res::ExtUserDataList* pBlock) {
+        mpExtUserDataList = pBlock;
+    }
 
     bool IsUserAllocated() const {
         return mbUserAllocated;

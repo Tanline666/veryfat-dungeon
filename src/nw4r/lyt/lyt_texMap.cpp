@@ -7,12 +7,14 @@ namespace nw4r {
 namespace lyt {
 
 void TexMap::Get(GXTexObj* pTexObj) const {
+    NW4R_NULL_ASSERT(pTexObj, 41);
+
     if (detail::IsCITexelFormat(GetTexelFormat())) {
-        u32 tlut = GXGetTexObjTlut(pTexObj);
+        u32 tlutName = GXGetTexObjTlut(pTexObj);
 
         GXInitTexObjCI(pTexObj, GetImage(), GetWidth(), GetHeight(),
                        GXCITexFmt(GetTexelFormat()), GetWrapModeS(),
-                       GetWrapModeT(), IsMipMap(), tlut);
+                       GetWrapModeT(), IsMipMap(), tlutName);
     } else {
         GXInitTexObj(pTexObj, GetImage(), GetWidth(), GetHeight(),
                      GetTexelFormat(), GetWrapModeS(), GetWrapModeT(),
@@ -24,59 +26,94 @@ void TexMap::Get(GXTexObj* pTexObj) const {
                     IsEdgeLODEnable(), GetAnisotropy());
 }
 
-void TexMap::Get(GXTlutObj* pTlutObj) const {
-    GXInitTlutObj(pTlutObj, GetPalette(), GetPaletteFormat(),
+void TexMap::Get(GXTlutObj* pTLUTObj) const {
+    NW4R_NULL_ASSERT(pTLUTObj, 87);
+
+    GXInitTlutObj(pTLUTObj, GetPalette(), GetPaletteFormat(),
                   GetPaletteEntryNum());
 }
 
-void TexMap::Set(TPLPalette* pPalette, u32 id) {
-    if (reinterpret_cast<u32>(pPalette->descriptorArray) < 0x80000000) {
-        TPLBind(pPalette);
+void TexMap::Set(const GXTexObj& texObj) {
+    {
+        void* pImage;
+        u16 width;
+        u16 height;
+        GXTexFmt format;
+        GXTexWrapMode wrapS;
+        GXTexWrapMode wrapT;
+        GXBool mipmap;
+
+        GXGetTexObjAll(&texObj, &pImage, &width, &height, &format, &wrapS,
+                       &wrapT, &mipmap);
+
+        SetImage(pImage);
+        SetSize(width, height);
+        SetTexelFormat(format);
+        SetWrapMode(wrapS, wrapT);
+        SetMipMap(mipmap);
     }
 
-    Set(TPLGet(pPalette, id));
+    {
+        GXTexFilter minFilter;
+        GXTexFilter magFilter;
+        f32 minLOD;
+        f32 maxLOD;
+        f32 lodBias;
+        GXBool biasClampEnable;
+        GXBool edgeLODEnable;
+        GXAnisotropy aniso;
+
+        GXGetTexObjLODAll(&texObj, &minFilter, &magFilter, &minLOD, &maxLOD,
+                          &lodBias, &biasClampEnable, &edgeLODEnable, &aniso);
+
+        SetFilter(minFilter, magFilter);
+        SetLOD(minLOD, maxLOD);
+        SetLODBias(lodBias);
+        SetBiasClampEnable(biasClampEnable);
+        SetEdgeLODEnable(edgeLODEnable);
+        SetAnisotropy(aniso);
+    }
 }
 
-void TexMap::Set(const TPLDescriptor* pDesc) {
-    SetNoWrap(pDesc);
+void TexMap::ReplaceImage(const GXTexObj& texObj) {
+    void* pImage;
+    u16 width;
+    u16 height;
+    GXTexFmt format;
+    GXTexWrapMode wrapS;
+    GXTexWrapMode wrapT;
+    GXBool mipmap;
 
-    const TPLHeader& rTexHeader = *pDesc->textureHeader;
-    SetWrapMode(rTexHeader.wrapS, rTexHeader.wrapT);
+    GXGetTexObjAll(&texObj, &pImage, &width, &height, &format, &wrapS, &wrapT,
+                   &mipmap);
+
+    SetImage(pImage);
+    SetSize(width, height);
+    SetTexelFormat(format);
 }
 
-void TexMap::SetNoWrap(const TexMap& rOther) {
-    GXTexWrapMode wrapS = GetWrapModeS();
-    GXTexWrapMode wrapT = GetWrapModeT();
-
-    Set(rOther);
-    SetWrapMode(wrapS, wrapT);
-}
-
-void TexMap::SetNoWrap(const TPLDescriptor* pDesc) {
-    const TPLHeader& rTexHeader = *pDesc->textureHeader;
-
-    SetImage(rTexHeader.data);
-    SetSize(rTexHeader.width, rTexHeader.height);
-    SetTexelFormat(static_cast<GXTexFmt>(rTexHeader.format));
-
-    SetMipMap(rTexHeader.minLOD != rTexHeader.maxLOD);
-    SetFilter(rTexHeader.minFilter, rTexHeader.magFilter);
-
-    SetLOD(static_cast<f32>(rTexHeader.minLOD),
-           static_cast<f32>(rTexHeader.maxLOD));
-
-    SetLODBias(rTexHeader.LODBias);
-    SetEdgeLODEnable(rTexHeader.edgeLODEnable);
-
-    const TPLClutHeader* const pClutHeader = pDesc->CLUTHeader;
-
-    if (pClutHeader != NULL) {
-        SetPalette(pClutHeader->data);
-        SetPaletteFormat(pClutHeader->format);
-        SetPaletteEntryNum(pClutHeader->numEntries);
+void TexMap::ReplaceImage(TPLPalette* pal, u32 id) {
+    if (reinterpret_cast<u32>(pal->descriptorArray) < 0x80000000) {
+        TPLBind(pal);
     } else {
-        SetPalette(NULL);
-        SetPaletteFormat(GX_TL_IA8);
+    }
+
+    ReplaceImage(TPLGet(pal, id));
+}
+
+void TexMap::ReplaceImage(const TPLDescriptor* pTPLDesc) {
+    const TPLHeader& tplHead = *pTPLDesc->textureHeader;
+    SetImage(tplHead.data);
+    SetSize(tplHead.width, tplHead.height);
+    SetTexelFormat(GXTexFmt(tplHead.format));
+
+    if (const TPLClutHeader* const pTPLCLUTHeader = pTPLDesc->CLUTHeader) {
+        SetPalette(pTPLCLUTHeader->data);
+        SetPaletteFormat(pTPLCLUTHeader->format);
+        SetPaletteEntryNum(pTPLCLUTHeader->numEntries);
+    } else {
+        SetPalette(0);
+        SetPaletteFormat(GXTlutFmt(0));
         SetPaletteEntryNum(0);
     }
 }

@@ -133,7 +133,7 @@ public:
      */
     bool isSceneBlank() const;
 
-    bool isFading() const;
+    bool isSceneFade() const;
 
     /**
      * @~english @brief Tests whether a scene change would be allowed

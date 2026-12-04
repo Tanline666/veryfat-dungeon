@@ -6,11 +6,9 @@
 #include <nw4r/lyt/pane.h>
 #include <nw4r/ut.h>
 
-
 namespace nw4r {
 namespace lyt {
 
-// Forward declarations
 class Material;
 struct ResBlockSet;
 
@@ -101,40 +99,101 @@ struct WindowFrameSize {
     f32 b; // at 0xC
 };
 
-/******************************************************************************
- *
- * Window
- *
- ******************************************************************************/
+/**
+ * @~english @brief Pane that displays windows.
+ * @~japanese @brief ウィンドウを表示するペイン。
+ */
 class Window : public Pane {
 public:
     NW4R_UT_RTTI_DECL(Window);
 
 public:
-    Window(const res::Window* pRes, const ResBlockSet& rBlockSet);
+    /**
+     * @~english @brief Constructor
+     * @~japanese @brief コンストラクタ
+     *
+     * @~english @param pBlock Pointer to window resources
+     * @~japanese @param pBlock ウィンドウリソースへのポインタ
+     * @param resBlockSet
+     */
+    Window(const res::Window* pBlock, const ResBlockSet& resBlockSet);
+    /**
+     * @~english @brief Destructor
+     * @~japanese @brief デストラクタ
+     */
     virtual ~Window(); // at 0x8
 
-    virtual void DrawSelf(const DrawInfo& rInfo); // at 0x18
-    virtual void AnimateSelf(u32 option = 0);     // at 0x20
+    /**
+     * @~english @brief Performs the self-rendering process.
+     * @~japanese @brief 自身の描画処理を行う。
+     *
+     * @~english @param drawInfo Reference to rendering information
+     * @~japanese @param drawInfo 描画情報への参照
+     */
+    virtual void DrawSelf(const DrawInfo& drawInfo); // at 0x18
+    /**
+     * @~english @brief Calculates self-animation results.
+     * @~japanese @brief 自分のアニメ結果を計算する。
+     *
+     * @~english @param option If set to ANIMOPTION_SKIP_INVISIBLE, excludes
+     * hidden panes from the calculation
+     * @~japanese @param option
+     * ANIMOPTION_SKIP_INVISIBLEに設定したら非表示のペインを計算から除く
+     */
+    virtual void AnimateSelf(u32 option = 0); // at 0x20
 
-    virtual ut::Color GetVtxColor(u32 idx) const;       // at 0x24
+    /**
+     * @~english @brief Gets the vertex colour from one of the window's four
+     * corners.
+     * @~japanese @brief ウィンドウの四隅の1つから頂点カラーを取得する。
+     *
+     * @~english @param idx Corner ID (for example, VERTEXCOLOR_LT)
+     * @~japanese @param idx 隅ID（例：VERTEXCOLOR_LT）
+     * @~english @return Vertex colour, represented as a ut::Color
+     * @~japanese @return ut::Colorで表現する頂点カラー
+     */
+    virtual ut::Color GetVtxColor(u32 idx) const; // at 0x24
+    /**
+     * @~english @brief Sets the vertex colour in one of the window's four
+     * corners.
+     * @~japanese @brief ウィンドウの四隅の1つの頂点カラーを設定する。
+     *
+     * @~english @param idx Corner ID (for example, VERTEXCOLOR_LT)
+     * @~japanese @param idx 隅ID（例：VERTEXCOLOR_LT）
+     * @~english @param color New vertex colour, represented as a ut::Color
+     * @~japanese @param color ut::Colorで表現する新しい頂点カラー
+     */
     virtual void SetVtxColor(u32 idx, ut::Color color); // at 0x28
     virtual u8 GetVtxColorElement(u32 idx) const;       // at 0x34
     virtual void SetVtxColorElement(u32 idx, u8 value); // at 0x38
 
-    virtual Material* FindMaterialByName(const char* pName,
-                                         bool recursive); // at 0x40
+    /**
+     * @~english @brief Searches for materials with the specified name.
+     * @~japanese @brief 指定した名前を持つマテリアルを検索する。
+     *
+     * @~english @param findName Material name to search for
+     * @~japanese @param findName 検索するマテリアル名
+     * @~english @param bRecursive Whether to also search child windows
+     * @~japanese @param bRecursive 子ウィンドウも検索するかどうか
+     * @~english @return A pointer to a material with the given name if it
+     * exists, otherwise NULL
+     * @~japanese @return
+     * 指定した名前を持つマテリアルが存在したらそのマテリアルへのポインタ、さもなければNULL
+     */
+    virtual Material* FindMaterialByName(const char* findName,
+                                         bool bRecursive); // at 0x40
 
     virtual void UnbindAnimationSelf(AnimTransform* pAnimTrans); // at 0x50
 
-    virtual AnimationLink*
-    FindAnimationLink(AnimTransform* pAnimTrans); // at 0x54
+    using Pane::GetMaterial;
 
-    virtual void SetAnimationEnable(AnimTransform* pAnimTrans, bool enable,
-                                    bool recursive); // at 0x58
+    virtual u8 GetMaterialNum() const;            // at 0x64
+    virtual Material* GetMaterial(u32 idx) const; // at 0x68
 
-    virtual Material* GetContentMaterial() const;      // at 0x64
-    virtual Material* GetFrameMaterial(u32 idx) const; // at 0x68
+    virtual Material* GetContentMaterial() const;      // at 0x74
+    virtual Material* GetFrameMaterial(u32 idx) const; // at 0x78
+
+    void ReserveTexCoord(u8 num);
 
 protected:
     struct Frame {
@@ -142,6 +201,7 @@ protected:
         Material* pMaterial; // at 0x4
 
         Frame() : textureFlip(0), pMaterial(NULL) {}
+        ~Frame();
     };
 
     struct Content {
@@ -152,21 +212,25 @@ protected:
 protected:
     virtual void DrawContent(const math::VEC2& rBase,
                              const WindowFrameSize& rFrameSize,
-                             u8 alpha); // at 0x6C
+                             u8 alpha); // at 0x7C
 
     virtual void DrawFrame(const math::VEC2& rBase, const Frame& rFrame,
                            const WindowFrameSize& rFrameSize,
-                           u8 alpha); // at 0x70
+                           u8 alpha); // at 0x80
 
     virtual void DrawFrame4(const math::VEC2& rBase, const Frame* pFrames,
                             const WindowFrameSize& rFrameSize,
-                            u8 alpha); // at 0x74
+                            u8 alpha); // at 0x84
 
     virtual void DrawFrame8(const math::VEC2& rBase, const Frame* pFrames,
                             const WindowFrameSize& rFrameSize,
-                            u8 alpha); // at 0x78
+                            u8 alpha); // at 0x88
 
-    WindowFrameSize GetFrameSize(u8 frameNum, const Frame* pFrames);
+    const WindowFrameSize GetFrameSize(u8 frameNum, const Frame* pFrames);
+
+private:
+    void InitContent(u8 texNum);
+    void InitFrame(u8 frameNum);
 
 protected:
     InflationLRTB mContentInflation; // at 0xD4

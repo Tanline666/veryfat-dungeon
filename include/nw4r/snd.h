@@ -43,6 +43,8 @@
 #include <nw4r/snd/SeqTrack.h>
 #include <nw4r/snd/SeqTrackAllocator.h>
 #include <nw4r/snd/Sound3DActor.h>
+#include <nw4r/snd/Sound3DCalculator.h>
+#include <nw4r/snd/Sound3DEngine.h>
 #include <nw4r/snd/Sound3DListener.h>
 #include <nw4r/snd/Sound3DManager.h>
 #include <nw4r/snd/SoundActor.h>

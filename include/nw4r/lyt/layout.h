@@ -64,23 +64,29 @@ public:
     virtual bool Build(const void* pLytBinary,
                        ResourceAccessor* pAccessor); // at 0xC
 
+    virtual AnimTransform* CreateAnimTransform(); // at 0x10
     virtual AnimTransform*
     CreateAnimTransform(const void* pAnmBinary,
-                        ResourceAccessor* pAccessor); // at 0x10
+                        ResourceAccessor* pAccessor); // at 0x14
+    virtual AnimTransform*
+    CreateAnimTransform(const AnimResource& animRes,
+                        ResourceAccessor* pResAcsr); // at 0x18
 
-    virtual void BindAnimation(AnimTransform* pAnimTrans);   // at 0x14
-    virtual void UnbindAnimation(AnimTransform* pAnimTrans); // at 0x18
-    virtual void UnbindAllAnimation();                       // at 0x1C
+    virtual void BindAnimation(AnimTransform* pAnimTrans);   // at 0x1C
+    virtual void UnbindAnimation(AnimTransform* pAnimTrans); // at 0x20
+    virtual void UnbindAllAnimation();                       // at 0x24
+    virtual bool BindAnimationAuto(const AnimResource& animRes,
+                                   ResourceAccessor* pResAcsr); // at 0x28
     virtual void SetAnimationEnable(AnimTransform* pAnimTrans,
-                                    bool enable); // at 0x20
+                                    bool enable); // at 0x2C
 
-    virtual void CalculateMtx(const DrawInfo& rInfo); // at 0x24
-    virtual void Draw(const DrawInfo& rInfo);         // at 0x28
-    virtual void Animate(u32 option = 0);             // at 0x2C
+    virtual void CalculateMtx(const DrawInfo& rInfo); // at 0x30
+    virtual void Draw(const DrawInfo& rInfo);         // at 0x34
+    virtual void Animate(u32 option = 0);             // at 0x38
 
-    virtual void SetTagProcessor(ut::WideTagProcessor* pProcessor); // at 0x30
+    virtual void SetTagProcessor(ut::WideTagProcessor* pProcessor); // at 0x3C
 
-    ut::Rect GetLayoutRect() const;
+    const ut::Rect GetLayoutRect() const;
 
     Pane* GetRootPane() const {
         return mpRootPane;
@@ -108,6 +114,9 @@ public:
 
     template <typename TObj> static TObj* NewObj();
 
+    template <typename TObj, typename TParam1>
+    static TObj* NewObj(TParam1 param1);
+
     template <typename TObj, typename TParam1, typename TParam2>
     static TObj* NewObj(TParam1 param1, TParam2 param2);
 
@@ -117,10 +126,13 @@ public:
 
     template <typename TObj> static void DeleteArray(TObj objAry[], u32 num);
 
+    template <typename TObj> static void DeletePrimArray(TObj objAray[]);
+
 protected:
     static const u32 SIGNATURE_TEXTURELIST = FOURCC('t', 'x', 'l', '1');
     static const u32 SIGNATURE_FONTLIST = FOURCC('f', 'n', 'l', '1');
     static const u32 SIGNATURE_MATERIALLIST = FOURCC('m', 'a', 't', '1');
+    static const u32 SIGNATURE_USERDATALIST = FOURCC('u', 's', 'd', '1');
 
     static const u32 SIGNATURE_ANIMATIONINFO = FOURCC('p', 'a', 'i', '1');
 
@@ -153,6 +165,15 @@ protected:
 template <typename TObj> TObj* Layout::NewObj() {
     if (void* pMem = Layout::AllocMemory(sizeof(TObj))) {
         return new (pMem) TObj();
+    }
+
+    return NULL;
+}
+
+template <typename TObj, typename TParam1>
+TObj* Layout::NewObj(TParam1 param1) {
+    if (void* pMem = Layout::AllocMemory(sizeof(TObj))) {
+        return new (pMem) TObj(param1);
     }
 
     return NULL;
@@ -197,47 +218,11 @@ template <typename TObj> void Layout::DeleteArray(TObj objAry[], u32 num) {
     }
 }
 
-namespace {
-
-/**
- * @~english @brief Creates the specified object.
- * @~japanese @brief 指定のオブジェクトを作成する。
- * @~english @deprecated Superseded by Layout::NewObj.
- * @~japanese @deprecated Layout::NewObjに取って代わられた。
- */
-template <typename TObj> TObj* CreateObject() {
-    void* pBuffer = Layout::AllocMemory(sizeof(TObj));
-
-    if (pBuffer != NULL) {
-        return new (pBuffer) TObj();
+template <typename TObj> void Layout::DeletePrimArray(TObj objAry[]) {
+    if (objAry) {
+        FreeMemory(objAry);
     }
-
-    return NULL;
 }
-
-template <typename TObj, typename TParam> TObj* CreateObject(TParam param) {
-    void* pBuffer = Layout::AllocMemory(sizeof(TObj));
-
-    if (pBuffer != NULL) {
-        return new (pBuffer) TObj(param);
-    }
-
-    return NULL;
-}
-
-template <typename TObj, typename TParam1, typename TParam2>
-TObj* CreateObject(TParam1 param1, TParam2 param2) {
-
-    void* pBuffer = Layout::AllocMemory(sizeof(TObj));
-
-    if (pBuffer != NULL) {
-        return new (pBuffer) TObj(param1, param2);
-    }
-
-    return NULL;
-}
-
-} // namespace
 
 } // namespace lyt
 } // namespace nw4r

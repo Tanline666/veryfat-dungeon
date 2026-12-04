@@ -12,7 +12,7 @@ class LightManager;
 class LightTexture;
 class LightObject;
 
-class LightTextureManager : IBinary<LightTextureManager> {
+class LightTextureManager : public IBinary<LightTextureManager> {
 public:
     struct BinData {
         char unk10[0x20 - 0x10];

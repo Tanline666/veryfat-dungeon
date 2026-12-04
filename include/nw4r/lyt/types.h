@@ -95,7 +95,7 @@ struct AnimationShareInfo {
         memset(PADDING_0x22, 0, sizeof(PADDING_0x22));
     }
 
-    const char* GetSourcePaneName() const {
+    const char* GetSrcPaneName() const {
         return srcPaneName;
     }
     const char* GetTargetGroupName() const {
@@ -120,6 +120,12 @@ public:
 
     void Reset() {
         SetAnimTransform(NULL, 0);
+    }
+
+    void Set(AnimTransform* animTrans, u16 idx, bool bDisable) {
+        mAnimTrans = animTrans;
+        mIdx = idx;
+        mbDisable = bDisable;
     }
 
     AnimTransform* GetAnimTransform() const {
@@ -624,6 +630,15 @@ struct TexSRT {
     math::VEC2 translate; // at 0x0
     f32 rotate;           // at 0x8
     math::VEC2 scale;     // at 0xC
+};
+
+enum {
+    TEXTALIGNMENT_DEFAULT,
+    TEXTALIGNMENT_LEFT,
+    TEXTALIGNMENT_CENTER,
+    TEXTALIGNMENT_RIGHT,
+
+    TEXTALIGNMENT_MAX
 };
 
 } // namespace lyt

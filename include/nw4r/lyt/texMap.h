@@ -34,13 +34,18 @@ public:
     }
 
     void Get(GXTexObj* pTexObj) const;
-    void Get(GXTlutObj* pTlutObj) const;
+    void Get(GXTlutObj* pTLUTObj) const;
 
+    void Set(const GXTexObj& texObj);
     void Set(const TexMap& rOther) {
         *this = rOther;
     }
     void Set(TPLPalette* pPalette, u32 id);
     void Set(const TPLDescriptor* pDesc);
+
+    void ReplaceImage(const GXTexObj& texObj);
+    void ReplaceImage(TPLPalette* pal, u32 id);
+    void ReplaceImage(const TPLDescriptor* pTPLDesc);
 
     void SetNoWrap(const TexMap& rOther);
     void SetNoWrap(const TPLDescriptor* pDesc);
@@ -178,7 +183,7 @@ private:
         u32 wrapS : 2;
         u32 wrapT : 2;
         u32 minFilter : 3;
-        u32 magFilter : 3;
+        u32 magFilter : 1;
         u32 biasClampEnable : 1;
         u32 edgeLODEnable : 1;
         u32 anisotropy : 2;

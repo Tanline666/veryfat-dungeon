@@ -146,8 +146,8 @@ const ut::Rect Pane::GetPaneRect() const {
     return ret;
 }
 
-const ut::Rect Pane::GetPaneRect(const DrawInfo& rInfo) const {
-#pragma unused(rInfo)
+const ut::Rect Pane::GetPaneRect(const DrawInfo& drawInfo) const {
+#pragma unused(drawInfo)
     return GetPaneRect();
 }
 
@@ -237,8 +237,8 @@ Material* Pane::FindMaterialByName(const char* findName, bool bRecursive) {
     return NULL;
 }
 
-void Pane::CalculateMtx(const DrawInfo& rInfo) {
-    if (!IsVisible() && !rInfo.IsInvisiblePaneCalculateMtx()) {
+void Pane::CalculateMtx(const DrawInfo& drawInfo) {
+    if (!IsVisible() && !drawInfo.IsInvisiblePaneCalculateMtx()) {
         return;
     }
 
@@ -246,9 +246,9 @@ void Pane::CalculateMtx(const DrawInfo& rInfo) {
     math::MTX34 rotateMtx;
 
     math::VEC2 scale = mScale;
-    if (rInfo.IsLocationAdjust() && IsLocationAdjust()) {
-        scale.x *= rInfo.GetLocationAdjustScale().x;
-        scale.y *= rInfo.GetLocationAdjustScale().y;
+    if (drawInfo.IsLocationAdjust() && IsLocationAdjust()) {
+        scale.x *= drawInfo.GetLocationAdjustScale().x;
+        scale.y *= drawInfo.GetLocationAdjustScale().y;
     }
 
     PSMTXScale(mtx2, scale.x, scale.y, 1.0f);
@@ -266,48 +266,48 @@ void Pane::CalculateMtx(const DrawInfo& rInfo) {
 
     if (mpParent != NULL) {
         math::MTX34Mult(&mGlbMtx, &mpParent->mGlbMtx, &mMtx);
-    } else if (rInfo.IsMultipleViewMtxOnDraw()) {
+    } else if (drawInfo.IsMultipleViewMtxOnDraw()) {
         mGlbMtx = mMtx;
     } else {
-        math::MTX34Mult(&mGlbMtx, &rInfo.GetViewMtx(), &mMtx);
+        math::MTX34Mult(&mGlbMtx, &drawInfo.GetViewMtx(), &mMtx);
     }
 
-    if (rInfo.IsInfluencedAlpha() && mpParent != NULL) {
-        mGlbAlpha = static_cast<u8>(mAlpha * rInfo.GetGlobalAlpha());
+    if (drawInfo.IsInfluencedAlpha() && mpParent != NULL) {
+        mGlbAlpha = static_cast<u8>(mAlpha * drawInfo.GetGlobalAlpha());
     } else {
         mGlbAlpha = mAlpha;
     }
 
-    f32 glbAlpha = rInfo.GetGlobalAlpha();
-    bool influenced = rInfo.IsInfluencedAlpha();
+    f32 glbAlpha = drawInfo.GetGlobalAlpha();
+    bool influenced = drawInfo.IsInfluencedAlpha();
     bool modifyInfo = IsInfluencedAlpha() && mAlpha != 255;
 
     if (modifyInfo) {
-        DrawInfo& rMtInfo = const_cast<DrawInfo&>(rInfo);
+        DrawInfo& rMtInfo = const_cast<DrawInfo&>(drawInfo);
         rMtInfo.SetGlobalAlpha(glbAlpha * mAlpha * (1.0f / 255.0f));
         rMtInfo.SetInfluencedAlpha(true);
     }
 
-    CalculateMtxChild(rInfo);
+    CalculateMtxChild(drawInfo);
 
     if (modifyInfo) {
-        DrawInfo& rMtInfo = const_cast<DrawInfo&>(rInfo);
+        DrawInfo& rMtInfo = const_cast<DrawInfo&>(drawInfo);
         rMtInfo.SetGlobalAlpha(glbAlpha);
         rMtInfo.SetInfluencedAlpha(influenced);
     }
 }
 
-void Pane::CalculateMtxChild(const DrawInfo& rInfo) {
-    NW4R_UT_LINKLIST_FOREACH (it, mChildList, { it->CalculateMtx(rInfo); })
+void Pane::CalculateMtxChild(const DrawInfo& drawInfo) {
+    NW4R_UT_LINKLIST_FOREACH (it, mChildList, { it->CalculateMtx(drawInfo); })
 }
 
-void Pane::Draw(const DrawInfo& rInfo) {
+void Pane::Draw(const DrawInfo& drawInfo) {
     if (!IsVisible()) {
         return;
     }
 
-    DrawSelf(rInfo);
-    NW4R_UT_LINKLIST_FOREACH (it, mChildList, { it->Draw(rInfo); })
+    DrawSelf(drawInfo);
+    NW4R_UT_LINKLIST_FOREACH (it, mChildList, { it->Draw(drawInfo); })
 }
 
 void Pane::DrawSelf(const DrawInfo& drawInfo) {
@@ -346,8 +346,9 @@ void Pane::AnimateSelf(u32 option) {
     }
 }
 
-void Pane::BindAnimation(AnimTransform* pAnimTrans, bool recursive) {
-    pAnimTrans->Bind(this, recursive);
+void Pane::BindAnimation(AnimTransform* pAnimTrans, bool recursive,
+                         bool bDisable) {
+    pAnimTrans->Bind(this, recursive, bDisable);
 }
 
 void Pane::UnbindAnimation(AnimTransform* pAnimTrans, bool recursive) {

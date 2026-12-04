@@ -15,6 +15,7 @@ namespace lyt {
 class Pane;
 class Material;
 class ResourceAccessor;
+class Layout;
 
 namespace res {
 
@@ -108,8 +109,10 @@ public:
                              ResourceAccessor* pResAccessor,
                              u16 animNum) = 0; //!< // at 0x10
 
-    virtual void Bind(Pane* pPane, bool recursive) = 0; // at 0x14
-    virtual void Bind(Material* pMaterial) = 0;         // at 0x18
+    virtual void Bind(Pane* pPane, bool bRecursive,
+                      bool bDisable = FALSE) = 0; // at 0x14
+    virtual void Bind(Material* pMaterial,
+                      bool bDisable = FALSE) = 0; // at 0x18
 
     virtual void Animate(u32 idx, Pane* pPane) = 0;         // at 0x1C
     virtual void Animate(u32 idx, Material* pMaterial) = 0; // at 0x20
@@ -153,14 +156,25 @@ public:
     AnimTransformBasic();
     virtual ~AnimTransformBasic(); // at 0x8
 
-    virtual void SetResource(const res::AnimationBlock* pBlock,
-                             ResourceAccessor* pAccessor); // at 0xC
+    virtual void SetResource(const res::AnimationBlock* pRes,
+                             ResourceAccessor* pResAccessor); // at 0xC
+    virtual void SetResource(const res::AnimationBlock* pRes,
+                             ResourceAccessor* pResAccessor,
+                             u16 animNum); // at 0x10
 
-    virtual void Bind(Pane* pPane, bool recursive); // at 0x10
-    virtual void Bind(Material* pMaterial);         // at 0x14
+    virtual void Bind(Pane* pPane, bool recursive,
+                      bool bDisable = FALSE);                      // at 0x10
+    virtual void Bind(Material* pMaterial, bool bDisable = FALSE); // at 0x14
+
+    template <typename T>
+    AnimationLink* Bind(T* pTarget, AnimationLink* pAnimLink, u16 idx,
+                        bool bDisable);
 
     virtual void Animate(u32 idx, Pane* pPane);         // at 0x18
     virtual void Animate(u32 idx, Material* pMaterial); // at 0x1C
+
+protected:
+    AnimationLink* FindUnbindLink(AnimationLink* pLink) const;
 
 protected:
     void** mpFileResAry;         // at 0x14
@@ -214,12 +228,37 @@ private:
     const res::AnimationShareBlock* mpShareBlock; // at 0xC
 };
 
-/******************************************************************************
- *
- * Functions
- *
- ******************************************************************************/
 namespace detail {
+
+class AnimPaneTree {
+public:
+    AnimPaneTree() {
+        Init();
+    }
+    AnimPaneTree(Pane* pTargetPane, const AnimResource& animRes) {
+        Init();
+        Set(pTargetPane, animRes);
+    }
+
+    void Set(Pane* pTargetPane, const AnimResource& animRes);
+
+    AnimTransform* Bind(Layout* pLayout, Pane* pTargetPane,
+                        ResourceAccessor* pResAccessor) const;
+
+    bool IsEnabled() const {
+        return mLinkNum > 0;
+    }
+
+private:
+    void Init();
+
+private:
+    AnimResource mAnimRes;
+    u16 mAnimPaneIdx;
+    u16 mLinkNum;
+    u16 mAnimMatIdxs[9];
+    u8 mAnimMatCnt;
+};
 
 AnimationLink* FindAnimationLink(AnimationLinkList* pAnimList,
                                  AnimTransform* pAnimTrans);

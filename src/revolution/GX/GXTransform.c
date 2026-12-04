@@ -284,10 +284,17 @@ void GXGetScissor(u32* x, u32* y, u32* w, u32* h) {
     *h = y2 - y1 + 1;
 }
 
-void GXSetScissorBoxOffset(u32 ox, u32 oy) {
+void GXSetScissorBoxOffset(s32 ox, s32 oy) {
     u32 cmd = 0;
-    GX_BP_SET_SCISSOROFFSET_OX(cmd, (ox + 342) / 2);
-    GX_BP_SET_SCISSOROFFSET_OY(cmd, (oy + 342) / 2);
+    u32 hx, hy;
+
+    GX_ASSERT_BETWEEN_BEGIN_END(GXSetScissorBoxOffset, 1128);
+
+    hx = (u32)(ox + (u32)342.0f) >> 1;
+    hy = (u32)(oy + (u32)342.0f) >> 1;
+
+    GX_BP_SET_SCISSOROFFSET_OX(cmd, hx);
+    GX_BP_SET_SCISSOROFFSET_OY(cmd, hy);
     GX_BP_SET_OPCODE(cmd, GX_BP_REG_SCISSOROFFSET);
 
     GX_BP_LOAD_REG(cmd);

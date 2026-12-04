@@ -11,16 +11,31 @@ namespace {
  * Value operations
  *
  ******************************************************************************/
-template <typename T> inline T Max(T t1, T t2) {
-    return (t1 < t2) ? t2 : t1;
+template <typename T> inline T Max(T a, T b) {
+    return (a < b) ? b : a;
 }
 
-template <typename T> inline T Min(T t1, T t2) {
-    return (t1 > t2) ? t2 : t1;
+template <typename T> inline T Min(T a, T b) {
+    return (a > b) ? b : a;
 }
 
-template <typename T> inline T Clamp(T value, T min, T max) {
-    return value > max ? max : (value < min ? min : value);
+/**
+ * @~english @brief Checks whether x is between low and high.
+ * @~japanese @brief xがlowからhighの範囲に収まるかどうかを調べる。
+ *
+ * @~english @tparam T Type to compare
+ * @~japanese @tparam T 比較するタイプ
+ * @~english @param x Value to compare
+ * @~japanese @param x 比較する数値
+ * @~english @param low Minimum value
+ * @~japanese @param low 最小値
+ * @~english @param high Maximum value
+ * @~japanese @param high 最大値
+ * @~english @return If x > high, high. If x < low, low. Otherwise, x
+ * @~japanese @return x > highならばhigh、x < lowならばlow、さもなくばx
+ */
+template <typename T> inline T Clamp(T x, T low, T high) {
+    return x > high ? high : (x < low ? low : x);
 }
 
 template <typename T> inline T Abs(T x) {

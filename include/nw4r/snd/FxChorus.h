@@ -13,14 +13,13 @@ namespace snd {
 namespace detail {
 //! Struct arrangement and detail namespace from Tokyo Friend Park II
 struct FxChorusParam {
-    float delayTime; //!< @~english Time for delay effect @~japanese
-                     //!< ディレイエフェクトの遅延時間 \~ // at 0x0
-    float depth;     //!< @~english Length of delay modulation @~japanese
-                     //!< ディレイ変調の幅 \~ // at 0x4
-    float rate;     //!< @~english Delay rate @~japanese ディレイ率 \~ // at 0x8
-    float feedback; //!< @~japanese フィードバック \~ // at 0xC
-    float
-        outGain; //!< @~english Output gain @~japanese 出力ゲイン \~ // at 0x10
+    f32 delayTime; //!< @~english Time for delay effect @~japanese
+                   //!< ディレイエフェクトの遅延時間 \~ // at 0x0
+    f32 depth;     //!< @~english Length of delay modulation @~japanese
+                   //!< ディレイ変調の幅 \~ // at 0x4
+    f32 rate;      //!< @~english Delay rate @~japanese ディレイ率 \~ // at 0x8
+    f32 feedback;  //!< @~japanese フィードバック \~ // at 0xC
+    f32 outGain; //!< @~english Output gain @~japanese 出力ゲイン \~ // at 0x10
 
     /**
      * @~english @brief Constructor
@@ -38,6 +37,17 @@ struct FxChorusParam {
 class FxChorus : public FxBase {
 public:
     typedef detail::FxChorusParam ChorusParam;
+
+    static const f32 DELAY_TIME_MIN;
+    static const f32 DELAY_TIME_MAX;
+    static const f32 DEPTH_MIN;
+    static const f32 DEPTH_MAX;
+    static const f32 RATE_MIN;
+    static const f32 RATE_MAX;
+    static const f32 FEEDBACK_MIN;
+    static const f32 FEEDBACK_MAX;
+    static const f32 OUT_GAIN_MIN;
+    static const f32 OUT_GAIN_MAX;
 
 private:
     static const int AUX_BUFFER_SIZE = 384;

@@ -9,6 +9,14 @@
 
 namespace EGG {
 
+class LightObj {
+public:
+    u32 getFlags();
+
+private:
+    u8 dummy[100];
+};
+
 class LightObject : IBinary<LightObject> {
 public:
     struct BinData {

@@ -383,7 +383,7 @@ bool RPSysSceneMgr::isBlank() {
            mpSceneFader->getStatus() == EGG::Fader::STATUS_PREPARE_IN;
 }
 
-bool RPSysSceneMgr::isFading() {
+bool RPSysSceneMgr::isFade() {
     return mCurrentFader->getStatus() == EGG::Fader::STATUS_FADE_IN ||
            mpSceneFader->getStatus() == EGG::Fader::STATUS_FADE_IN ||
            mCurrentFader->getStatus() == EGG::Fader::STATUS_FADE_OUT ||

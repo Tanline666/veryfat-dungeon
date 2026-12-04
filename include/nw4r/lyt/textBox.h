@@ -7,7 +7,6 @@
 #include <nw4r/lyt/types.h>
 #include <nw4r/ut.h>
 
-
 namespace nw4r {
 namespace lyt {
 
@@ -52,20 +51,38 @@ struct TextBox : Pane {
 
 } // namespace res
 
-/******************************************************************************
- *
- * TextBox
- *
- ******************************************************************************/
+/**
+ * @~english @brief Pane that displays textboxes.
+ * @~japanese @brief テキストボックスを表示するペイン。
+ */
 class TextBox : public Pane {
 public:
     NW4R_UT_RTTI_DECL(TextBox);
 
 public:
-    TextBox(const res::TextBox* pRes, const ResBlockSet& rBlockSet);
+    /**
+     * @~english @brief Constructor
+     * @~japanese @brief コンストラクタ
+     *
+     * @~english @param pBlock Pointer to textbox resources
+     * @~japanese @param pBlock テキストボックスリソースへのポインタ
+     * @param resBlockSet
+     */
+    TextBox(const res::TextBox* pBlock, const ResBlockSet& resBlockSet);
+    /**
+     * @~english @brief Destructor
+     * @~japanese @brief デストラクタ
+     */
     virtual ~TextBox(); // at 0x8
 
-    virtual void DrawSelf(const DrawInfo& rInfo); // at 0x18
+    /**
+     * @~english @brief Performs the self-rendering process.
+     * @~japanese @brief 自身の描画処理を行う。
+     *
+     * @~english @param drawInfo Reference to rendering information
+     * @~japanese @param drawInfo 描画情報への参照
+     */
+    virtual void DrawSelf(const DrawInfo& drawInfo); // at 0x18
 
     virtual ut::Color GetVtxColor(u32 idx) const;       // at 0x24
     virtual void SetVtxColor(u32 idx, ut::Color color); // at 0x28
@@ -73,8 +90,24 @@ public:
     virtual u8 GetVtxColorElement(u32 idx) const;       // at 0x34
     virtual void SetVtxColorElement(u32 idx, u8 value); // at 0x38
 
-    virtual void AllocStringBuffer(u16 len); // at 0x64
-    virtual void FreeStringBuffer();         // at 0x68
+    /**
+     * @~english @brief Allocates a string buffer as large as the specified
+     * character count.
+     * @~japanese @brief 文字列用バッファを指定した文字数分確保する。
+     * @~english @note The buffer is stored in mTextBuf, and its length is
+     * stored in mTextBufBytes.
+     * @~japanese @note バッファは mTextBuf に格納し、バッファの長さは
+     * mTextBufBytes に格納する。
+     *
+     * @~english @param minLen Length of the string buffer
+     * @~japanese @param minLen 文字列用バッファの長さ
+     */
+    virtual void AllocStringBuffer(u16 minLen); // at 0x64
+    /**
+     * @~english @brief Deallocates the textbox's string buffer.
+     * @~japanese @brief テキストボックスの文字列用バッファを解放する。
+     */
+    virtual void FreeStringBuffer(); // at 0x68
     u16 GetStringBufferLength() const;
 
     virtual u16 SetString(const wchar_t* pStr, u16 pos = 0);      // at 0x6C
@@ -142,10 +175,18 @@ public:
         detail::SetVerticalPosition(&mTextPosition, value);
     }
 
+    u8 GetTextAlignment() const {
+        return mBits.textAlignment;
+    }
+
     f32 GetTextMagH() const;
     f32 GetTextMagV() const;
 
     u32 MakeDrawFlag() const;
+
+protected:
+    f32 GetTextAlignMag() const;
+    virtual void LoadMtx(const DrawInfo& drawInfo);
 
 protected:
     wchar_t* mTextBuf;                    // at 0xD4
@@ -163,10 +204,13 @@ protected:
 
     struct {
         u8 bAllocFont : 1;
+        u8 textAlignment : 2;
     } mBits; // at 0xFD
 
 private:
     void Init(u16 len);
+
+    u16 SetStringImpl(const wchar_t* str, u16 dstIdx, u32 strLen);
 };
 
 } // namespace lyt

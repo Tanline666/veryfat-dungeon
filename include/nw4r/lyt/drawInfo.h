@@ -8,9 +8,21 @@
 namespace nw4r {
 namespace lyt {
 
+/**
+ * @~english @brief Class for storing rendering information.
+ * @~japanese @brief 描画情報を格納するためのクラス。
+ */
 class DrawInfo {
 public:
+    /**
+     * @~english @brief Constructor
+     * @~japanese @brief コンストラクタ
+     */
     DrawInfo();
+    /**
+     * @~english @brief Destructor
+     * @~japanese @brief デストラクタ
+     */
     virtual ~DrawInfo(); // at 0x8
 
     bool IsYAxisUp() const {
@@ -20,8 +32,15 @@ public:
     const math::MTX34& GetViewMtx() const {
         return mViewMtx;
     }
-    void SetViewMtx(const math::MTX34& rViewMtx) {
-        mViewMtx = rViewMtx;
+    /**
+     * @~english @brief Sets the viewing matrix.
+     * @~japanese @brief ビューイング行列を設定する。
+     *
+     * @~english @param mtx Reference to constant 3x4 matrix
+     * @~japanese @param mtx 定数の行列への参照
+     */
+    void SetViewMtx(const math::MTX34& mtx) {
+        mViewMtx = mtx;
     }
 
     const ut::Rect& GetViewRect() const {

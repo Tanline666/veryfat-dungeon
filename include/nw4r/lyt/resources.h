@@ -6,6 +6,8 @@
 
 namespace nw4r {
 namespace lyt {
+class ResourceAccessor;
+
 namespace res {
 
 /******************************************************************************

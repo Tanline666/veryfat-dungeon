@@ -13,7 +13,7 @@ public:
     virtual ~ResourceAccessor(); // at 0x8
 
     virtual void* GetResource(u32 type, const char* pName,
-                              u32* pSize) = 0; // at 0xC
+                              u32* pSize = NULL) = 0; // at 0xC
 
     virtual ut::Font* GetFont(const char* pName); // at 0x10
 };

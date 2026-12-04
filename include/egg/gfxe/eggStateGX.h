@@ -71,11 +71,11 @@ public:
                                f32 near, f32 far);
 
     static void GXSetScissor_(u32 s0, u32 s1, u32 s2, u32 s3);
-    static void GXSetScissorBoxOffset_(int b0, int b1);
+    static void GXSetScissorBoxOffset_(s32 b0, s32 b1);
 
-    static void GXSetColorUpdate_(bool enable);
-    static void GXSetAlphaUpdate_(bool enable);
-    static void GXSetDither_(bool enable);
+    static bool GXSetColorUpdate_(bool enable);
+    static bool GXSetAlphaUpdate_(bool enable);
+    static bool GXSetDither_(bool enable);
 
     static void setPixelFormatGX(GXPixelFmt pixFormat, GXZFmt16 zFmt16);
 

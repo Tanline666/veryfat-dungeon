@@ -35,11 +35,11 @@ void GXInitTexObjWrapMode(GXTexObj* obj, GXTexWrapMode wrap_s,
 void GXInitTexObjFilter(GXTexObj* obj, GXTexFilter min_filt,
                         GXTexFilter mag_filt);
 
-void GXGetTexObjAll(GXTexObj* obj, void* image_ptr, u16* width, u16* height,
-                    GXTexFmt* format, GXTexWrapMode* wrap_s,
+void GXGetTexObjAll(const GXTexObj* obj, void* image_ptr, u16* width,
+                    u16* height, GXTexFmt* format, GXTexWrapMode* wrap_s,
                     GXTexWrapMode* wrap_t, GXBool* mipmap);
 
-void GXGetTexObjLODAll(GXTexObj* obj, GXTexFilter* min_filt,
+void GXGetTexObjLODAll(const GXTexObj* obj, GXTexFilter* min_filt,
                        GXTexFilter* mag_filt, f32* minLod, f32* maxLod,
                        f32* lodBias, GXBool* biasClampEnable,
                        GXBool* edgeLodEnable, GXAnisotropy* anisotropy);

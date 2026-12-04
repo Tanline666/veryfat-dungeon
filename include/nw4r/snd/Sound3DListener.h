@@ -8,40 +8,79 @@
 namespace nw4r {
 namespace snd {
 
+/**
+ * @~english @brief Class for representing a listening point (listener) within a
+ * 3D space.
+ * @~japanese @brief
+ * 3D空間内でのリスニングポイント（リスナー）を表現するためのクラス。
+ */
 class Sound3DListener {
 public:
+    /**
+     * @~english @brief Constructor
+     * @~japanese @brief コンストラクタ
+     */
     Sound3DListener();
 
+    /**
+     * @~english @brief Gets the listener matrix.
+     * @~japanese @brief リスナー行列を取得する。
+     *
+     * @~english @return Listener matrix
+     * @~japanese @return リスナー行列
+     */
     const math::MTX34& GetMatrix() const {
         return mMtx;
     }
-    void SetMatrix(const math::MTX34& rMtx) {
-        mMtx = rMtx;
+    /**
+     * @~english @brief Sets the listener matrix.
+     * @~japanese @brief リスナー行列を設定する。
+     *
+     * @~english @param mtx Reference to constant matrix
+     * @~japanese @param mtx 定数の行列への参照
+     */
+    void SetMatrix(const math::MTX34& mtx);
+
+    const math::VEC3& GetPosition() const {
+        return mPosition;
     }
 
+    /**
+     * @~english @brief Gets a listener's interior size.
+     * @~japanese @brief リスナーのインテリアサイズを取得する。
+     *
+     * @~english @return Interior size
+     * @~japanese @return インテリアサイズ
+     */
     f32 GetInteriorSize() const {
         return mInteriorSize;
     }
-    void SetInteriorSize(f32 size) {
-        mInteriorSize = size;
-    }
+    /**
+     * @~english @brief Sets a listener's interior size.
+     * @~japanese @brief リスナーのインテリアサイズを設定する。
+     * @~english @details The interior size is the area around the listener
+     * where the pan and surround pan differ from each other between the centre
+     * and the edge (radius).
+     * @~japanese @details
+     * インテリアサイズは、リスナーをめぐって、中心と辺（半径）に対するパンとサラウンドパンが違うという面積。
+     *
+     * @~english @param size New interior size
+     * @~japanese @param size 新しいインテリアサイズ
+     */
+    void SetInteriorSize(f32 size);
 
     f32 GetMaxVolumeDistance() const {
         return mMaxVolumeDistance;
     }
-    void SetMaxVolumeDistance(f32 distance) {
-        mMaxVolumeDistance = distance;
-    }
+    void SetMaxVolumeDistance(f32 distance);
 
     f32 GetUnitDistance() const {
         return mUnitDistance;
     }
-    void SetUnitDistance(f32 distance) {
-        mUnitDistance = distance;
-    }
+    void SetUnitDistance(f32 distance);
 
 private:
-    void CalcPositionFromMatrix(const math::MTX34& rMtx, math::VEC3* pPos);
+    void CalcPositionFromMatrix(const math::MTX34& mtx, math::VEC3* pos);
 
     math::MTX34 mMtx;           // at 0x0
     math::VEC3 mPosition;       // at 0x30

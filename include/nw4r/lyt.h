@@ -17,6 +17,7 @@
 #include <nw4r/lyt/texMap.h>
 #include <nw4r/lyt/textBox.h>
 #include <nw4r/lyt/types.h>
+#include <nw4r/lyt/util.h>
 #include <nw4r/lyt/window.h>
 
 #endif

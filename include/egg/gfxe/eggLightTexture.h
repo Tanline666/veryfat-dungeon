@@ -24,6 +24,7 @@ public:
     virtual u8 GetVersion() const;             // at 0x18
 
     void draw();
+    void draw(int);
     void capture(const GXColor&, bool);
 
     const char* getName() const {

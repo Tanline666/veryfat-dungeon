@@ -298,6 +298,32 @@ void AnimateIndTexSRT(Material* pMaterial, const res::AnimationInfo* pAnimInfo,
     }
 }
 
+inline bool IsBindAnimation(Pane* pPane, AnimTransform* pAnimTrans) {
+#if defined(PRODUCT)
+#pragma unused(pPane, pAnimTrans)
+#else
+    if (pPane->FindAnimationLinkSelf(pAnimTrans)) {
+        NW4R_WARNING(FALSE, 371, "already bind animation.");
+        return TRUE;
+    }
+#endif
+
+    return FALSE;
+}
+
+inline bool IsBindAnimation(Material* pMaterial, AnimTransform* pAnimTrans) {
+#if defined(PRODUCT)
+#pragma unused(pMaterial, pAnimTrans)
+#else
+    if (pMaterial->FindAnimationLink(pAnimTrans)) {
+        NW4R_WARNING(FALSE, 396, "already bind animation.");
+        return TRUE;
+    }
+#endif
+
+    return FALSE;
+}
+
 } // namespace
 
 namespace nw4r {
@@ -376,50 +402,82 @@ void AnimTransformBasic::SetResource(const res::AnimationBlock* pBlock,
     }
 }
 
-void AnimTransformBasic::Bind(Pane* pPane, bool recursive) {
+void AnimTransformBasic::Bind(Pane* pPane, bool bRecursive, bool bDisable) {
+    AnimationLink* pCrAnimLink = NULL;
+
     const u32* const pContentOffsetTbl =
         detail::ConvertOffsToPtr<u32>(mpRes, mpRes->animContOffsetsOffset);
 
     for (u16 i = 0; i < mpRes->animContNum; i++) {
-        const res::AnimationContent& rContent =
+        const res::AnimationContent& animCont =
             *detail::ConvertOffsToPtr<res::AnimationContent>(
                 mpRes, pContentOffsetTbl[i]);
 
-        if (rContent.type == res::AnimationContent::ANIMTYPE_PANE) {
-            Pane* pResult = pPane->FindPaneByName(rContent.name, recursive);
-
-            if (pResult != NULL) {
-                mAnimLinkAry[i].SetAnimTransform(this, i);
-                pResult->AddAnimationLink(&mAnimLinkAry[i]);
+        if (animCont.type == res::AnimationContent::ANIMTYPE_PANE) {
+            if (Pane* const pFindPane =
+                    pPane->FindPaneByName(animCont.name, bRecursive)) {
+                if (!IsBindAnimation(pFindPane, this)) {
+                    pCrAnimLink = Bind(pFindPane, pCrAnimLink, i, bDisable);
+                    if (!pCrAnimLink) {
+                        break;
+                    }
+                }
             }
         } else /* res::AnimationContent::ANIMTYPE_MATERIAL */ {
-            Material* pResult =
-                pPane->FindMaterialByName(rContent.name, recursive);
-
-            if (pResult != NULL) {
-                mAnimLinkAry[i].SetAnimTransform(this, i);
-                pResult->AddAnimationLink(&mAnimLinkAry[i]);
+            if (Material* const pFindMat =
+                    pPane->FindMaterialByName(animCont.name, bRecursive)) {
+                if (!IsBindAnimation(pFindMat, this)) {
+                    pCrAnimLink = Bind(pFindMat, pCrAnimLink, i, bDisable);
+                    if (!pCrAnimLink) {
+                        break;
+                    }
+                }
             }
         }
     }
 }
 
-void AnimTransformBasic::Bind(Material* pMaterial) {
-    const u32* const pContentOffsetTbl =
+void AnimTransformBasic::Bind(Material* pMaterial, bool bDisable) {
+    AnimationLink* pCrAnimLink = 0;
+
+    const u32* const animContOffsets =
         detail::ConvertOffsToPtr<u32>(mpRes, mpRes->animContOffsetsOffset);
 
-    for (u16 i = 0; i < mpRes->animContNum; i++) {
-        const res::AnimationContent& rContent =
+    for (u16 i = 0; i < mpRes->animContNum; ++i) {
+
+        const res::AnimationContent& animCont =
             *detail::ConvertOffsToPtr<res::AnimationContent>(
-                mpRes, pContentOffsetTbl[i]);
+                mpRes, animContOffsets[i]);
 
-        if (rContent.type == res::AnimationContent::ANIMTYPE_MATERIAL &&
-            detail::EqualsMaterialName(pMaterial->GetName(), rContent.name)) {
+        if (animCont.type == res::AnimationContent::ANIMTYPE_MATERIAL) {
+            if (detail::EqualsMaterialName(pMaterial->GetName(),
+                                           animCont.name)) {
 
-            mAnimLinkAry[i].SetAnimTransform(this, i);
-            pMaterial->AddAnimationLink(&mAnimLinkAry[i]);
+                if (!IsBindAnimation(pMaterial, this)) {
+
+                    pCrAnimLink = Bind(pMaterial, pCrAnimLink, i, bDisable);
+                    if (!pCrAnimLink) {
+                        break;
+                    }
+                }
+            }
         }
     }
+}
+
+template <typename T>
+AnimationLink* AnimTransformBasic::Bind(T* pTarget, AnimationLink* pAnimLink,
+                                        u16 idx, bool bDisable) {
+    pAnimLink = FindUnbindLink(pAnimLink);
+    if (!pAnimLink) {
+        NW4R_WARNING(FALSE, 593, "all AnimationLink used.");
+        return NULL;
+    }
+
+    pAnimLink->Set(this, idx, bDisable);
+    pTarget->AddAnimationLink(pAnimLink);
+
+    return ++pAnimLink;
 }
 
 void AnimTransformBasic::Animate(u32 idx, Pane* pPane) {
@@ -505,6 +563,22 @@ void AnimTransformBasic::Animate(u32 idx, Material* pMaterial) {
         }
         }
     }
+}
+
+AnimationLink* AnimTransformBasic::FindUnbindLink(AnimationLink* pLink) const {
+    if (pLink == 0) {
+        pLink = mAnimLinkAry;
+    }
+
+    while (pLink < mAnimLinkAry + mAnimLinkNum) {
+        if (pLink->GetAnimTransform() == 0) {
+            return pLink;
+        }
+
+        ++pLink;
+    }
+
+    return 0;
 }
 
 /******************************************************************************

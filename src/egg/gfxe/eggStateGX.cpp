@@ -167,20 +167,20 @@ void StateGX::resetTev() {
     for (u32 i = 0; i < GX_MAX_TEVSTAGE; i++) {
         GXSetTevDirect(static_cast<GXTevStageID>(i));
 
-        GXSetTevColorIn(static_cast<GXTevStageID>(i), GX_CC_RASC, GX_CC_ZERO,
+        GXSetTevOrder(static_cast<GXTevStageID>(i), GX_TEXCOORD_NULL,
+                      GX_TEXMAP_NULL, GX_COLOR_NULL);
+
+        GXSetTevColorIn(static_cast<GXTevStageID>(i), GX_CC_ZERO, GX_CC_ZERO,
                         GX_CC_ZERO, GX_CC_ZERO);
 
         GXSetTevColorOp(static_cast<GXTevStageID>(i), GX_TEV_ADD, GX_TB_ZERO,
                         GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
 
-        GXSetTevAlphaIn(static_cast<GXTevStageID>(i), GX_CA_RASA, GX_CA_ZERO,
+        GXSetTevAlphaIn(static_cast<GXTevStageID>(i), GX_CA_ZERO, GX_CA_ZERO,
                         GX_CA_ZERO, GX_CA_ZERO);
 
         GXSetTevAlphaOp(static_cast<GXTevStageID>(i), GX_TEV_ADD, GX_TB_ZERO,
                         GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-
-        GXSetTevOrder(static_cast<GXTevStageID>(i), GX_TEXCOORD_NULL,
-                      GX_TEXMAP_NULL, GX_COLOR_NULL);
 
         GXSetTevSwapMode(static_cast<GXTevStageID>(i), GX_TEV_SWAP0,
                          GX_TEV_SWAP0);
@@ -218,6 +218,16 @@ void StateGX::resetPE() {
     GXSetDstAlpha(GX_FALSE, 0);
 }
 
+void StateGX::setPixelFormatGX(GXPixelFmt pixFormat, GXZFmt16 zFmt16) {
+    if (pixFormat != s_pixFormatCurrent || zFmt16 != s_zFmt16Current) {
+        GXSetPixelFmt(pixFormat, zFmt16);
+        GXSetColorUpdate(s_cacheGX.colorUpdate);
+        GXSetAlphaUpdate(s_cacheGX.alphaUpdate);
+        s_pixFormatCurrent = pixFormat;
+        s_zFmt16Current = zFmt16;
+    }
+}
+
 void StateGX::resetGXCache() {
     s_cacheGX.flags = 0;
 
@@ -226,206 +236,56 @@ void StateGX::resetGXCache() {
     GXSetDither_(GX_TRUE);
 }
 
+bool StateGX::GXSetColorUpdate_(bool enable) {
+    bool oldUpdate = s_cacheGX.colorUpdate;
+    GXSetColorUpdate(enable);
+    s_cacheGX.colorUpdate = enable;
+
+    return oldUpdate;
+}
+
+bool StateGX::GXSetAlphaUpdate_(bool enable) {
+    bool oldUpdate = s_cacheGX.alphaUpdate;
+    GXSetAlphaUpdate(enable);
+    s_cacheGX.alphaUpdate = enable;
+
+    return oldUpdate;
+}
+
+bool StateGX::GXSetDither_(bool enable) {
+    bool oldDither = s_cacheGX.dither;
+    GXSetDither(enable);
+    s_cacheGX.dither = enable;
+
+    return oldDither;
+}
+
 void StateGX::GXSetProjection_(Mtx44 mtx, GXProjectionType type) {
-    switch (type) {
-    case GX_PERSPECTIVE: {
-        // clang-format off
-        f32 proj[GX_PROJECTION_SZ] = {
-            static_cast<f32>(GX_PERSPECTIVE),
-            0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-        };
-        // clang-format on
-
-        proj[GX_PROJECTION_A] = mtx[0][0];
-        proj[GX_PROJECTION_B] = mtx[0][2];
-        proj[GX_PROJECTION_C] = mtx[1][1];
-        proj[GX_PROJECTION_D] = mtx[1][2];
-        proj[GX_PROJECTION_E] = mtx[2][2];
-        proj[GX_PROJECTION_F] = mtx[2][3];
-
-        GXSetProjectionv_(proj);
-        break;
-    }
-
-    case GX_ORTHOGRAPHIC: {
-        // clang-format off
-        f32 proj[GX_PROJECTION_SZ] = {
-            static_cast<f32>(GX_ORTHOGRAPHIC),
-            0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-        };
-        // clang-format on
-
-        proj[GX_PROJECTION_A] = mtx[0][0];
-        proj[GX_PROJECTION_B] = mtx[0][3];
-        proj[GX_PROJECTION_C] = mtx[1][1];
-        proj[GX_PROJECTION_D] = mtx[1][3];
-        proj[GX_PROJECTION_E] = mtx[2][2];
-        proj[GX_PROJECTION_F] = mtx[2][3];
-
-        GXSetProjectionv_(proj);
-        break;
-    }
-
-    default: {
-#line 288
-        EGG_ASSERT(0);
-    }
-    }
+    GXSetProjection(mtx, type);
+    s_flag |= cCacheFlag_ProjectionV;
 }
 
 void StateGX::GXSetProjectionv_(const f32 pProj[GX_VIEWPORT_SZ]) {
-    f32 old[GX_PROJECTION_SZ];
-    GXGetProjectionv(old);
-
-    if (s_cacheGX.flags & cCacheFlag_ProjectionV) {
-        if (pProj[GX_PROJECTION_TP] == old[GX_PROJECTION_TP] && //
-            pProj[GX_PROJECTION_A] == old[GX_PROJECTION_A] &&   //
-            pProj[GX_PROJECTION_B] == old[GX_PROJECTION_B] &&   //
-            pProj[GX_PROJECTION_C] == old[GX_PROJECTION_C] &&   //
-            pProj[GX_PROJECTION_D] == old[GX_PROJECTION_D] &&   //
-            pProj[GX_PROJECTION_E] == old[GX_PROJECTION_E] &&   //
-            pProj[GX_PROJECTION_F] == old[GX_PROJECTION_F]) {
-
-            return;
-        }
-    }
-
     GXSetProjectionv(pProj);
-
-    if (s_flag & cFlag_EnableCache) {
-        s_cacheGX.flags |= cCacheFlag_ProjectionV;
-    }
+    s_flag |= cCacheFlag_ProjectionV;
 }
 
 void StateGX::GXSetViewport_(f32 left, f32 top, f32 width, f32 height, f32 near,
                              f32 far) {
-    f32 old[GX_VIEWPORT_SZ];
-    GXGetViewportv(old);
-
-    if (s_cacheGX.flags & cCacheFlag_Viewport) {
-        if (left == old[GX_VIEWPORT_L] &&   //
-            top == old[GX_VIEWPORT_T] &&    //
-            width == old[GX_VIEWPORT_W] &&  //
-            height == old[GX_VIEWPORT_H] && //
-            near == old[GX_VIEWPORT_N] &&   //
-            far == old[GX_VIEWPORT_F]) {
-
-            return;
-        }
-    }
-
     GXSetViewport(left, top, width, height, near, far);
-
-    if (s_flag & cFlag_EnableCache) {
-        s_cacheGX.flags |= cCacheFlag_Viewport;
-    }
+    s_flag |= cCacheFlag_Viewport;
 }
 
 void StateGX::GXSetScissor_(u32 s0, u32 s1, u32 s2, u32 s3) {
-#line 385
-    EGG_ASSERT(s0 < 2048);
-    EGG_ASSERT(s1 < 2048);
-    EGG_ASSERT(s2 < 2048);
-    EGG_ASSERT(s3 < 2048);
-
-    u32 height, width, top, left;
-    GXGetScissor(&left, &top, &width, &height);
-
-    if (s_cacheGX.flags & cCacheFlag_Scissor) {
-        if (s0 == left && s1 == top && s2 == width && s3 == height) {
-            return;
-        }
-    }
-
     GXSetScissor(s0, s1, s2, s3);
-
-    if (s_flag & cFlag_EnableCache) {
-        s_cacheGX.flags |= cCacheFlag_Scissor;
-    }
+    s_flag |= cCacheFlag_Scissor;
 }
 
-void StateGX::GXSetScissorBoxOffset_(int b0, int b1) {
-#line 422
-    EGG_ASSERT(b0 % 2 == 0);
-    EGG_ASSERT(b1 % 2 == 0);
-
-    if (s_cacheGX.flags & cCacheFlag_ScissorBox) {
-        if (b0 == s_cacheGX.scissorX && b1 == s_cacheGX.scissorY) {
-            return;
-        }
-    }
-
+void StateGX::GXSetScissorBoxOffset_(s32 b0, s32 b1) {
     GXSetScissorBoxOffset(b0, b1);
-
-    s_cacheGX.scissorX = b0;
-    s_cacheGX.scissorY = b1;
-
     if (s_flag & cFlag_EnableCache) {
         s_cacheGX.flags |= cCacheFlag_ScissorBox;
     }
-}
-
-void StateGX::GXSetColorUpdate_(bool enable) {
-    if (s_cacheGX.flags & cCacheFlag_ColorUpdate) {
-        if (enable == s_cacheGX.colorUpdate) {
-            return;
-        }
-    }
-
-    GXSetColorUpdate(enable);
-
-    s_cacheGX.colorUpdate = enable;
-
-    if (s_flag & cFlag_EnableCache) {
-        s_cacheGX.flags |= cCacheFlag_ColorUpdate;
-    }
-}
-
-void StateGX::GXSetAlphaUpdate_(bool enable) {
-    if (s_cacheGX.flags & cCacheFlag_AlphaUpdate) {
-        if (enable == s_cacheGX.alphaUpdate) {
-            return;
-        }
-    }
-
-    GXSetAlphaUpdate(enable);
-
-    s_cacheGX.alphaUpdate = enable;
-
-    if (s_flag & cFlag_EnableCache) {
-        s_cacheGX.flags |= cCacheFlag_AlphaUpdate;
-    }
-}
-
-void StateGX::GXSetDither_(bool enable) {
-    if (s_cacheGX.flags & cCacheFlag_Dither) {
-        if (enable == s_cacheGX.dither) {
-            return;
-        }
-    }
-
-    GXSetDither(enable);
-
-    s_cacheGX.dither = enable;
-
-    if (s_flag & cFlag_EnableCache) {
-        s_cacheGX.flags |= cCacheFlag_Dither;
-    }
-}
-
-void StateGX::setPixelFormatGX(GXPixelFmt pixFormat, GXZFmt16 zFmt16) {
-    if ((s_flag & cFlag_EnableCache) &&
-            (s_pixFormatCurrent != pixFormat || s_zFmt16Current != zFmt16) ||
-        // Always set if cache is disabled!
-        !(s_flag & cFlag_EnableCache)) {
-
-        GXSetPixelFmt(pixFormat, zFmt16);
-        GXSetColorUpdate(s_cacheGX.colorUpdate);
-        GXSetAlphaUpdate(s_cacheGX.alphaUpdate);
-    }
-
-    s_pixFormatCurrent = pixFormat;
-    s_zFmt16Current = zFmt16;
 }
 
 } // namespace EGG

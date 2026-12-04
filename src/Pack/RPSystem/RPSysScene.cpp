@@ -23,8 +23,8 @@ bool RPSysScene::isSceneBlank() const {
     return RP_GET_INSTANCE(RPSysSceneMgr)->isBlank();
 }
 
-bool RPSysScene::isFading() const {
-    return RP_GET_INSTANCE(RPSysSceneMgr)->isFading();
+bool RPSysScene::isSceneFade() const {
+    return RP_GET_INSTANCE(RPSysSceneMgr)->isFade();
 }
 
 /**

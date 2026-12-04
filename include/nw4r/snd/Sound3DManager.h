@@ -13,6 +13,7 @@ namespace nw4r {
 namespace snd {
 
 // Forward declarations
+class Sound3DEngine;
 class Sound3DManager;
 class SoundHandle;
 struct SoundParam;
@@ -20,7 +21,7 @@ struct SoundParam;
 struct Sound3DParam {
     math::VEC3 position; // at 0x0
     math::VEC3 velocity; // at 0xC
-    u32 ctrl;            // at 0x18
+    u32 ctrlFlag;        // at 0x18
     u8 decayCurve;       // at 0x1C
     u8 decayRatio;       // at 0x1D
     u8 dopplerFactor;    // at 0x1E
@@ -69,6 +70,8 @@ public:
         return mListenerList;
     }
 
+    void SetEngine(Sound3DEngine* engine);
+
     int GetMaxPriorityReduction() const {
         return mMaxPriorityReduction;
     }
@@ -91,14 +94,14 @@ private:
                                        const detail::BasicSound* pSound);
 
 private:
-    detail::InstancePool<Sound3DParam> mParamPool; // at 0x8
-    Sound3DListenerList mListenerList;             // at 0xC
-    detail::Sound3DEngineInterface* mpEngine;      // at 0x18
+    detail::InstancePool<Sound3DParam> mParamPool;  // at 0x8
+    Sound3DListenerList mListenerList;              // at 0xC
+    detail::Sound3DEngineInterface* mSound3DEngine; // at 0x18
 
     s32 mMaxPriorityReduction; // at 0x1C
     f32 mPanRange;             // at 0x20
     f32 mSonicVelocity;        // at 0x24
-    f32 mBiquadFilterType;     // at 0x28
+    s32 mBiquadFilterType;     // at 0x28
 };
 
 } // namespace snd

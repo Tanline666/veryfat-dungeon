@@ -31,7 +31,7 @@ Sound3DActor::SetupSound(SoundHandle* pHandle, u32 id,
             mSoundArchivePlayer->GetSoundArchive();
         SoundArchive::Sound3DParam p;
         if (soundArchive.detail_ReadSound3DParam(id, &p)) {
-            param.ctrl = p.flags;
+            param.ctrlFlag = p.flags;
             param.decayRatio = p.decayRatio;
             param.dopplerFactor = p.dopplerFactor;
 

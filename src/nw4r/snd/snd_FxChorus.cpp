@@ -4,6 +4,17 @@
 namespace nw4r {
 namespace snd {
 
+const f32 FxChorus::DELAY_TIME_MIN = 0.1f;
+const f32 FxChorus::DELAY_TIME_MAX = 50.0f;
+const f32 FxChorus::DEPTH_MIN = 0.0f;
+const f32 FxChorus::DEPTH_MAX = 1.0f;
+const f32 FxChorus::RATE_MIN = 0.1f;
+const f32 FxChorus::RATE_MAX = 2.0f;
+const f32 FxChorus::FEEDBACK_MIN = 0.0f;
+const f32 FxChorus::FEEDBACK_MAX = 0.99f;
+const f32 FxChorus::OUT_GAIN_MIN = 0.0f;
+const f32 FxChorus::OUT_GAIN_MAX = 1.0f;
+
 FxChorus::FxChorus() : FxBase(), mActive(FALSE) {
     const ChorusParam param;
     SetParam(param);
@@ -59,14 +70,20 @@ void FxChorus::Shutdown() {
 }
 
 bool FxChorus::SetParam(const ChorusParam& param) {
-    DECOMP_I_BOMB;
+    NW4R_FMINMAX_ASSERT(param.delayTime, DELAY_TIME_MIN, DELAY_TIME_MAX, 177);
+    NW4R_FMINMAX_ASSERT(param.depth, DEPTH_MIN, DEPTH_MAX, 178);
+    NW4R_FMINMAX_ASSERT(param.rate, RATE_MIN, RATE_MAX, 179);
+    NW4R_FMINMAX_ASSERT(param.feedback, FEEDBACK_MIN, FEEDBACK_MAX, 180);
+    NW4R_FMINMAX_ASSERT(param.outGain, OUT_GAIN_MIN, OUT_GAIN_MAX, 181);
+
     mParam = param;
 
-    mAxfxParam.delayTime = ut::Clamp(param.delayTime, 0.1f, 50.0f);
-    mAxfxParam.depth = ut::Clamp(param.depth, 0.0f, 1.0f);
-    mAxfxParam.rate = ut::Clamp(param.rate, 0.1f, 2.0f);
-    mAxfxParam.feedback = ut::Clamp(param.feedback, 0.0f, 0.99f);
-    mAxfxParam.outGain = ut::Clamp(param.outGain, 0.0f, 1.0f);
+    mAxfxParam.delayTime =
+        ut::Clamp(param.delayTime, DELAY_TIME_MIN, DELAY_TIME_MAX);
+    mAxfxParam.depth = ut::Clamp(param.depth, DEPTH_MIN, DEPTH_MAX);
+    mAxfxParam.rate = ut::Clamp(param.rate, RATE_MIN, RATE_MAX);
+    mAxfxParam.feedback = ut::Clamp(param.feedback, FEEDBACK_MIN, FEEDBACK_MAX);
+    mAxfxParam.outGain = ut::Clamp(param.outGain, OUT_GAIN_MIN, OUT_GAIN_MAX);
 
     mAxfxParam.busIn = NULL;
     mAxfxParam.busOut = NULL;
@@ -76,7 +93,8 @@ bool FxChorus::SetParam(const ChorusParam& param) {
         return TRUE;
     }
 
-    if (GetRequiredMemSize() > mImpl.GetHeapTotalSize()) {
+    u32 requiredSize = GetRequiredMemSize();
+    if (requiredSize > mImpl.GetHeapTotalSize()) {
         return FALSE;
     }
 

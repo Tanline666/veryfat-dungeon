@@ -140,6 +140,14 @@ bool Assertion_SetAutoWarning(bool enable);
                    exp, min, max)
 #endif
 
+#ifndef NW4R_FMINMAX_ASSERT
+#define NW4R_FMINMAX_ASSERT(exp, min, max, line)                               \
+    NW4R_ASSERTMSG((exp) >= (min) && (exp) <= (max), line,                     \
+                   #exp " is out of bounds(%f)\n%f <= " #exp                   \
+                        " <= %f not satisfied.",                               \
+                   exp, min, max)
+#endif
+
 #ifndef NW4R_INTERNAL_ERROR
 #define NW4R_INTERNAL_ERROR(line, ...)                                         \
     NW4R_ASSERTMSG(FALSE, line, "NW4R Internal error\n" __VA_ARGS__)

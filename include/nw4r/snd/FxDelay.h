@@ -9,14 +9,35 @@
 
 namespace nw4r {
 namespace snd {
+namespace detail {
+struct FxDelayParam {
+    f32 delay;    // at 0x0
+    f32 feedback; // at 0x4
+    f32 outGain;  // at 0x8
+    f32 maxDelay;
+    f32 lpf;
+
+    FxDelayParam()
+        : delay(160.0f),
+          feedback(0.4f),
+          outGain(1.0f),
+          maxDelay(160.0f),
+          lpf(1.0f) {}
+};
+} // namespace detail
 
 class FxDelay : public FxBase {
 public:
-    struct DelayParam {
-        f32 delay;    // at 0x0
-        f32 feedback; // at 0x4
-        f32 outGain;  // at 0x8
-    };
+    typedef detail::FxDelayParam DelayParam;
+
+    static const float MAX_DELAY_MIN;
+    static const float DELAY_MIN;
+    static const float FEEDBACK_MIN;
+    static const float FEEDBACK_MAX;
+    static const float LPF_MIN;
+    static const float LPF_MAX;
+    static const float OUT_GAIN_MIN;
+    static const float OUT_GAIN_MAX;
 
 public:
     FxDelay();
@@ -40,9 +61,10 @@ public:
     bool SetParam(const DelayParam& rParam);
 
 private:
-    detail::AxfxImpl mImpl; // at 0xC
-    DelayParam mParam;      // at 0x18
-    AXFX_DELAY mAxfxParam;  // at 0x24
+    bool mActive;
+    detail::AxfxImpl mImpl;    // at 0xC
+    DelayParam mParam;         // at 0x18
+    AXFX_DELAY_EXP mAxfxParam; // at 0x24
 };
 
 } // namespace snd

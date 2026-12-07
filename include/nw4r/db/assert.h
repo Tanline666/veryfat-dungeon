@@ -89,11 +89,11 @@ void Assertion_SetWarningTime(u32 tick);
 bool Assertion_SetAutoWarning(bool enable);
 
 #ifndef NW4R_ASSERTMSG
-#if defined(PRODUCT)
+#if defined(PRODUCT) && !defined(ENABLE_ASSERT)
 #define NW4R_ASSERTMSG(exp, line, ...) ((void)0)
 #else
 #define NW4R_ASSERTMSG(exp, line, ...)                                         \
-    (void)((exp) || (db::Panic(__FILE__, line, __VA_ARGS__), 0))
+    (void)((exp) || (nw4r::db::Panic(__FILE__, line, __VA_ARGS__), 0))
 #endif
 #endif
 
@@ -188,8 +188,14 @@ bool Assertion_SetAutoWarning(bool enable);
                    exp)
 #endif
 
+#ifndef NW4R_FATAL_ERROR
+#define NW4R_FATAL_ERROR(line, ...)                                            \
+    NW4R_ASSERTMSG(FALSE, line, "NW4R:Fatal Error\n" __VA_ARGS__)
+
+#endif
+
 #ifndef NW4R_WARNING
-#if defined(PRODUCT)
+#if defined(PRODUCT) && !defined(ENABLE_WARNING)
 #define NW4R_WARNING(exp, line, ...) ((void)0)
 #else
 #define NW4R_WARNING(exp, line, ...)                                           \

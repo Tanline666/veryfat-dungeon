@@ -1518,9 +1518,14 @@ keyboard/tiPcKeyboard.cpp:
 	.ctors      start:0x80688D6C end:0x80688D70
 	.rodata     start:0x80694208 end:0x806958C0
 
+keyboard/tiCellPhone.cpp:
+	.text       start:0x8019DD20 end:0x801A2CA8
+	.ctors      start:0x80688D70 end:0x80688D74
+	.data       start:0x80732700 end:0x80732928
+
 keyboard/SKB_UNSPLIT.o:
-	.text       start:0x8019DD18 end:0x801D7914
-	.ctors      start:0x80688D70 end:0x80688DA4
+	.text       start:0x801A2CB0 end:0x801D7914
+	.ctors      start:0x80688D74 end:0x80688DA4
 	.rodata     start:0x806958C0 end:0x80698CB8
 
 Pack/RPKernel/RPSysSystem.cpp:
@@ -1750,6 +1755,12 @@ Pack/RPHealth/RPHealthCapture.cpp:
 	.text       start:0x802EA3F8 end:0x802EBC4C
 	.rodata     start:0x806B5830 end:0x806B5900
 	.data       start:0x80746DB8 end:0x80746E18
+
+Pack/RPHealth/RPHealthSki/RPHealthSkiField.cpp:
+	.text       start:0x8030666C end:0x8030706C
+
+Pack/RPHealth/RPHealthSki/RPHealthSkiFrag.cpp:
+	.text       start:0x8030781C end:0x80308FA8
 
 Pack/RPHealth/RPHealthSki/RPHealthSkiPlayer.cpp:
 	.text       start:0x80308FA8 end:0x8030D348

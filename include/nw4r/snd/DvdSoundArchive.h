@@ -38,7 +38,7 @@ protected:
                                           u32 length) const; // at 0x1C
 public:
     bool Open(s32 entrynum);
-    bool Open(const char* pPath);
+    bool Open(const char* filePath);
 
     void Close();
 

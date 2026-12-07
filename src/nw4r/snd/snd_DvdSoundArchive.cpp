@@ -27,8 +27,8 @@ bool DvdSoundArchive::Open(s32 entrynum) {
     return TRUE;
 }
 
-bool DvdSoundArchive::Open(const char* pPath) {
-    s32 entrynum = DVDConvertPathToEntrynum(pPath);
+bool DvdSoundArchive::Open(const char* filePath) {
+    s32 entrynum = DVDConvertPathToEntrynum(filePath);
     if (entrynum < 0) {
         return FALSE;
     }
@@ -37,15 +37,15 @@ bool DvdSoundArchive::Open(const char* pPath) {
         return FALSE;
     }
 
-    size_t length = std::strlen(pPath);
+    size_t length = std::strlen(filePath);
     for (int i = length - 1; i >= 0; i--) {
-        const char sym = pPath[i];
+        const char sym = filePath[i];
         if (sym == '/' || sym == '\\') {
             char dirBuff[FILE_PATH_MAX];
             if (i >= FILE_PATH_MAX) {
                 return FALSE;
             }
-            std::strncpy(dirBuff, pPath, i);
+            std::strncpy(dirBuff, filePath, i);
             dirBuff[i] = '\0';
             SetExternalFileRoot(dirBuff);
             break;

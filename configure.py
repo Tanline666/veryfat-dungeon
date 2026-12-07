@@ -459,7 +459,13 @@ cflags_hbm = [
 ]
 
 # software keyboard flags
-cflags_key = [*cflags_base, *cflags_pedantic, "-char signed"]  # is this needed?
+cflags_key = [
+    *cflags_base,
+    *cflags_pedantic,
+    "-char signed",
+    "-ipa file",
+    "-DENABLE_ASSERT",
+]
 
 # Unlike ogws, this repo will only target Wii Fit Plus
 cflags_rp = [
@@ -1038,6 +1044,8 @@ config.libs = [
         "cflags": cflags_rp,
         "progress_category": "ski",
         "objects": [
+            Object(NonMatching, "Pack/RPHealth/RPHealthSki/RPHealthSkiField.cpp"),
+            Object(NonMatching, "Pack/RPHealth/RPHealthSki/RPHealthSkiFrag.cpp"),
             Object(NonMatching, "Pack/RPHealth/RPHealthSki/RPHealthSkiPlayer.cpp"),
         ],
     },

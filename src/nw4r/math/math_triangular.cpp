@@ -57,10 +57,9 @@ f32 CosFIdx(f32 fidx) {
     return cos;
 }
 
-//! YAAAAAAAAY RAW ASSEMBLY! I LOVE HAVING TO WRITE IT OUT :D :D :D :D
-//! seriously ibm why... oh well, decomp is easy here I guess (texline)
-//! one must wonder what nintendo programmers were thinking
-void SinCosFIdx(register f32* pSin, register f32* pCos, register f32 fIdx) {
+void SinCosFIdx(register f32* pSin, register f32* pCos, register f32 fidx) {
+    NW4R_FLOAT_ASSERT(fidx, 471);
+
     register u32 idx;
     register f32 absFIdx;
     register f32 r;
@@ -70,8 +69,8 @@ void SinCosFIdx(register f32* pSin, register f32* pCos, register f32 fIdx) {
     const register f32* pTbl =
         reinterpret_cast<const f32*>(&detail::gSinCosTbl[0]);
 
-    asm {
-        fabs absFIdx, fIdx;
+    ASM (
+        fabs absFIdx, fidx;
         psq_st absFIdx, 0(pSin), 1, 3;
         fcmpu cr0, absFIdx, idxMax;
         ble fIdxEnd;
@@ -94,12 +93,12 @@ fIdxEnd:
 
         ps_merge10 r, result, result;
         psq_st r, 0(pCos), 1, 0;
-        fcmpu cr0, fIdx, cZero;
+        fcmpu cr0, fidx, cZero;
         bge sinCosEnd;
         ps_neg result, result;
 sinCosEnd:
         psq_st result, 0(pSin), 1, 0;
-    }
+    )
 }
 
 f32 AtanFIdx(f32 x) {

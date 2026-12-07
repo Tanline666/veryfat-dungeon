@@ -18,6 +18,20 @@ private:
     KBDListener* mpPrevListener;
     KBDListener* mpNextListener;
 };
+
+class HKBManager {
+public:
+    static HKBManager& GetInstance() {
+        return sInstance;
+    }
+
+    void Initialize();
+    void Terminate();
+    void Update();
+
+private:
+    static HKBManager sInstance;
+};
 } // namespace input
 } // namespace textinput
 

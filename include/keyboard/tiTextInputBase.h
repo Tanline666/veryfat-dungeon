@@ -13,7 +13,7 @@ namespace textinput {
 
 enum Destination { DST_JP, DST_US, DST_EU, DST_CN, DST_KR, DST_MAX };
 
-enum Language { JP, US, UK, FR, GE, IT, SP, EN, CN, KR, MAX };
+enum Language { JP, US, UK, FR, GE, IT, SP, EN, CN, KR, LANG_MAX };
 
 class Base {
 public:
@@ -111,6 +111,15 @@ public:
 
     struct ChangeInputMode {
         bool toDirect; //!< at 0x0
+    };
+
+    struct BoolFlag {
+        bool flag;
+    };
+
+    struct ChangePredictMode {
+        u32 predictMode;
+        bool on;
     };
 
     struct ChangeKanaMode {

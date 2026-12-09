@@ -253,10 +253,9 @@ void CpuTexture::fillNormalMapSphere() {
     flush();
 }
 
-void CpuTexture::fillGradationTable(EGradationKind kind, int dir,
-                                    u16 tableStart, u16 tableGoal,
-                                    const GXColor& c1, const GXColor& c2,
-                                    bool wrap, bool setAll) {
+void CpuTexture::fillGradation(EGradationKind kind, int dir, u16 tableStart,
+                               u16 tableGoal, const GXColor& c1,
+                               const GXColor& c2, bool wrap, bool setAll) {
 
 #line 416
     EGG_ASSERT(getBuffer());

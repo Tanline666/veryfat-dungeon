@@ -87,7 +87,7 @@ public:
      * @~japanese @brief このクラスのSingletonインスタンスを取得する。
      */
     static RPSysSystem* instance() {
-        return spInstance;
+        return sRPSysSystem;
     }
 
     /**
@@ -438,8 +438,12 @@ private:
     static u32 sRenderModeWaitStart;
 
     //! Class singleton instance
-    static RPSysSystem* spInstance;
+    static RPSysSystem* sRPSysSystem;
 };
+
+#ifndef RP_SYS_SYSTEM
+#define RP_SYS_SYSTEM RP_GET_INSTANCE(RPSysSystem)
+#endif
 
 //! @}
 

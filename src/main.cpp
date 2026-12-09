@@ -7,6 +7,6 @@ int main(int /* argc */, char** /* argv */) {
 #endif
     RPSysSystem::initialize();
     RPSysSystem::create();
-    RP_GET_INSTANCE(RPSysSystem)->setup();
-    RP_GET_INSTANCE(RPSysSystem)->mainLoop();
+    RP_SYS_SYSTEM->setup();
+    RP_SYS_SYSTEM->mainLoop();
 }

@@ -4,13 +4,29 @@
 namespace nw4r {
 namespace snd {
 
-FxReverbHi::FxReverbHi() {
-    ReverbHiParam param = {0.02f, 3.0f, 0.6f, 0.4f, 0.1f, 1.0f};
+const float FxReverbHi::PRE_DELAY_TIME_MAX_MIN = 0.0f;
+const float FxReverbHi::PRE_DELAY_TIME_MIN = 0.0f;
+const float FxReverbHi::FUSED_TIME_MIN = 0.0f;
+const float FxReverbHi::COLORATION_MIN = 0.0f;
+const float FxReverbHi::COLORATION_MAX = 1.0f;
+const float FxReverbHi::DAMPING_MIN = 0.0f;
+const float FxReverbHi::DAMPING_MAX = 1.0f;
+const float FxReverbHi::CROSSTALK_MIN = 0.0f;
+const float FxReverbHi::CROSSTALK_MAX = 1.0f;
+const float FxReverbHi::EARLY_GAIN_MIN = 0.0f;
+const float FxReverbHi::EARLY_GAIN_MAX = 1.0f;
+const float FxReverbHi::FUSED_GAIN_MIN = 0.0f;
+const float FxReverbHi::FUSED_GAIN_MAX = 1.0f;
+const float FxReverbHi::OUT_GAIN_MIN = 0.0f;
+const float FxReverbHi::OUT_GAIN_MAX = 1.0f;
+
+FxReverbHi::FxReverbHi() : FxBase(), mActive(FALSE) {
+    const ReverbHiParam param;
     SetParam(param);
 }
 
 u32 FxReverbHi::GetRequiredMemSize() {
-    u32 memSize = AXFXReverbHiGetMemSize(&mAxfxParam);
+    u32 memSize = AXFXReverbHiExpGetMemSize(&mAxfxParam);
     return ut::RoundUp(memSize + detail::AxfxImpl::HEAP_SIZE_MIN, 32);
 }
 
@@ -28,71 +44,119 @@ bool FxReverbHi::StartUp() {
         return false;
     }
 
-    AXFXAllocHook allocHook;
-    AXFXFreeHook freeHook;
-    mImpl.HookAlloc(&allocHook, &freeHook);
+    AXFXAllocHook alloc;
+    AXFXFreeHook free;
+    mImpl.HookAlloc(&alloc, &free);
+    BOOL success = AXFXReverbHiExpInit(&mAxfxParam);
 
-    mImpl.mAllocatedSize = 0;
-    BOOL success = AXFXReverbHiInit(&mAxfxParam);
+    u32 allocatedSize = mImpl.RestoreAlloc(alloc, free);
+    u32 rquiredMemSize = GetRequiredMemSize();
+    // clang-format off
+    NW4R_WARNING(
+        ut::RoundUp(sizeof(MEMiHeapHead) + sizeof(MEMiFrmHeapHead) +
+                        allocatedSize + 32, 32) == requiredMemSize,
+        138, "differ between allocated buffer size(%d) and required mem size(%d).",
+        ut::RoundUp(sizeof(MEMiHeapHead) + sizeof(MEMiFrmHeapHead) +
+                        allocatedSize + 32, 32), requiredMemSize);
+    // clang-format on
 
-    mImpl.RestoreAlloc(allocHook, freeHook);
-
-    (void)AXFXReverbHiGetMemSize(&mAxfxParam); // debug leftover
-
+    mActive = TRUE;
     return success;
 }
 
 void FxReverbHi::Shutdown() {
+    if (!mActive) {
+        return;
+    }
+    mActive = FALSE;
+
     AXFXAllocHook allocHook;
     AXFXFreeHook freeHook;
     mImpl.HookAlloc(&allocHook, &freeHook);
 
-    AXFXReverbHiShutdown(&mAxfxParam);
+    AXFXReverbHiExpShutdown(&mAxfxParam);
 
     mImpl.RestoreAlloc(allocHook, freeHook);
 }
 
-bool FxReverbHi::SetParam(const ReverbHiParam& rParam) {
-    mParam = rParam;
+bool FxReverbHi::SetParam(const ReverbHiParam& param) {
+    mParam = param;
 
-    mAxfxParam.preDelay = ut::Clamp(rParam.preDelayTime, 0.0f, 0.1f);
-    mAxfxParam.time = ut::Clamp(rParam.fusedTime, 0.0f, 10.0f);
-    mAxfxParam.coloration = ut::Clamp(rParam.coloration, 0.0f, 1.0f);
-    mAxfxParam.damping = ut::Clamp(rParam.damping, 0.0f, 1.0f);
-    mAxfxParam.crosstalk = ut::Clamp(rParam.crossTalk, 0.0f, 1.0f);
-    mAxfxParam.mix = ut::Clamp(rParam.outGain, 0.0f, 1.0f);
+    f32 preDelayTimeMax =
+        ut::Max(param.preDelayTimeMax, PRE_DELAY_TIME_MAX_MIN);
+    bool needReAlloc = (preDelayTimeMax != mAxfxParam.preDelayTimeMax);
+
+    mAxfxParam.earlyMode = param.earlyMode;
+    mAxfxParam.preDelayTimeMax = preDelayTimeMax;
+    mAxfxParam.preDelayTime = ut::Clamp(param.preDelayTime, PRE_DELAY_TIME_MIN,
+                                        param.preDelayTimeMax);
+    mAxfxParam.fusedMode = param.fusedMode;
+    mAxfxParam.fusedTime = ut::Max(param.fusedTime, FUSED_TIME_MIN);
+    mAxfxParam.coloration =
+        ut::Clamp(param.coloration, COLORATION_MIN, COLORATION_MAX);
+    mAxfxParam.damping = ut::Clamp(param.damping, DAMPING_MIN, DAMPING_MAX);
+    mAxfxParam.crosstalk =
+        ut::Clamp(param.crosstalk, CROSSTALK_MIN, CROSSTALK_MAX);
+    mAxfxParam.earlyGain =
+        ut::Clamp(param.earlyGain, EARLY_GAIN_MIN, EARLY_GAIN_MAX);
+    mAxfxParam.fusedGain =
+        ut::Clamp(param.fusedGain, FUSED_GAIN_MIN, FUSED_GAIN_MAX);
+    mAxfxParam.outGain = ut::Clamp(param.outGain, OUT_GAIN_MIN, OUT_GAIN_MAX);
+
+    mAxfxParam.busIn = NULL;
+    mAxfxParam.busOut = NULL;
+    mAxfxParam.sendGain = 0.0f;
+
+    if (!mActive) {
+        return TRUE;
+    }
 
     u32 memSize = GetRequiredMemSize();
     if (memSize > mImpl.GetHeapTotalSize()) {
-        return false;
+        return FALSE;
     }
 
-    AXFXAllocHook allocHook;
-    AXFXFreeHook freeHook;
-    mImpl.HookAlloc(&allocHook, &freeHook);
+    BOOL result;
+    if (needReAlloc) {
+        AXFXAllocHook allocHook;
+        AXFXFreeHook freeHook;
+        mImpl.HookAlloc(&allocHook, &freeHook);
 
-    BOOL success = AXFXReverbHiSettings(&mAxfxParam);
+        result = AXFXReverbHiExpSettings(&mAxfxParam);
 
-    mImpl.RestoreAlloc(allocHook, freeHook);
+        mImpl.RestoreAlloc(allocHook, freeHook);
+    } else {
+        result = AXFXReverbHiExpSettingsUpdate(&mAxfxParam);
+    }
 
-    return success;
+    return result;
 }
 
-void FxReverbHi::UpdateBuffer(int channels, void** ppBuffer, u32 size,
+void FxReverbHi::UpdateBuffer(int numChannels, void* buffer[], u32 bufferSize,
                               SampleFormat format, f32 sampleRate,
                               OutputMode mode) {
-#pragma unused(channels)
-#pragma unused(size)
+#pragma unused(numChannels)
+#pragma unused(bufferSize)
 #pragma unused(format)
 #pragma unused(sampleRate)
-#pragma unused(mode)
 
-    void* chans[AX_STEREO_MAX];
-    chans[AX_STEREO_L] = ppBuffer[AX_STEREO_L];
-    chans[AX_STEREO_R] = ppBuffer[AX_STEREO_R];
-    chans[AX_STEREO_S] = ppBuffer[AX_STEREO_S];
+    if (!mActive) {
+        return;
+    }
 
-    AXFXReverbHiCallback(chans, &mAxfxParam);
+    if (mode == OUTPUT_MODE_DPL2) {
+        return;
+    }
+
+    NW4R_ASSERT(numChannels >= 3, 262);
+    NW4R_ASSERT(bufferSize == AUX_BUFFER_SIZE, 263);
+    NW4R_ASSERT(format == SAMPLE_FORMAT_PCM_S32, 264);
+
+    AXFX_BUFFERUPDATE axfxbuf = {static_cast<s32*>(buffer[AX_STEREO_L]),
+                                 static_cast<s32*>(buffer[AX_STEREO_R]),
+                                 static_cast<s32*>(buffer[AX_STEREO_S])};
+
+    AXFXReverbHiExpCallback(&axfxbuf, &mAxfxParam);
 }
 
 } // namespace snd

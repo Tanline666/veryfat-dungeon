@@ -8,6 +8,7 @@
 
 typedef struct OSModuleLink OSModuleLink;
 typedef struct OSModuleInfo OSModuleInfo;
+typedef struct OSSectionInfo OSSectionInfo;
 
 struct OSModuleLink {
     OSModuleInfo* pNext; // at 0x0
@@ -22,6 +23,14 @@ struct OSModuleInfo {
     u32 nameOffset;    // at 0x14
     u32 nameSize;      // at 0x18
     u32 version;       // at 0x1C
+};
+
+#define OS_GET_SECTION_INFO(module)                                            \
+    ((OSSectionInfo*)(((OSModuleInfo*)(module))->sectionOffset))
+
+struct OSSectionInfo {
+    u32 offset;
+    u32 size;
 };
 
 #endif

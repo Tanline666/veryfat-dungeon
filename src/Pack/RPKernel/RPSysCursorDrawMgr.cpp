@@ -398,8 +398,7 @@ void RPSysCursorDrawMgr::preUpdate() {
                     mCursorType[i] = ECursorType_Invalid;
                     mCursorPos[i] = OUT_OF_SCREEN_POS;
 
-                    mCursorHideTime[i] +=
-                        RP_GET_INSTANCE(RPSysSystem)->getFrameRate();
+                    mCursorHideTime[i] += RP_SYS_SYSTEM->getFrameRate();
                 }
                 // Process valid cursor
                 else {

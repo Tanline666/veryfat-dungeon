@@ -50,9 +50,9 @@ public:
     u32 getTexBufferSize() const;
 
     void fillNormalMapSphere();
-    void fillGradationTable(EGradationKind kind, int dir, u16 tableStart,
-                            u16 tableGoal, const GXColor& c1, const GXColor& c2,
-                            bool wrap, bool setAll);
+    void fillGradation(EGradationKind kind, int dir, u16 tableStart,
+                       u16 tableGoal, const GXColor& c1, const GXColor& c2,
+                       bool wrap, bool setAll);
 
     void setColor(u16 x, u16 y, GXColor color);
 

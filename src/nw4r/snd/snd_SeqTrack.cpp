@@ -49,14 +49,12 @@ void SeqTrack::InitParam() {
     mParserTrackParam.portaFlag = false;
     mParserTrackParam.damperFlag = false;
 
-    mParserTrackParam.volume = 127;
+    mParserTrackParam.volume.InitValue(127);
+    mParserTrackParam.pan.InitValue(0);
+    mParserTrackParam.surroundPan.InitValue(0);
     mParserTrackParam.volume2 = 127;
-
-    mParserTrackParam.pan = 0;
-    mParserTrackParam.initPan = 0;
-    mParserTrackParam.surroundPan = 0;
-
-    mParserTrackParam.pitchBend = 0;
+    mParserTrackParam.velocityRange = 127;
+    mParserTrackParam.pitchBend.InitValue(0);
 
     mParserTrackParam.attack = 0xFF;
     mParserTrackParam.decay = 0xFF;
@@ -229,7 +227,7 @@ void SeqTrack::UpdateChannelParam() {
     }
 
     f32 volume = 1.0f;
-    f32 parserVolume = mParserTrackParam.volume / 127.0f;
+    f32 parserVolume = mParserTrackParam.volume.GetValue() / 127.0f;
     f32 parserVolume2 = mParserTrackParam.volume2 / 127.0f;
     f32 parserMainVolume = mPlayer->GetParserPlayerParam().volume / 127.0f;
 
@@ -239,22 +237,23 @@ void SeqTrack::UpdateChannelParam() {
     volume *= mExtVolume;
     volume *= mPlayer->GetVolume();
 
-    f32 pitch =
-        (mParserTrackParam.pitchBend / 128.0f) * mParserTrackParam.bendRange;
+    f32 pitch = (mParserTrackParam.pitchBend.GetValue() / 128.0f) *
+                mParserTrackParam.bendRange;
 
     f32 pitchRatio = 1.0f;
     pitchRatio *= mPlayer->GetPitch();
     pitchRatio *= mExtPitch;
 
     f32 pan = 0.0f;
-    pan += ut::Clamp(mParserTrackParam.pan / 63.0f, -1.0f, 1.0f);
+    pan += ut::Clamp(mParserTrackParam.pan.GetValue() / 63.0f, -1.0f, 1.0f);
     pan *= mPanRange;
     pan *= mPlayer->GetPanRange();
     pan += mExtPan;
     pan += mPlayer->GetPan();
 
     f32 surroundPan = 0.0f;
-    surroundPan += ut::Clamp(mParserTrackParam.surroundPan / 63.0f, 0.0f, 2.0f);
+    surroundPan +=
+        ut::Clamp(mParserTrackParam.surroundPan.GetValue() / 63.0f, 0.0f, 2.0f);
     surroundPan += mExtSurroundPan;
     surroundPan += mPlayer->GetSurroundPan();
 

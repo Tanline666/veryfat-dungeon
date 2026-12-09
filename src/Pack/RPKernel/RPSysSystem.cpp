@@ -21,6 +21,9 @@ void RPSysSystem::initialize() {
     void* pMem2Lo = OSGetMEM2ArenaLo();
     void* pMem2Hi = OSGetMEM2ArenaHi();
 
+    RP_ASSERT_LINE_MSG(pMem1Lo != pMem1Hi, 223, "not create arena 1");
+    RP_ASSERT_LINE_MSG(pMem2Lo != pMem2Hi, 223, "not create arena 2");
+
     void* pMem1Arena = OSInitAlloc(pMem1Lo, pMem1Hi, 2);
     void* pMem2Arena = OSInitAlloc(pMem2Lo, pMem2Hi, 2);
 
@@ -69,7 +72,8 @@ void RPSysSystem::initialize() {
 }
 
 void RPSysSystem::create() {
-    spInstance = new (sConfigData.GetSystemHeap()) RPSysSystem;
+    RP_ASSERT_LINE(!sRPSysSystem, 462);
+    sRPSysSystem = new (sConfigData.GetSystemHeap()) RPSysSystem;
 }
 
 void RPSysSystem::setup() {
@@ -312,7 +316,7 @@ void RPSysSystem::setCallBack() {
  * Menu upon a soft reset.
  */
 void RPSysSystem::softResetCallBack() {
-    if (RP_GET_INSTANCE(RPSysSystem)->mPowerFlag) {
+    if (RP_SYS_SYSTEM->mPowerFlag) {
         //! TODO(texline) isErrorOccured is an inline in Wii Fit Plus.
         //! Maybe check the value directly?
         if (RP_GET_INSTANCE(RPSysDvdStatus)->isErrorOccured()) {

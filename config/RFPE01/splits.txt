@@ -38,6 +38,9 @@ nw4r/db/db_exception.cpp:
 
 nw4r/db/db_mapFile.cpp:
 	.text       start:0x800098E0 end:0x80009FA4
+	.bss        start:0x80764CA0 end:0x80764EE0
+	.sdata      start:0x80813AE0 end:0x80813AE8
+	.sbss       start:0x80816078 end:0x80816088
 
 nw4r/db/db_DbgPrintBase.cpp:
 	.text       start:0x80009FB0 end:0x8000BB0C
@@ -617,6 +620,13 @@ nw4r/snd/snd_FxDelay.cpp:
 	.text       start:0x80076A60 end:0x80076F3C
 	.data       start:0x8070A4A0 end:0x8070A4C4
 
+nw4r/snd/snd_FxDelayDpl2.cpp:
+	.text       start:0x80076F40 end:0x800775EC
+
+nw4r/snd/snd_FxReverbHi.cpp:
+	.text       start:0x800775F0 end:0x80077BEC
+	.data       start:0x8070A4F0 end:0x8070A518
+
 nw4r/snd/snd_InstancePool.cpp:
 	.text       start:0x80079160 end:0x80079448
 
@@ -647,6 +657,7 @@ nw4r/snd/snd_SeqFile.cpp:
 nw4r/snd/snd_SeqPlayer.cpp:
 	.text       start:0x8007C8B0 end:0x8007E078
 	.data       start:0x8070A8F8 end:0x8070A980
+	.bss        start:0x8078F908 end:0x8078F928
 
 nw4r/snd/snd_SeqSound.cpp:
 	.text       start:0x8007E080 end:0x8007E95C
@@ -1013,6 +1024,12 @@ MSL/Math/k_tan.c:
 revolution/WUD/WUD.c:
 	.text       start:0x800DF110 end:0x800E55C0
 
+revolution/AI/ai.c:
+	.text       start:0x800E5C00 end:0x800E619C
+	.data       start:0x8070DFD8 end:0x8070E020
+	.sdata      start:0x80813CF8 end:0x80813D00
+	.sbss       start:0x80816500 end:0x8081653C
+
 revolution/ARC/arc.c:
 	.text       start:0x800E61A0 end:0x800E6B88
 	.data       start:0x8070E020 end:0x8070E090
@@ -1052,6 +1069,10 @@ revolution/AX/DSPCode.c:
 revolution/AX/AXProf.c:
 	.text       start:0x800E9EA0 end:0x800E9EE0
 	.sbss       start:0x80816670 end:0x80816680
+
+revolution/AXFX/AXFXReverbHiExp.c:
+	.text       start:0x800E9F90 end:0x800EAFD4
+	.data       start:0x80711140 end:0x807112E0
 
 revolution/AXFX/AXFXHooks.c:
 	.text       start:0x800F0600 end:0x800F0644

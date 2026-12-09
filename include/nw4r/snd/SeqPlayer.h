@@ -121,6 +121,7 @@ public:
     Channel* NoteOn(int bankNo, const NoteOnInfo& rInfo);
 
     void SetSeqUserprocCallback(SeqUserprocCallback callback, void* arg);
+    void CallSeqUserprocCallback(u16 procId, SeqTrack* track);
     void SetTrackMute(u32 trackBitFlag, SeqMute mute);
 
     template <typename T>

@@ -8,6 +8,12 @@ namespace detail {
 volatile s16 SeqPlayer::mGlobalVariable[GLOBAL_VARIABLE_NUM];
 bool SeqPlayer::mGobalVariableInitialized = false;
 
+void SeqPlayer::InitSeqPlayer() {
+    for (int variableNo = 0; variableNo < GLOBAL_VARIABLE_NUM; variableNo++) {
+        mGlobalVariable[variableNo] = VARIABLE_DEFAULT_VALUE;
+    }
+}
+
 SeqPlayer::SeqPlayer() {
     mActiveFlag = false;
     mStartedFlag = false;
@@ -21,6 +27,9 @@ SeqPlayer::SeqPlayer() {
     mPanRange = 1.0f;
     mTickCounter = 0;
     mVoiceOutCount = 0;
+
+    mSeqUserprocCallback = NULL;
+    mSeqUserprocCallbackArg = NULL;
 
     mParserParam.tempo = DEFAULT_TEMPO;
     mParserParam.timebase = DEFAULT_TIMEBASE;
@@ -182,6 +191,32 @@ void SeqPlayer::SetChannelPriority(int priority) {
 
 void SeqPlayer::SetReleasePriorityFix(bool flag) {
     mReleasePriorityFixFlag = flag;
+}
+
+void SeqPlayer::SetSeqUserprocCallback(SeqUserprocCallback callback,
+                                       void* arg) {
+    mSeqUserprocCallback = callback;
+    mSeqUserprocCallbackArg = arg;
+}
+
+void SeqPlayer::CallSeqUserprocCallback(u16 procId, SeqTrack* track) {
+    if (mSeqUserprocCallback == NULL) {
+        return;
+    }
+
+    NW4R_NULL_ASSERT(track, 377);
+
+    SeqTrack::ParserTrackParam& trackParam = track->GetParserTrackParam();
+
+    SeqUserprocCallbackParam param;
+    param.localVariable = GetVariablePtr(0);
+    param.globalVariable = GetVariablePtr(16);
+    param.trackVariable = track->GetVariablePtr(0);
+    param.cmpFlag = trackParam.cmpFlag;
+
+    mSeqUserprocCallback(procId, &param, mSeqUserprocCallbackArg);
+
+    trackParam.cmpFlag = param.cmpFlag;
 }
 
 void SeqPlayer::SetLocalVariable(int idx, s16 value) {

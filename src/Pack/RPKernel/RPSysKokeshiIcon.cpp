@@ -615,7 +615,7 @@ void RPSysKokeshiIcon::Construct() {
     RPSysAvatar::Construct();
 
     // unused
-    RPSysSystem* pSystem = RP_GET_INSTANCE(RPSysSystem);
+    RPSysSystem* pSystem = RP_SYS_SYSTEM;
     (void)pSystem->getFBWidth();
     (void)pSystem->getFBHeight();
 

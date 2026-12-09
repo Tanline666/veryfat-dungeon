@@ -27,46 +27,60 @@ public:
     struct ParserTrackParam {
         const u8* baseAddr;    // at 0x0
         const u8* currentAddr; // at 0x4
-        s32 wait;              // at 0x8
 
-        bool muteFlag;       // at 0xC
-        bool silenceFlag;    // at 0xD
-        bool noteFinishWait; // at 0xE
-        bool portaFlag;      // at 0xF
-        bool damperFlag;     // at 0x10
+        bool cmpFlag;        // at 0x8
+        bool noteWaitFlag;   // at 0x9
+        bool tieFlag;        // at 0xA
+        bool monophonicFlag; // at 0xB
 
-        int bankNo; // at 0x14
-        int prgNo;  // at 0x18
+        struct CallStack {
+            u8 loopFlag;
+            u8 loopCount;
+            const u8* address;
+        };
 
-        LfoParam lfoParam; // at 0x1C
+        CallStack callStack[3]; // at 0xC
+        u8 callStackDepth;      // at 0x24
 
-        u8 lfoTarget;   // at 0x2C
-        f32 sweepPitch; // at 0x30
+        s32 wait; // at 0x28
 
-        u8 volume;  // at 0x34
-        u8 volume2; // at 0x35
+        bool muteFlag;       // at 0x2C
+        bool silenceFlag;    // at 0x2D
+        bool noteFinishWait; // at 0x2E
+        bool portaFlag;      // at 0x2F
+        bool damperFlag;     // at 0x30
 
-        s8 pitchBend; // at 0x36
-        u8 bendRange; // at 0x37
+        int bankNo; // at 0x34
+        int prgNo;  // at 0x38
 
-        s8 pan;         // at 0x38
-        s8 initPan;     // at 0x39
-        s8 surroundPan; // at 0x3A
+        LfoParam lfoParam; // at 0x3C
 
-        s8 transpose; // at 0x3B
-        u8 priority;  // at 0x3C
+        u8 lfoTarget;   // at 0x4C
+        f32 sweepPitch; // at 0x50
 
-        u8 portaKey;  // at 0x3D
-        u8 portaTime; // at 0x3E
+        MoveValue<u8, s16> volume;      // at 0x54
+        MoveValue<s8, s16> pan;         // at 0x5A
+        MoveValue<s8, s16> surroundPan; // at 0x60
+        MoveValue<s8, s16> pitchBend;   // at 0x66
 
-        u8 attack;  // at 0x3F
-        u8 decay;   // at 0x40
-        u8 sustain; // at 0x41
-        u8 release; // at 0x42
-
-        u8 mainSend;            // at 0x43
-        u8 fxSend[AUX_BUS_NUM]; // at 0x44
-        u8 lpfFreq;             // at 0x47
+        u8 volume2;
+        u8 velocityRange;
+        u8 bendRange;
+        s8 initPan;
+        s8 transpose;
+        u8 priority;
+        u8 portaKey;
+        u8 portaTime;
+        u8 attack;
+        u8 decay;
+        u8 sustain;
+        u8 release;
+        s16 envHold;
+        u8 mainSend;
+        u8 fxSend[AUX_BUS_NUM];
+        u8 biquadType;
+        f32 lpfFreq;
+        f32 biquadValue;
     };
 
 public:

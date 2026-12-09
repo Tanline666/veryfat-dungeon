@@ -3,7 +3,7 @@
 #include <revolution/OS.h>
 
 const char* __AIVersion =
-    "<< RVL_SDK - AI \trelease build: Nov 30 2006 03:26:11 (0x4199_60831) >>";
+    "<< RVL_SDK - AI \trelease build: Feb 27 2009 10:01:30 (0x4302_145) >>";
 
 static AIDMACallback __AID_Callback;
 
@@ -65,6 +65,15 @@ BOOL AICheckInit(void) {
 
 u32 AIGetDMABytesLeft(void) {
     return (DSP_HW_REGS[DSP_AI_DMA_BYTES_LEFT] & 0x7FFF) * 32;
+}
+
+u32 AIGetDMAStartAddr(void) {
+    return ((DSP_HW_REGS[DSP_AI_DMA_START_H] & 0x1FFF) << 16) |
+           (DSP_HW_REGS[DSP_AI_DMA_START_L] & 0xFFE0);
+}
+
+u32 AIGetDMALength(void) {
+    return ((DSP_HW_REGS[DSP_AI_DMA_CSR] & 0x7FFF) << 5);
 }
 
 void AISetDSPSampleRate(u32 rate) {

@@ -23,4 +23,9 @@
  */
 #define RP_ASSERT_MSG(EXP, ...) EGG_ASSERT_MSG(EXP, __VA_ARGS__)
 
+#define RP_ASSERT_LINE EGG_ASSERT_LINE
+
+#define RP_ASSERT_LINE_MSG(EXP, LINE, ...)                                     \
+    EGG_ASSERT_LINE_MSG(EXP, LINE, __VA_ARGS__)
+
 #endif

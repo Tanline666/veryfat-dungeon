@@ -463,7 +463,7 @@ void RPSysSceneMgr::calcCurrentScene() {
  */
 void RPSysSceneMgr::updateState() {
     if (mState == EState_Normal) {
-        RP_GET_INSTANCE(RPSysSystem)->setCallBack();
+        RP_SYS_SYSTEM->setCallBack();
         return;
     }
 

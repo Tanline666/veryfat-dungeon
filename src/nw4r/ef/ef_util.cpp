@@ -10,6 +10,20 @@ namespace ef {
 static const f32 EMITTER_ZERO_SCALE = 1e-5;
 static f32 sPS_Three_Half[2] = {3.0f, 0.5f};
 
+u16 UtlistToArray(const ut::List* pList, void** ppArray, int maxlen) {
+    u16 num = 0;
+
+    NW4R_UT_LIST_FOREACH (void, it, *pList, {
+        ppArray[num++] = it;
+
+        if (num >= maxlen) {
+            break;
+        }
+    })
+
+    return num;
+}
+
 #define PS_SIN_COS_RAD_3_REGISTER(valX, valY, valZ, sinCosX, sinCosY, sinCosZ) \
     {                                                                          \
         register u32 idxXY;                                                    \
@@ -38,7 +52,7 @@ static f32 sPS_Three_Half[2] = {3.0f, 0.5f};
         f32 tmp;                                                               \
         pTmp = &tmp;                                                           \
                                                                                \
-        asm { \
+        ASM ( \
             ps_merge00 c_idxmax, c_idxmax, c_idxmax; \
             ps_neg c_idxmaxneg, c_idxmax; \
             ps_sub c_zero, c_idxmax, c_idxmax; \
@@ -123,7 +137,7 @@ sincosendy: \
             ps_neg work, sinCosZ; \
             ps_merge01 sinCosZ, work, sinCosZ; \
 sincosendz:                                                               \
-        }                                                                      \
+                                                                              )                                                               \
     }
 
 //! Dummy function for sdata2 emission order. This is not used anywhere
@@ -153,8 +167,8 @@ void _PSSinCosRad3(register f32* pRes, register f32 valX, register f32 valY,
     register __vec2x32float__ scval, scdel;
     register f32 work;
 
-    asm
-    {
+    ASM
+    (
         ps_merge00 c_idxmax, c_idxmax, c_idxmax;
         ps_neg c_idxmaxneg, c_idxmax;
         ps_sub c_zero, c_idxmax, c_idxmax;
@@ -243,21 +257,7 @@ sincosendy:
             ps_merge01 result, work, result;
 sincosendz:
             psq_st result, 16(pRes), 0, 0;
-    }
-}
-
-u16 UtlistToArray(const ut::List* pList, void** ppArray, int maxlen) {
-    u16 num = 0;
-
-    NW4R_UT_LIST_FOREACH (void, it, *pList, {
-        ppArray[num++] = it;
-
-        if (num >= maxlen) {
-            break;
-        }
-    })
-
-    return num;
+    )
 }
 
 void GetDirMtxY(math::MTX34* pMtx, const math::VEC3& rVec) {
@@ -487,7 +487,7 @@ bool Normalize(register math::VEC3* pDst, const register math::VEC3* pVec) {
     register f32 rSqrt;
     register f32 nWork0, nWork1;
 
-    asm {
+    ASM(
         psq_l v1_xy, 0(pVec), 0, 0;
         ps_mul xx_yy, v1_xy, v1_xy;
         psq_l v1_z, 8(pVec), 1, 0;
@@ -511,14 +511,14 @@ bool Normalize(register math::VEC3* pDst, const register math::VEC3* pVec) {
 
         ps_muls0 v1_z, v1_z, rSqrt;
         psq_st v1_z, 8(pDst), 1, 0;
-    }
+    )
     return TRUE;
 
-    asm {
+    ASM (
     _exit_false:
         psq_st v1_xy, 0(pDst), 0, 0;
         psq_st v1_z, 8(pDst), 1, 0;
-    }
+    )
     return FALSE;
 }
 
@@ -536,7 +536,7 @@ void _PSSinCosRad(register f32* pRes, register f32 value) {
     const register f32* pTbl =
         reinterpret_cast<const f32*>(&math::detail::gSinCosTbl[0]);
 
-    asm {
+    ASM (
         fmuls fIdx, value, cRadToFIdx;
         fabs absFIdx, fIdx;
         psq_st absFIdx, 0(pRes), 1, 3;
@@ -566,7 +566,7 @@ fIdxEnd:
 
 sinCosEnd:
         psq_st result, 0(pRes), 0, 0;
-    }
+    )
 }
 
 void PSSinCosRad(register f32* pSin, register f32* pCos, register f32 value) {
@@ -583,7 +583,7 @@ void PSSinCosRad(register f32* pSin, register f32* pCos, register f32 value) {
     const register f32* pTbl =
         reinterpret_cast<const f32*>(&math::detail::gSinCosTbl[0]);
 
-    asm {
+    ASM (
         fmuls fIdx, value, cRadToFIdx;
         fabs absFIdx, fIdx;
         psq_st absFIdx, 0(pSin), 1, 3;
@@ -613,7 +613,7 @@ fIdxEnd:
         ps_neg result, result;
 sinCosEnd:
         psq_st result, 0(pSin), 1, 0;
-    }
+    )
 }
 
 const math::VEC3& Rotation2VecY(const math::VEC3& rotate,
@@ -635,16 +635,16 @@ const math::VEC3& Rotation2VecY(const math::VEC3& rotate,
     register f32 res1;
     register f32 add1;
 
-    asm {
+    ASM (
         lfs angleX, 0(pAngle);
         lfs angleY, 4(pAngle);
         lfs angleZ, 8(pAngle);
-    }
+    )
 
     PS_SIN_COS_RAD_3_REGISTER(angleX, angleY, angleZ, sincosr, sincosp,
                               sincosh);
 
-    asm {
+    ASM (
         ps_muls0 sssc, sincosp, sincosr;
         ps_merge10 res1, sincosh, sincosh;
 
@@ -657,7 +657,7 @@ const math::VEC3& Rotation2VecY(const math::VEC3& rotate,
         psq_st res1, 0(pOut), 0, 0;
         ps_merge10 sssc, sssc, sssc;
         psq_st sssc, 8(pOut), 1, 0;
-    }
+    )
 
     return *pOut;
 }
@@ -678,7 +678,7 @@ math::MTX34* PSMTX34RotXYZRad(register nw4r::math::MTX34* pOut, register f32 x,
     register f32 f22mf12;
 
     PS_SIN_COS_RAD_3_REGISTER(x, y, z, sincosx, sincosy, sincosz);
-    asm {
+    ASM (
         ps_sub c_zero, sincosx, sincosx;
 
         psq_st c_zero, 44(pOut), 1, 0;
@@ -712,7 +712,7 @@ math::MTX34* PSMTX34RotXYZRad(register nw4r::math::MTX34* pOut, register f32 x,
 
         ps_muls1 res, sincosx, sincosy;
         psq_st res, 36(pOut), 0, 0;
-    }
+    )
 
     return pOut;
 }
@@ -726,8 +726,7 @@ math::MTX34* MTX34ScaleNonZero(register nw4r::math::MTX34* pOut,
     register f32 row2a, row2b;
     register f32 c_zero;
     register f32 c_eps = nw4r::ef::EMITTER_ZERO_SCALE;
-    asm
-    {
+    ASM (
         psq_l xy, 0(pS), 0, 0;
         ps_sub c_zero, xy, xy;
         psq_l z1, 8(pS), 1, 0
@@ -763,14 +762,14 @@ znonzero:
         psq_st row2a, 32(pOut), 0, 0
         psq_st row1b, 24(pOut), 0, 0
         psq_st row2b, 40(pOut), 0, 0
-    }
+    )
     return pOut;
 }
 
 math::MTX34* MTX34ScaleNonZero(register nw4r::math::MTX34* dst,
                                const register nw4r::math::VEC3* pS,
                                const register nw4r::math::MTX34* src) {
-    asm {
+    ASM(
 #define xS fp9
 #define yS fp10
 #define zS fp11
@@ -821,7 +820,7 @@ znonzero:
 #undef zS
 #undef eps
 #undef c_zero
-    }
+    )
     return dst;
 }
 
@@ -843,7 +842,7 @@ f32 MTXColLen(const register math::MTX34* pSrc, register int col) {
     register __vec2x32float__ c_three_half;
     register f32* v;
 
-    asm {
+    ASM (
                 slwi v, col, 2; // v = col * 4
         add v, pSrc, v; // v = pSrc[col]
 
@@ -878,7 +877,7 @@ f32 MTXColLen(const register math::MTX34* pSrc, register int col) {
             // 1/sqrt(X) * X = sqrt(X)
         fmuls       sqmag, sqmag, rmag
     __exit:
-    }
+    )
 
     return sqmag;
 }

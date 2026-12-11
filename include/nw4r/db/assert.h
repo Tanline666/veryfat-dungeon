@@ -89,7 +89,7 @@ void Assertion_SetWarningTime(u32 tick);
 bool Assertion_SetAutoWarning(bool enable);
 
 #ifndef NW4R_ASSERTMSG
-#if defined(PRODUCT) && !defined(ENABLE_ASSERT)
+#if (defined(PRODUCT) || defined(RELEASE)) && !defined(ENABLE_ASSERT)
 #define NW4R_ASSERTMSG(exp, line, ...) ((void)0)
 #else
 #define NW4R_ASSERTMSG(exp, line, ...)                                         \
@@ -195,7 +195,7 @@ bool Assertion_SetAutoWarning(bool enable);
 #endif
 
 #ifndef NW4R_WARNING
-#if defined(PRODUCT) && !defined(ENABLE_WARNING)
+#if (defined(PRODUCT) || defined(RELEASE)) && !defined(ENABLE_WARNING)
 #define NW4R_WARNING(exp, line, ...) ((void)0)
 #else
 #define NW4R_WARNING(exp, line, ...)                                           \

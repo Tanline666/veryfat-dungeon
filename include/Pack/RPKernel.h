@@ -1,14 +1,17 @@
 #ifndef RP_PUBLIC_KERNEL_H
 #define RP_PUBLIC_KERNEL_H
 
+#include <Pack/RPKernel/IRPSysConKokeDataCallback.h>
 #include <Pack/RPKernel/IRPSysHostIOSocket.h>
 #include <Pack/RPKernel/IRPSysKokeshiBodyManager.h>
-#include <Pack/RPKernel/IRPSysKokeshiCtrlDataCallback.h>
 #include <Pack/RPKernel/RPSysAppMiiManager.h>
 #include <Pack/RPKernel/RPSysAvatar.h>
 #include <Pack/RPKernel/RPSysCalendar.h>
+#include <Pack/RPKernel/RPSysConKokeStore.h>
+#include <Pack/RPKernel/RPSysConKokeStoreManager.h>
 #include <Pack/RPKernel/RPSysController.h>
 #include <Pack/RPKernel/RPSysControllerMgr.h>
+#include <Pack/RPKernel/RPSysCoreconDB.h>
 #include <Pack/RPKernel/RPSysCursorDrawMgr.h>
 #include <Pack/RPKernel/RPSysEffectBase.h>
 #include <Pack/RPKernel/RPSysEffectCreator.h>
@@ -20,9 +23,6 @@
 #include <Pack/RPKernel/RPSysHomeMenuMgr.h>
 #include <Pack/RPKernel/RPSysHostIOSocketManager.h>
 #include <Pack/RPKernel/RPSysKokeshi.h>
-#include <Pack/RPKernel/RPSysKokeshiCtrlDataLoader.h>
-#include <Pack/RPKernel/RPSysKokeshiCtrlDataMgr.h>
-#include <Pack/RPKernel/RPSysKokeshiCtrlMgr.h>
 #include <Pack/RPKernel/RPSysKokeshiGenInfo.h>
 #include <Pack/RPKernel/RPSysKokeshiIcon.h>
 #include <Pack/RPKernel/RPSysKokeshiIterater.h>
@@ -54,5 +54,6 @@
 #include <Pack/RPKernel/RPSysWideTextWriter.h>
 #include <Pack/RPKernel/RP_DEBUG_STUB_0.h>
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
+
 
 #endif

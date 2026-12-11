@@ -13,7 +13,7 @@ public:                                                                        \
     static void CreateInstance();                                              \
     static void DestroyInstance();                                             \
     static T* instance() {                                                     \
-        return spInstance;                                                     \
+        return sInstance;                                                      \
     };                                                                         \
                                                                                \
 private:                                                                       \
@@ -22,20 +22,20 @@ private:                                                                       \
                                                                                \
 private:                                                                       \
     /** Class singleton instance */                                            \
-    static T* spInstance;
+    static T* sInstance;
 
 /**
  * @~english @brief Implementation for a singleton class
  */
 #define RP_SINGLETON_IMPL(T)                                                   \
-    T* T::spInstance = NULL;                                                   \
+    T* T::sInstance = NULL;                                                    \
                                                                                \
     void T::CreateInstance() {                                                 \
-        spInstance = new T();                                                  \
+        sInstance = new T();                                                   \
     }                                                                          \
     void T::DestroyInstance() {                                                \
-        delete spInstance;                                                     \
-        spInstance = NULL;                                                     \
+        delete sInstance;                                                      \
+        sInstance = NULL;                                                      \
     }
 
 /**
@@ -47,7 +47,7 @@ public:                                                                        \
     static T* CreateInstance(EGG::Heap* pHeap);                                \
     static void DestroyInstance();                                             \
     static T* instance() {                                                     \
-        return spInstance;                                                     \
+        return sInstance;                                                      \
     }                                                                          \
                                                                                \
 private:                                                                       \
@@ -60,26 +60,26 @@ private:                                                                       \
                                                                                \
 private:                                                                       \
     /** Class singleton instance */                                            \
-    static T* spInstance;
+    static T* sInstance;
 
 /**
  * @~english @brief Implementation for a singleton class which uses the
  * specified heap
  */
 #define RP_SINGLETON_IMPL_EX(T)                                                \
-    T* T::spInstance = NULL;                                                   \
+    T* T::sInstance = NULL;                                                    \
                                                                                \
     T* T::CreateInstance(EGG::Heap* pHeap) {                                   \
-        if (spInstance == NULL) {                                              \
-            spInstance = new (pHeap) T(pHeap);                                 \
-            return spInstance;                                                 \
+        if (sInstance == NULL) {                                               \
+            sInstance = new (pHeap) T(pHeap);                                  \
+            return sInstance;                                                  \
         }                                                                      \
         return NULL;                                                           \
     }                                                                          \
                                                                                \
     void T::DestroyInstance() {                                                \
-        delete spInstance;                                                     \
-        spInstance = NULL;                                                     \
+        delete sInstance;                                                      \
+        sInstance = NULL;                                                      \
     }
 
 /**

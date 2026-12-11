@@ -16,8 +16,18 @@ typedef struct MapFile {
 
 typedef MapFile* MapFileHandle;
 
+#if !defined(VERSION_HFNJ01_RELEASE)
 bool MapFile_Exists(void);
 bool MapFile_QuerySymbol(u32 address, u8* pStrBuf, u32 strBufSize);
+#else
+inline bool MapFile_Exists() {
+    return FALSE;
+}
+inline bool MapFile_QuerySymbol(u32 address, u8* pStrBuf, u32 strBufSize) {
+#pragma unused(address, pStrBuf, strBufSize)
+    return FALSE;
+}
+#endif
 
 } // namespace db
 } // namespace nw4r

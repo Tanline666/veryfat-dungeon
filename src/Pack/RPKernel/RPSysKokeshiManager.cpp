@@ -76,7 +76,7 @@ RPSysKokeshiManager::RPSysKokeshiManager()
     mpOfficialDB = new RPSysOfficialDB();
 
     for (int i = 0; i < RP_MAX_CONTROLLERS; i++) {
-        mppCtrlDataLoaders[i] = new RPSysKokeshiCtrlDataLoader(i);
+        mppCtrlDataLoaders[i] = new RPSysCoreconDB(i);
     }
 
     mpCtrlMgr = NULL;
@@ -694,7 +694,7 @@ void RPSysKokeshiManager::RegistLocation(
  *
  * @~english @param pCtrlMgr Controller manager
  */
-void RPSysKokeshiManager::SetCtrlMgr(RPSysKokeshiCtrlMgr* pCtrlMgr) {
+void RPSysKokeshiManager::SetCtrlMgr(RPSysConKokeStoreManager* pCtrlMgr) {
     mpCtrlMgr = pCtrlMgr;
 }
 

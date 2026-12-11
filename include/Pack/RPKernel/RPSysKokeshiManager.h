@@ -15,8 +15,8 @@
 
 // Forward declarations
 class IRPSysKokeshiBodyManager;
-class RPSysKokeshiCtrlDataLoader;
-class RPSysKokeshiCtrlMgr;
+class RPSysCoreconDB;
+class RPSysConKokeStoreManager;
 class RPSysKokeshiLocation;
 class RPSysMessage;
 class RPSysMiddleDB;
@@ -295,7 +295,7 @@ public:
      *
      * @~english @param pCtrlMgr Controller manager
      */
-    void SetCtrlMgr(RPSysKokeshiCtrlMgr* pCtrlMgr);
+    void SetCtrlMgr(RPSysConKokeStoreManager* pCtrlMgr);
 
     /**
      * @~english @brief Clears the active controller manager
@@ -335,7 +335,7 @@ public:
      *
      * @~english @param chan WPAD channel
      */
-    RPSysKokeshiCtrlDataLoader* GetCtrlDataLoader(s32 chan) const {
+    RPSysCoreconDB* GetCtrlDataLoader(s32 chan) const {
         return mppCtrlDataLoaders[chan];
     }
 
@@ -423,10 +423,9 @@ private:
     LoadError mLoadError; // at 0x40
 
     //! Mii data loaders per controller
-    RPSysKokeshiCtrlDataLoader*
-        mppCtrlDataLoaders[RP_MAX_CONTROLLERS]; // at 0x44
+    RPSysCoreconDB* mppCtrlDataLoaders[RP_MAX_CONTROLLERS]; // at 0x44
     //! Controller Mii manager
-    RPSysKokeshiCtrlMgr* mpCtrlMgr; // at 0x48
+    RPSysConKokeStoreManager* mpCtrlMgr; // at 0x48
 
     //! Application body manager
     IRPSysKokeshiBodyManager* mpBodyManager; // at 0x58

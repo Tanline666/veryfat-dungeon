@@ -176,9 +176,12 @@ bool Emitter::InitializeDatas(EmitterResource* pResource, Effect* pEffect) {
     mForm = pEffect->mManagerES->mEmitFormBuilder->Create(pDesc->GetFormType());
     mParent = NULL;
     mManagerEF = NULL;
+
+#if !defined(VERSION_HFNJ01_RELEASE)
     mPrevGlobalPosition.x = mPrevGlobalPosition.y = mPrevGlobalPosition.z =
         NW4R_MATH_QNAN;
     mGlobalPosition.x = mGlobalPosition.y = mGlobalPosition.z = NW4R_MATH_QNAN;
+#endif
 
     return true;
 }
@@ -341,9 +344,8 @@ Emitter* Emitter::CreateEmitter(EmitterResource* eh,
 }
 
 bool Emitter::CreateEmitterTmp(EmitterResource* eh,
-                               EmitterInheritSetting* pSetting,
-                               Particle* pParticle, u16 calcRemain,
-                               math::VEC3* pPosition) {
+                               EmitterInheritSetting* setting, Particle* pp,
+                               u16 calcRemain, math::VEC3* pPosition) {
 
     NW4R_POINTER_ASSERT(eh, 432);
 
@@ -354,119 +356,129 @@ bool Emitter::CreateEmitterTmp(EmitterResource* eh,
         return FALSE;
     }
 
-    Emitter tempEmitter;
+    Emitter tmpEm;
+
+#if defined(VERSION_HFNJ01_RELEASE)
+#define TEMP_EMITTER_PTR(x) tmpEm.x
+#else
+
     Emitter* pEmitter;
 
     if (mManagerEF->mManagerES->mTmpEmitter) {
         pEmitter = mManagerEF->mManagerES->mTmpEmitter;
     } else {
-        pEmitter = &tempEmitter;
+        pEmitter = &tmpEm;
     }
+
+#define TEMP_EMITTER_PTR(x) pEmitter->x
+
+#endif
 
     (void)eh->GetEmitterDesc(); // unused
 
-    pEmitter->InitializeDatas(eh, mManagerEF);
-    pEmitter->mCalcRemain += calcRemain;
-    pEmitter->mManagerEF = mManagerEF;
-    pEmitter->mParent = this;
-    pEmitter->mParameter.mInherit = NULL;
+    TEMP_EMITTER_PTR(InitializeDatas(eh, mManagerEF));
+    TEMP_EMITTER_PTR(mCalcRemain) += calcRemain;
+    TEMP_EMITTER_PTR(mManagerEF) = mManagerEF;
+    TEMP_EMITTER_PTR(mParent) = this;
+    TEMP_EMITTER_PTR(mParameter.mInherit) = NULL;
 
     if (mParameter.mComFlags & EmitterDesc::CMN_FLAG_INHERIT_CHILD_P_SCALE) {
-        pEmitter->mParameter.mInherit |=
-            pEmitter->mParameter.INHERIT_FLAG_SCALE;
+        TEMP_EMITTER_PTR(mParameter.mInherit) |=
+            TEMP_EMITTER_PTR(mParameter.INHERIT_FLAG_SCALE);
     }
 
     if (mParameter.mComFlags & EmitterDesc::CMN_FLAG_INHERIT_CHILD_P_ROTATE) {
-        pEmitter->mParameter.mInherit |= pEmitter->mParameter.INHERIT_FLAG_ROT;
+        TEMP_EMITTER_PTR(mParameter.mInherit) |=
+            TEMP_EMITTER_PTR(mParameter.INHERIT_FLAG_ROT);
     }
 
-    pEmitter->mParameter.mInheritTranslate =
+    TEMP_EMITTER_PTR(mParameter.mInheritTranslate) =
         mResource->GetEmitterDesc()->inheritChildPtclTranslate;
-    if (pEmitter->mParameter.mInheritTranslate) {
-        pEmitter->mParameter.mInheritTranslate = 100;
+    if (TEMP_EMITTER_PTR(mParameter.mInheritTranslate)) {
+        TEMP_EMITTER_PTR(mParameter.mInheritTranslate) = 100;
     }
 
     if (mParameter.mComFlags & EmitterDesc::CMN_FLAG_INHERIT_CHILD_PIVOT) {
-        pEmitter->mParameter.mInherit |=
-            pEmitter->mParameter.INHERIT_FLAG_PIVOT;
+        TEMP_EMITTER_PTR(mParameter.mInherit) |=
+            TEMP_EMITTER_PTR(mParameter.INHERIT_FLAG_PIVOT);
     }
 
-    if ((pSetting->flag & EmitterInheritSetting::FLAG_FOLLOW_EMIT) &&
-        pSetting->speed != 0) {
+    if ((setting->flag & EmitterInheritSetting::FLAG_FOLLOW_EMIT) &&
+        setting->speed != 0) {
 
         math::VEC3 dir;
         math::MTX34 dirMtx;
         math::MTX34 tmpMtx;
 
-        pParticle->mParticleManager->CalcGlobalMtx(&tmpMtx);
+        pp->mParticleManager->CalcGlobalMtx(&tmpMtx);
         tmpMtx._03 = tmpMtx._13 = tmpMtx._23 = 0.0f;
 
-        pParticle->GetMoveDir(&dir);
+        pp->GetMoveDir(&dir);
         math::VEC3Transform(&dir, &tmpMtx, &dir);
 
         if (Normalize(&dir, &dir)) {
-            if (pSetting->speed < 0) {
+            if (setting->speed < 0) {
                 math::VEC3Scale(&dir, &dir, -1.0f);
             }
 
             GetDirMtxY(&dirMtx, dir);
-            PSMTX34RotXYZRad(&tmpMtx, pEmitter->mParameter.mRotate.x,
-                             pEmitter->mParameter.mRotate.y,
-                             pEmitter->mParameter.mRotate.z);
+            PSMTX34RotXYZRad(&tmpMtx, TEMP_EMITTER_PTR(mParameter.mRotate.x),
+                             TEMP_EMITTER_PTR(mParameter.mRotate.y),
+                             TEMP_EMITTER_PTR(mParameter.mRotate.z));
 
             math::MTX34Mult(&dirMtx, &dirMtx, &tmpMtx);
-            MtxGetRotation(dirMtx, &pEmitter->mParameter.mRotate);
+            MtxGetRotation(dirMtx, &TEMP_EMITTER_PTR(mParameter.mRotate));
         }
     }
 
-    math::VEC3 transSave = pEmitter->mParameter.mTranslate;
+    math::VEC3 transSave = TEMP_EMITTER_PTR(mParameter.mTranslate);
 
-    pEmitter->mParameter.mTranslate.x = 0.0f;
-    pEmitter->mParameter.mTranslate.y = 0.0f;
-    pEmitter->mParameter.mTranslate.z = 0.0f;
-    pEmitter->SetMtxDirty();
+    TEMP_EMITTER_PTR(mParameter.mTranslate.x) = 0.0f;
+    TEMP_EMITTER_PTR(mParameter.mTranslate.y) = 0.0f;
+    TEMP_EMITTER_PTR(mParameter.mTranslate.z) = 0.0f;
+    TEMP_EMITTER_PTR(SetMtxDirty());
 
     math::MTX34 mtx;
     math::MTX34 tmp;
 
     math::MTX34Identity(&mtx);
-    PSMTX34RotXYZRad(&mtx, pEmitter->mParameter.mRotate.x,
-                     pEmitter->mParameter.mRotate.y,
-                     pEmitter->mParameter.mRotate.z);
-    MTX34ScaleNonZero(&mtx, &mtx, &pEmitter->mParameter.mScale);
+    PSMTX34RotXYZRad(&mtx, TEMP_EMITTER_PTR(mParameter.mRotate.x),
+                     TEMP_EMITTER_PTR(mParameter.mRotate.y),
+                     TEMP_EMITTER_PTR(mParameter.mRotate.z));
+    MTX34ScaleNonZero(&mtx, &mtx, &TEMP_EMITTER_PTR(mParameter.mScale));
 
-    pEmitter->CalcGlobalMtx(&tmp);
+    TEMP_EMITTER_PTR(CalcGlobalMtx(&tmp));
     math::MTX34Inv(&tmp, &tmp);
     math::MTX34Mult(&mtx, &mtx, &tmp);
 
-    if (pParticle) {
-        pParticle->mParticleManager->CalcGlobalMtx(&tmp);
+    if (pp) {
+        pp->mParticleManager->CalcGlobalMtx(&tmp);
         math::MTX34Mult(&mtx, &mtx, &tmp);
     }
 
     if (!pPosition) {
-        if (pParticle) {
-            math::MTX34Trans(&mtx, &mtx, &pParticle->mParameter.mPosition);
+        if (pp) {
+            math::MTX34Trans(&mtx, &mtx, &pp->mParameter.mPosition);
         }
     } else {
         math::MTX34Trans(&mtx, &mtx, pPosition);
     }
 
-    PSMTX34RotXYZRad(&tmp, pEmitter->mParameter.mRotate.x,
-                     pEmitter->mParameter.mRotate.y,
-                     pEmitter->mParameter.mRotate.z);
-    MTX34ScaleNonZero(&tmp, &tmp, &pEmitter->mParameter.mScale);
+    PSMTX34RotXYZRad(&tmp, TEMP_EMITTER_PTR(mParameter.mRotate.x),
+                     TEMP_EMITTER_PTR(mParameter.mRotate.y),
+                     TEMP_EMITTER_PTR(mParameter.mRotate.z));
+    MTX34ScaleNonZero(&tmp, &tmp, &TEMP_EMITTER_PTR(mParameter.mScale));
 
     math::MTX34Inv(&tmp, &tmp);
     math::MTX34Mult(&mtx, &mtx, &tmp);
 
-    pEmitter->mParameter.mTranslate.x = transSave.x + mtx._03;
-    pEmitter->mParameter.mTranslate.y = transSave.y + mtx._13;
-    pEmitter->mParameter.mTranslate.z = transSave.z + mtx._23;
-    pEmitter->SetMtxDirty();
+    TEMP_EMITTER_PTR(mParameter.mTranslate.x) = transSave.x + mtx._03;
+    TEMP_EMITTER_PTR(mParameter.mTranslate.y) = transSave.y + mtx._13;
+    TEMP_EMITTER_PTR(mParameter.mTranslate.z) = transSave.z + mtx._23;
+    TEMP_EMITTER_PTR(SetMtxDirty());
 
-    pEmitter->CalcEmitter();
-    pEmitter->CalcBillboard();
+    TEMP_EMITTER_PTR(CalcEmitter());
+    TEMP_EMITTER_PTR(CalcBillboard());
 
     // clang-format off
     bool inheritS = (mParameter.mComFlags & EmitterDesc::CMN_FLAG_INHERIT_CHILD_P_SCALE) &&
@@ -500,7 +512,7 @@ bool Emitter::CreateEmitterTmp(EmitterResource* eh,
     }
 
     ParticleManager* pManager = FindParticleManager(
-        eh, inheritS, inheritR, inheritT, isInheritPivot, pSetting->weight);
+        eh, inheritS, inheritR, inheritT, isInheritPivot, setting->weight);
 
     if (pManager == NULL) {
         pManager =
@@ -531,20 +543,20 @@ bool Emitter::CreateEmitterTmp(EmitterResource* eh,
             pManager->mFlag |= ParticleManager::FLAG_MTX_INHERIT_PIVOT;
         }
 
-        pManager->mWeight = pSetting->weight;
+        pManager->mWeight = setting->weight;
         mManagerEF->ParticleManagerAdd(pManager);
     }
 
-    if (pSetting->speed != 0 || pSetting->scale != 0 || pSetting->alpha != 0 ||
-        pSetting->color != 0 ||
-        (pSetting->flag & EmitterParameter::INHERIT_FLAG_ROT)) {
+    if (setting->speed != 0 || setting->scale != 0 || setting->alpha != 0 ||
+        setting->color != 0 ||
+        (setting->flag & EmitterParameter::INHERIT_FLAG_ROT)) {
 
-        pEmitter->mpReferenceParticle = pParticle;
-        pParticle->Ref();
+        TEMP_EMITTER_PTR(mpReferenceParticle) = pp;
+        pp->Ref();
 
-        pEmitter->mInheritSetting = *pSetting;
+        TEMP_EMITTER_PTR(mInheritSetting) = *setting;
     } else {
-        pEmitter->mpReferenceParticle = NULL;
+        TEMP_EMITTER_PTR(mpReferenceParticle) = NULL;
     }
 
     math::MTX34 space;
@@ -553,16 +565,16 @@ bool Emitter::CreateEmitterTmp(EmitterResource* eh,
     pManager->CalcGlobalMtx(&pmMtx);
     math::MTX34Inv(&pmMtx, &pmMtx);
 
-    pEmitter->CalcGlobalMtx(&space);
+    TEMP_EMITTER_PTR(CalcGlobalMtx(&space));
     math::MTX34Mult(&space, &pmMtx, &space);
 
-    pEmitter->Emission(pManager, &space);
-    pEmitter->mParent = NULL;
-    pEmitter->mManagerEF = NULL;
+    TEMP_EMITTER_PTR(Emission(pManager, &space));
+    TEMP_EMITTER_PTR(mParent) = NULL;
+    TEMP_EMITTER_PTR(mManagerEF) = NULL;
 
-    if (pEmitter->mpReferenceParticle != NULL) {
-        pParticle->UnRef();
-        pEmitter->mpReferenceParticle = NULL;
+    if (TEMP_EMITTER_PTR(mpReferenceParticle) != NULL) {
+        pp->UnRef();
+        TEMP_EMITTER_PTR(mpReferenceParticle) = NULL;
     }
 
     if (mLifeStatus != NW4R_EF_LS_ACTIVE &&

@@ -4,17 +4,7 @@
 
 #include <revolution/GX.h>
 
-namespace EGG {
-
-DECOMP_FORCEACTIVE(eggCpuTexture_cpp,
-                  "eggCpuTexture.cpp",
-                  "pColor");
-
-DECOMP_FORCELITERAL(eggCpuTexture_cpp,
-                    127.0f, 128.0f, 0.0f);
-
 namespace {
-
 void blendColor(GXColor* pColor, const GXColor& c1, const GXColor& c2,
                 f32 scale) {
 
@@ -33,9 +23,9 @@ void blendColor(GXColor* pColor, const GXColor& c1, const GXColor& c2,
     }
 }
 
-void makeGradationTable(CpuTexture::EGradationKind kind, GXColor* pTable,
-                        u16 tableSize, u16 tableStart, u16 tableGoal,
-                        const GXColor& c1, const GXColor& c2) {
+void makeGradationRGB8(EGG::CpuTexture::GraType kind, GXColor* pTable,
+                       u16 tableSize, u16 tableStart, u16 tableGoal,
+                       const GXColor& c1, const GXColor& c2) {
 
 #line 93
     EGG_ASSERT(tableStart <= tableGoal);
@@ -55,43 +45,43 @@ void makeGradationTable(CpuTexture::EGradationKind kind, GXColor* pTable,
                     static_cast<f32>(tableGoal - tableStart);
 
         switch (kind) {
-        case CpuTexture::GRADATION_LINEAR: {
+        case EGG::CpuTexture::GRADATION_LINEAR: {
             break;
         }
 
-        case CpuTexture::GRADATION_QUADRATIC: {
-            scale *= scale;
-            break;
-        }
-
-        case CpuTexture::GRADATION_CUBIC: {
-            scale *= scale;
+        case EGG::CpuTexture::GRADATION_QUADRATIC: {
             scale *= scale;
             break;
         }
 
-        case CpuTexture::GRADATION_QUARTIC: {
-            scale *= scale;
+        case EGG::CpuTexture::GRADATION_CUBIC: {
             scale *= scale;
             scale *= scale;
             break;
         }
 
-        case CpuTexture::GRADATION_QUINTIC: {
-            scale *= scale;
+        case EGG::CpuTexture::GRADATION_QUARTIC: {
             scale *= scale;
             scale *= scale;
             scale *= scale;
             break;
         }
 
-        case CpuTexture::GRADATION_QUADRATIC_EASEOUT: {
+        case EGG::CpuTexture::GRADATION_QUINTIC: {
+            scale *= scale;
+            scale *= scale;
+            scale *= scale;
+            scale *= scale;
+            break;
+        }
+
+        case EGG::CpuTexture::GRADATION_QUADRATIC_EASEOUT: {
             f32 minusOne = scale - 1.0f;
             scale = -minusOne * minusOne + 1.0f;
             break;
         }
 
-        case CpuTexture::GRADATION_QUARTIC_EASEOUT: {
+        case EGG::CpuTexture::GRADATION_QUARTIC_EASEOUT: {
             f32 minusOne = scale - 1.0f;
             scale = -minusOne * minusOne * minusOne * minusOne + 1.0f;
             break;
@@ -101,8 +91,16 @@ void makeGradationTable(CpuTexture::EGradationKind kind, GXColor* pTable,
         blendColor(&pTable[i], c1, c2, scale);
     }
 }
-
 } // namespace
+
+namespace EGG {
+
+DECOMP_FORCEACTIVE(eggCpuTexture_cpp,
+                  "eggCpuTexture.cpp",
+                  "pColor");
+
+DECOMP_FORCELITERAL(eggCpuTexture_cpp,
+                    127.0f, 128.0f, 0.0f);
 
 CpuTexture::CpuTexture()
     : mWidth(0),
@@ -253,7 +251,7 @@ void CpuTexture::fillNormalMapSphere() {
     flush();
 }
 
-void CpuTexture::fillGradation(EGradationKind kind, int dir, u16 tableStart,
+void CpuTexture::fillGradation(GraType kind, int dir, u16 tableStart,
                                u16 tableGoal, const GXColor& c1,
                                const GXColor& c2, bool wrap, bool setAll) {
 
@@ -273,7 +271,7 @@ void CpuTexture::fillGradation(EGradationKind kind, int dir, u16 tableStart,
     u16 tableMid = tableSize / 2;
 
     GXColor table[1024];
-    makeGradationTable(kind, table, tableSize, tableStart, tableGoal, c1, c2);
+    makeGradationRGB8(kind, table, tableSize, tableStart, tableGoal, c1, c2);
 
     if (wrap) {
         GXColor colors[256];

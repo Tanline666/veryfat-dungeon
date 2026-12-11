@@ -27,9 +27,7 @@ public:
     virtual s32 readData(void* pDst, s32 size, s32 offset);        // at 0x14
     virtual s32 writeData(const void* pSrc, s32 size, s32 offset); // at 0x18
 
-    virtual u32 getFileSize() const {
-        return mAsyncContext.fileInfo.size;
-    }; // at 0x1C
+    virtual u32 getFileSize() const; // at 0x1C
 
     void initiate();
 

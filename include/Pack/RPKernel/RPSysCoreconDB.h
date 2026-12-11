@@ -8,7 +8,7 @@
 /**
  * @~english @brief Controller Mii data loader
  */
-class RPSysKokeshiCtrlDataLoader {
+class RPSysCoreconDB {
 private:
     /**
      * @~english @brief Data loading state
@@ -31,12 +31,12 @@ public:
      *
      * @~english @param chan Remote channel
      */
-    explicit RPSysKokeshiCtrlDataLoader(s32 chan);
+    explicit RPSysCoreconDB(s32 chan);
 
     /**
      * @~english @brief Destructor
      */
-    virtual ~RPSysKokeshiCtrlDataLoader(); // at 0x8
+    virtual ~RPSysCoreconDB(); // at 0x8
 
     /**
      * @~english @brief Tests whether an error occurred while loading data

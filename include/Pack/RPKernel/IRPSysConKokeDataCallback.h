@@ -8,7 +8,7 @@
 /**
  * @~english @brief Controller Mii data callback
  */
-class IRPSysKokeshiCtrlDataCallback {
+class IRPSysConKokeDataCallback {
 public:
     /**
      * @~english @brief Called when new controller Mii data is available

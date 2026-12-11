@@ -1,0 +1,172 @@
+Sections:
+	.init       type:code align:4
+	extab       type:rodata align:32
+	extabindex  type:rodata align:32
+	.text       type:code align:8
+	.ctors      type:rodata align:16
+	.dtors      type:rodata align:32
+	.rodata     type:rodata align:64
+	.data       type:data align:32
+	.bss        type:bss align:32
+	.sdata      type:data align:32
+	.sbss       type:bss align:4
+	.sdata2     type:rodata align:16
+	.sbss2      type:bss align:32
+
+nw4r/ef/ef_draworder.cpp:
+	.text       start:0x80007180 end:0x8000728C
+	.data       start:0x8042CB00 end:0x8042CB18
+
+nw4r/ef/ef_emitter.cpp:
+	.text       start:0x800087EC end:0x8000AA00
+	.data       start:0x8042CB80 end:0x8042CBA8
+
+nw4r/ef/ef_animcurve.cpp:
+	.text       start:0x8000AA00 end:0x8000F948
+
+nw4r/ef/ef_postfield.cpp:
+	.text       start:0x8000F948 end:0x80012F24
+
+nw4r/ef/ef_particle.cpp:
+	.text       start:0x80012F24 end:0x80013D44
+	.data       start:0x8042CDA8 end:0x8042CDC0
+	.sdata2     start:0x806174F0 end:0x80617540
+
+nw4r/ef/ef_particlemanager.cpp:
+	.text       start:0x80013D44 end:0x8001608C
+	.ctors      start:0x803E6F88 end:0x803E6F8C
+	.data       start:0x8042CDC0 end:0x8042CE28
+	.bss        start:0x80483D18 end:0x80483D48
+
+nw4r/ef/ef_resource.cpp:
+	.text       start:0x8001608C end:0x80016DDC
+	.ctors      start:0x803E6F8C end:0x803E6F90
+	.bss        start:0x80483D48 end:0x80483D68
+
+nw4r/ef/ef_util.cpp:
+	.text       start:0x80016DDC end:0x80017CAC
+	.sdata      start:0x806150A8 end:0x806150B0
+	.sdata2     start:0x80617590 end:0x806175D8
+
+nw4r/ef/ef_handle.cpp:
+	.text       start:0x80017CAC end:0x80017D64
+
+nw4r/ef/ef_emitterform.cpp:
+	.text       start:0x80017D64 end:0x80018300
+	.sdata2     start:0x806175D8 end:0x80617608
+
+nw4r/ef/ef_creationqueue.cpp:
+	.text       start:0x80018300 end:0x80018740
+
+nw4r/ef/ef_emform.cpp:
+	.text       start:0x80018740 end:0x800187F8
+	.ctors      start:0x803E6F90 end:0x803E6F94
+	.data       start:0x8042CE28 end:0x8042CE60
+	.sbss       start:0x806163B8 end:0x806163D8
+
+nw4r/ef/emform/ef_point.cpp:
+	.text       start:0x800187F8 end:0x80018B40
+	.data       start:0x8042CE60 end:0x8042CE70
+	.sdata2     start:0x80617608 end:0x80617638
+
+nw4r/ef/emform/ef_line.cpp:
+	.text       start:0x80018B40 end:0x80018E78
+	.data       start:0x8042CE70 end:0x8042CE80
+	.sdata2     start:0x80617638 end:0x80617660
+
+nw4r/ef/emform/ef_disc.cpp:
+	.text       start:0x80018E78 end:0x800193AC
+	.data       start:0x8042CE80 end:0x8042CE90
+
+nw4r/ef/emform/ef_sphere.cpp:
+	.text       start:0x800193AC end:0x80019C00
+
+nw4r/ef/emform/ef_cylinder.cpp:
+	.text       start:0x80019C00 end:0x8001A3B0
+
+nw4r/ut/ut_list.cpp:
+	.text       start:0x80089604 end:0x800898A0
+
+nw4r/ut/ut_LinkList.cpp:
+	.text       start:0x800898A0 end:0x80089A0C
+
+nw4r/ut/ut_binaryFileFormat.cpp:
+	.text       start:0x80089A0C end:0x80089A80
+
+nw4r/ut/ut_CharStrmReader.cpp:
+	.text       start:0x80089A80 end:0x80089B90
+
+nw4r/ut/ut_TagProcessorBase.cpp:
+	.text       start:0x80089B90 end:0x8008A260
+	.data       start:0x8042F5E0 end:0x8042F608
+	.sdata2     start:0x80618070 end:0x80618078
+
+nw4r/ut/ut_IOStream.cpp:
+	.text       start:0x8008A260 end:0x8008A28C
+	.ctors      start:0x803E6FCC end:0x803E6FD0
+	.sbss       start:0x806164F8 end:0x80616500
+
+nw4r/ut/ut_FileStream.cpp:
+	.text       start:0x8008A28C end:0x8008A3F0
+	.ctors      start:0x803E6FD0 end:0x803E6FD4
+	.sbss       start:0x80616500 end:0x80616508
+
+nw4r/ut/ut_DvdFileStream.cpp:
+	.text       start:0x8008A3F0 end:0x8008A9C8
+	.ctors      start:0x803E6FD4 end:0x803E6FD8
+	.data       start:0x8042F608 end:0x8042F670
+	.sbss       start:0x80616508 end:0x80616510
+
+nw4r/ut/ut_DvdLockedFileStream.cpp:
+	.text       start:0x8008A9C8 end:0x8008AD68
+	.ctors      start:0x803E6FD8 end:0x803E6FDC
+	.data       start:0x8042F670 end:0x8042F6D8
+	.bss        start:0x804BE2A8 end:0x804BE2C0
+	.sbss       start:0x80616510 end:0x80616528
+
+nw4r/ut/ut_NandFileStream.cpp:
+	.text       start:0x8008AD68 end:0x8008BA0C
+	.ctors      start:0x803E6FDC end:0x803E6FE0
+	.data       start:0x8042F6D8 end:0x8042F738
+	.sbss       start:0x80616528 end:0x80616530
+
+nw4r/ut/ut_LockedCache.cpp:
+	.text       start:0x8008BA0C end:0x8008BBB8
+	.ctors      start:0x803E6FE0 end:0x803E6FE4
+	.bss        start:0x804BE2C0 end:0x804BE2E0
+
+nw4r/db/db_exception.cpp:
+	.text       start:0x80095BD0 end:0x80096B04
+	.data       start:0x8042FA20 end:0x8042FFF0
+	.bss        start:0x804BE758 end:0x804C2AB8
+	.sdata      start:0x806151E0 end:0x80615218
+	.sbss       start:0x80616558 end:0x80616560
+	.sdata2     start:0x806180E0 end:0x806180E8
+
+runtime/__init_cpp_exceptions.cpp:
+	.text       start:0x800CA628 end:0x800CA698
+	.ctors      start:0x803E6F80 end:0x803E6F84 rename:.ctors$10
+	.dtors      start:0x803E70C0 end:0x803E70C4 rename:.dtors$10
+	.dtors      start:0x803E70C4 end:0x803E70C8 rename:.dtors$15
+	.sdata      start:0x806152E0 end:0x806152E8
+
+revolution/MTX/mtx.c:
+	.text       start:0x8013A430 end:0x8013B048
+	.sdata      start:0x80615550 end:0x80615558
+
+revolution/OS/OSCache.c:
+	.text       start:0x80141B28 end:0x80142158
+	.data       start:0x804409E8 end:0x80440C20
+
+revolution/OS/OSReset.c:
+	.text       start:0x80147DE8 end:0x80148818
+	.data       start:0x80441CE0 end:0x80441F68
+	.sdata      start:0x80615618 end:0x80615620
+	.sbss       start:0x80616C98 end:0x80616CA8
+
+Pack/RPKernel/RPSysSystem.cpp:
+	.text       start:0x8022E4EC end:0x80230940
+	.ctors      start:0x803E7064 end:0x803E7068
+
+main.cpp:
+	.text       start:0x80230940 end:0x80230974

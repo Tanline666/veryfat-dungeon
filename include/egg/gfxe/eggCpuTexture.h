@@ -23,7 +23,7 @@ private:
     void* mpBuffer; // at 0x10
 
 public:
-    enum EGradationKind {
+    enum GraType {
         GRADATION_LINEAR,            // y=x
         GRADATION_QUADRATIC,         // y=x^2
         GRADATION_CUBIC,             // y=x^3
@@ -35,10 +35,10 @@ public:
 
 public:
     // @bug Texture buffer is leaked
-    virtual ~CpuTexture() {}                      // at 0x8
-    virtual void configure();                     // at 0xC
-    virtual void getTexObj(GXTexObj* pObj) const; // at 0x10
-    virtual void load(GXTexMapID map);            // at 0x14
+    virtual ~CpuTexture() {}  // at 0x8
+    virtual void configure(); // at 0xC
+    void getTexObj(GXTexObj* pObj) const;
+    void load(GXTexMapID map);
 
     CpuTexture();
     CpuTexture(u16 width, u16 height, GXTexFmt format);
@@ -50,9 +50,9 @@ public:
     u32 getTexBufferSize() const;
 
     void fillNormalMapSphere();
-    void fillGradation(EGradationKind kind, int dir, u16 tableStart,
-                       u16 tableGoal, const GXColor& c1, const GXColor& c2,
-                       bool wrap, bool setAll);
+    void fillGradation(GraType kind, int dir, u16 tableStart, u16 tableGoal,
+                       const GXColor& c1, const GXColor& c2, bool wrap,
+                       bool setAll);
 
     void setColor(u16 x, u16 y, GXColor color);
 

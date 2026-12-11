@@ -14,6 +14,10 @@ namespace EGG {
 nw4r::ut::List DvdFile::sDvdList;
 bool DvdFile::sIsInitialized = false;
 
+u32 DvdFile::getFileSize() const {
+    return mAsyncContext.fileInfo.size;
+}
+
 void DvdFile::initialize() {
     if (sIsInitialized) {
         return;

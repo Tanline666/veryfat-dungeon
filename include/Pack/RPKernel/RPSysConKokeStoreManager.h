@@ -13,13 +13,13 @@
 //! @{
 
 // Forward declarations
-class IRPSysKokeshiCtrlDataCallback;
-class RPSysKokeshiCtrlDataMgr;
+class IRPSysConKokeDataCallback;
+class RPSysConKokeStore;
 
 /**
  * @~english @brief Controller Mii manager
  */
-class RPSysKokeshiCtrlMgr {
+class RPSysConKokeStoreManager {
 private:
     /**
      * @~english @brief Lifetime manager
@@ -41,7 +41,7 @@ private:
     void* unk10;
 
     //! Data manager for each controller
-    RPSysKokeshiCtrlDataMgr* mpDataMgrs[RP_MAX_CONTROLLERS]; // at 0x14
+    RPSysConKokeStore* mpDataMgrs[RP_MAX_CONTROLLERS]; // at 0x14
 
 public:
     /**
@@ -52,13 +52,13 @@ public:
      * data heap
      * @~english @param heapSize Size of the controller data heap
      */
-    RPSysKokeshiCtrlMgr(IRPSysKokeshiCtrlDataCallback* pCallback,
-                        EGG::Heap* pParentHeap, u32 heapSize);
+    RPSysConKokeStoreManager(IRPSysConKokeDataCallback* pCallback,
+                             EGG::Heap* pParentHeap, u32 heapSize);
 
     /**
      * @~english @brief Destructor
      */
-    virtual ~RPSysKokeshiCtrlMgr(); // at 0x8
+    virtual ~RPSysConKokeStoreManager(); // at 0x8
 
     /**
      * @~english @brief Notifies the user that all resources will be destroyed

@@ -809,6 +809,13 @@ nw4r/ut/ut_TextWriterBase.cpp:
 egg/gfxe/eggStateGX.cpp:
 	.text       start:0x8009BB04 end:0x8009C700
 
+egg/gfxe/eggCapTexture.cpp:
+	.text       start:0x8009D3D0 end:0x8009D5D0
+
+egg/gfxe/eggCpuTexture.cpp:
+	.text       start:0x8009D5D0 end:0x8009E734
+	.data       start:0x8070AFD0 end:0x8070AFE0
+
 egg/gfxe/eggDrawGX.cpp:
 	.text       start:0x8009E734 end:0x800A11F8
 	.ctors      start:0x80688D28 end:0x80688D2C
@@ -905,8 +912,15 @@ egg/core/eggVideo.cpp:
 egg/core/eggXfb.cpp:
 	.text       start:0x800C1658 end:0x800C16F4
 
+egg/core/eggXfbManager.cpp:
+	.text       start:0x800C16F4 end:0x800C19DC
+
+egg/core/eggDvdRipper.cpp:
+	.text       start:0x800C19DC end:0x800C1C04
+	.sdata      start:0x80813CA8 end:0x80813CB0
+
 egg/core/eggDvdFile.cpp:
-	.text       start:0x800C1C0C end:0x800C1FCC
+	.text       start:0x800C1C04 end:0x800C1FCC
 	.data       start:0x8070B8C0 end:0x8070B8E8
 	.bss        start:0x807AB3C8 end:0x807AB3D4
 	.sbss       start:0x808163C0 end:0x808163C8
@@ -959,6 +973,9 @@ egg/audio/eggAudioSystem.cpp:
 	.text       start:0x800C8C4C end:0x800C8DA0
 	.sbss       start:0x80816408 end:0x8081640C
 	.sdata2     start:0x80818D38 end:0x80818D48
+
+egg/util/eggMsgRes.cpp:
+	.text       start:0x800C8DA0 end:0x800C9034
 
 egg/util/eggException.cpp:
 	.text       start:0x800C9034 end:0x800C9524
@@ -1306,6 +1323,10 @@ revolution/OS/OSArena.c:
 	.text       start:0x80143F50 end:0x80144044
 	.sdata      start:0x80813FB0 end:0x80813FB8
 	.sbss       start:0x80816980 end:0x80816988
+
+revolution/OS/OSCache.c:
+	.text       start:0x80144510 end:0x80144BB8
+	.data       start:0x8071AC38 end:0x8071AE70
 
 revolution/OS/OSContext.c:
 	.text       start:0x80144BC0 end:0x801455CC
@@ -1772,7 +1793,7 @@ Pack/RPHealth/RPHealthPackBootScene.cpp:
 	.rodata     start:0x806B5800 end:0x806B5830
 	.data       start:0x80746CA8 end:0x80746DB8
 
-Pack/RPHealth/RPHealthCapture.cpp:
+Pack/RPHealth/RPHealthPackCaptureScene.cpp:
 	.text       start:0x802EA3F8 end:0x802EBC4C
 	.rodata     start:0x806B5830 end:0x806B5900
 	.data       start:0x80746DB8 end:0x80746E18

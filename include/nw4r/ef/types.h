@@ -92,6 +92,8 @@ inline u8 ConvertF32RadToU8(f32 rad) {
     ALPHA_MODULATE((result).b, (color1).b, (color2).b);                        \
     ALPHA_MODULATE((result).a, (color1).a, (color2).a);
 
+#define NW4R_EF_HAS_BIT(val, flag) (((val) & (flag)) != 0)
+
 } // namespace ef
 } // namespace nw4r
 

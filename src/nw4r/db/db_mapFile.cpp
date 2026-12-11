@@ -14,6 +14,8 @@ static MapFile* sMapFileList = NULL;
 
 static u8 (*GetCharPtr_)(const u8* buf) = NULL;
 
+#if !defined(VERSION_HFNJ01_RELEASE)
+
 bool MapFile_Exists() {
     return (sMapFileList != NULL) ? TRUE : FALSE;
 }
@@ -280,6 +282,7 @@ bool MapFile_QuerySymbol(u32 address, u8* strBuf, u32 strBufSize) {
 
     return FALSE;
 }
+#endif
 
 } // namespace db
 } // namespace nw4r

@@ -8,7 +8,10 @@
 #include <string.h>
 
 static OSShutdownFunctionQueue ShutdownFunctionQueue;
+static u32 bootThisDol = NULL;
 volatile BOOL __OSIsReturnToIdle = FALSE;
+
+void __OSRelaunchTitle(u32 resetCode);
 
 static void KillThreads(void);
 
@@ -189,6 +192,35 @@ void OSShutdownSystem(void) {
         OSDisableScheduler();
         __OSShutdownDevices(OS_SD_EVENT_SHUTDOWN);
         __OSShutdownToSBY();
+    }
+}
+
+void OSRestart(u32 resetCode) {
+    u8 type;
+
+    type = OSGetAppType();
+
+    __OSStopPlayRecord();
+    __OSUnRegisterStateEvent();
+
+    if (type == OS_APP_TYPE_CHANNEL) {
+        OSDisableScheduler();
+        __OSShutdownDevices(OS_SD_EVENT_RESTART);
+        OSEnableScheduler();
+
+        __OSRelaunchTitle(resetCode);
+    } else if (type == OS_APP_TYPE_DVD) {
+        OSDisableScheduler();
+        __OSShutdownDevices(OS_SD_EVENT_RESTART);
+        OSEnableScheduler();
+
+        __OSReboot(resetCode, bootThisDol);
+    }
+
+    {
+        OSDisableScheduler();
+        __OSShutdownDevices(OS_SD_EVENT_REBOOT);
+        __OSHotResetForError();
     }
 }
 

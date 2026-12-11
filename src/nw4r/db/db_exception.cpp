@@ -47,8 +47,7 @@ static void WaitTime_(s32 time);
 static void DrawConsoleEndless_(ConsoleHandle console);
 
 static ExceptionHead sException;
-// TODO(texline) why?
-static u8 sThreadBuffer[16384];
+static u8 sThreadBuffer[4096 * 4];
 static OSMessage sMsgBuffer[1];
 
 static const char* CPU_EXP_NAME[] = {

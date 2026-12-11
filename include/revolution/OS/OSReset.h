@@ -48,6 +48,8 @@ BOOL __OSCallShutdownFunctions(u32 pass, u32 event);
 void __OSShutdownDevices(u32 event);
 u8 __OSGetDiscState(u8 out);
 void OSShutdownSystem(void);
+void OSRestart(u32 resetCode);
+void __OSReboot(u32 resetCode, u32 bootDol);
 void OSReturnToMenu(void);
 void __OSReturnToMenul(u32 launchCode, const char* arg, ...);
 void __OSReturnToMenuForError(void);

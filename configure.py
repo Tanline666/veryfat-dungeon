@@ -32,8 +32,11 @@ from tools.project import (
 DEFAULT_VERSION = 0
 VERSIONS = [
     "RFPE01",  # 0
+    "HFNJ01_RELEASE",
 ]
 
+# Game subversions for reconstruction and modding. This might be deprecated in the
+# future if other official builds are discovered.
 DEFAULT_TARGET = 0
 TARGETS = [
     "PRODUCT",
@@ -298,7 +301,16 @@ cflags_rel = [
     "-sdata2 0",
 ]
 
-config.linker_version = "Wii/1.0"
+
+def MWVersion(cfg_version: str | None) -> str:
+    match cfg_version:
+        case "HFNJ01_RELEASE":
+            return "GC/3.0a5.2"
+        case _:
+            return "Wii/1.0"
+
+
+config.linker_version = MWVersion(config.version)
 
 
 # Helper function for Dolphin libraries
@@ -521,13 +533,13 @@ config.libs = [
             Object(Matching, "nw4r/ef/ef_draworder.cpp"),
             Object(Matching, "nw4r/ef/ef_effect.cpp"),
             Object(Matching, "nw4r/ef/ef_effectsystem.cpp"),
-            Object(Matching, "nw4r/ef/ef_emitter.cpp"),
+            Object(MatchingFor("RFPE01"), "nw4r/ef/ef_emitter.cpp"),
             Object(NonMatching, "nw4r/ef/ef_animcurve.cpp"),
             Object(NonMatching, "nw4r/ef/ef_postfield.cpp"),
             Object(Matching, "nw4r/ef/ef_particle.cpp"),
             Object(NonMatching, "nw4r/ef/ef_particlemanager.cpp"),
             Object(Matching, "nw4r/ef/ef_resource.cpp"),
-            Object(Matching, "nw4r/ef/ef_util.cpp"),
+            Object(MatchingFor("RFPE01"), "nw4r/ef/ef_util.cpp"),
             Object(Matching, "nw4r/ef/ef_handle.cpp"),
             Object(Matching, "nw4r/ef/ef_emitterform.cpp"),
             Object(Matching, "nw4r/ef/ef_creationqueue.cpp"),
@@ -729,6 +741,8 @@ config.libs = [
         "progress_category": "egg",
         "objects": [
             Object(NonMatching, "egg/gfxe/eggStateGX.cpp"),
+            Object(NonMatching, "egg/gfxe/eggCapTexture.cpp"),
+            Object(NonMatching, "egg/gfxe/eggCpuTexture.cpp"),
             Object(NonMatching, "egg/gfxe/eggDrawGX.cpp"),
             Object(NonMatching, "egg/gfxe/eggLightManager.cpp"),
             Object(NonMatching, "egg/gfxe/eggLightTexture.cpp"),
@@ -749,6 +763,8 @@ config.libs = [
             Object(NonMatching, "egg/core/eggStream.cpp"),
             Object(Matching, "egg/core/eggVideo.cpp"),
             Object(NonMatching, "egg/core/eggXfb.cpp"),
+            Object(NonMatching, "egg/core/eggXfbManager.cpp"),
+            Object(Matching, "egg/core/eggDvdRipper.cpp"),
             Object(Matching, "egg/core/eggDvdFile.cpp"),
             Object(Matching, "egg/core/eggScene.cpp"),
             Object(NonMatching, "egg/core/eggProcessMeter.cpp"),
@@ -771,7 +787,7 @@ config.libs = [
         "progress_category": "runtime",  # str | List[str]
         "objects": [
             Object(NonMatching, "runtime/global_destructor_chain.c"),
-            Object(Matching, "runtime/__init_cpp_exceptions.cpp"),
+            Object(MatchingFor("RFPE01"), "runtime/__init_cpp_exceptions.cpp"),
             Object(Matching, "runtime/Gecko_ExceptionPPC.c"),
             Object(Matching, "runtime/GCN_mem_alloc.c"),
         ],
@@ -866,6 +882,7 @@ config.libs = [
             Object(Matching, "revolution/OS/OSAlarm.c"),
             Object(Matching, "revolution/OS/OSAlloc.c"),
             Object(Matching, "revolution/OS/OSArena.c"),
+            Object(Matching, "revolution/OS/OSCache.c"),
             Object(Matching, "revolution/OS/OSContext.c"),
             Object(Matching, "revolution/OS/OSError.c"),
             Object(NonMatching, "revolution/OS/OSExec.c"),
@@ -1039,7 +1056,7 @@ config.libs = [
             Object(NonMatching, "Pack/RPHealth/RPHealthCommon/RPHealthMainScene.cpp"),
             Object(NonMatching, "Pack/RPHealth/RPHealthCommon/RPHealthWiiBoard.cpp"),
             Object(NonMatching, "Pack/RPHealth/RPHealthPackBootScene.cpp"),
-            Object(NonMatching, "Pack/RPHealth/RPHealthCapture.cpp"),
+            Object(NonMatching, "Pack/RPHealth/RPHealthPackCaptureScene.cpp"),
         ],
     },
     {

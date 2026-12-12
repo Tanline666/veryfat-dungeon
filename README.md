@@ -5,7 +5,7 @@ Wii Fit Plus
 [<img src="https://decomp.dev/Tanline666/veryfat-dungeon.svg?w=512&h=256" width="512" height="256" alt="A visual">](Progress)
 <!-- markdownlint-enable MD033 -->
 
-[“ú–{Œê”Å‚Í‚±‚¿‚ç](README.ja.md)
+[æ—¥æœ¬èªç‰ˆã¯ã“ã¡ã‚‰](README.ja.md)
 
 A work-in-progress decompilation of Wii Fit Plus.
 

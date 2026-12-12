@@ -2,19 +2,19 @@ Wii Fit Plus
 =============
 
 <!-- markdownlint-disable MD033 -->
-[<img src="https://decomp.dev/Tanline666/veryfat-dungeon.svg?w=512&h=256" width="512" height="256" alt="A visual">](�i��)
+[<img src="https://decomp.dev/Tanline666/veryfat-dungeon.svg?w=512&h=256" width="512" height="256" alt="A visual">](進捗)
 <!-- markdownlint-enable MD033 -->
 
 [English version](README.md)
 
-Wii Fit Plus�̍�ƒ��̋t�R���p�C���ł��B
+Wii Fit Plusの作業中の逆コンパイルです。
 
-���̃��|�W�g���́A�Q�[�����̎��Y��A�Z���u���R�[�h���܂܂�܂���B�����̃Q�[���R�s�[�͕K�v�ł��B\
+このリポジトリは、ゲーム元の資産やアセンブリコードを含まれません。既存のゲームコピーは必要です。\
 
-�T�|�[�g�����o�[�W����
+サポートされるバージョン
 
-- `RFPE01`: Rev 0 (US Product) **�f�t�H���g**
-- `HFNJ01_RELEASE`: Wii Fit���炾�`�F�b�N�`�����l�� Rev 0 (JP Release)
+- `RFPE01`: Rev 0 (US Product) **デフォルト**
+- `HFNJ01_RELEASE`: Wii Fitからだチェックチャンネル Rev 0 (JP Release)
 
 Special thanks to Kiwi and everyone besides myself who works on the Wii Sports project: the source files and included libraries are adapted from their work. Thank you!
 
@@ -24,44 +24,44 @@ Dependencies
 Windows
 --------
 
-Windows�̃��[�U�[�́A�l�C�e�B�u�c�[�����O���g���̂�**���������߂ł��B** WSL��msys2�̕K�v������܂���B\
-��WSL�Ɏ��s����΁A[objdiff](#diffing)�͎����I�̃��r���h�̂��߂̃t�@�C���V�X�e������̒ʒm���󂯂܂���B
+Windowsのユーザーは、ネイティブツーリングを使うのが**強いお勧めです。** WSLやmsys2の必要がありません。\
+※WSLに実行すれば、[objdiff](#diffing)は自動的のリビルドのためのファイルシステムからの通知を受けません。
 
-- [Python](https://www.python.org/downloads/)���C���X�g�[�����āA`%PATH%`�ɒǉ��B
-  - [Windows Store](https://apps.microsoft.com/store/detail/python-311/9NRWMJP3717K) �̔z�M���p�ł��B
-- [ninja](https://github.com/ninja-build/ninja/releases)���C���X�g�[�����āA`%PATH%`�ɒǉ��B
-  - pip�ł�quick install�� `pip install ninja`
+- [Python](https://www.python.org/downloads/)をインストールして、`%PATH%`に追加。
+  - [Windows Store](https://apps.microsoft.com/store/detail/python-311/9NRWMJP3717K) の配信も可用です。
+- [ninja](https://github.com/ninja-build/ninja/releases)をインストールして、`%PATH%`に追加。
+  - pipでのquick installは `pip install ninja`
 
 macOS
 ------
 
-- [ninja](https://github.com/ninja-build/ninja/wiki/Pre-built-Ninja-packages)�̃C���X�g�[��
+- [ninja](https://github.com/ninja-build/ninja/wiki/Pre-built-Ninja-packages)のインストール
 
   ```sh
   brew install ninja
   ```
 
-32�r�b�g�o�C�i����Windows���s�t�@�C�����~�j�}����wrap����[wibo](https://github.com/decompals/wibo)�͎����I�Ƀ_�E�����[�h���܂��B
+32ビットバイナリのWindows実行ファイルをミニマルでwrapする[wibo](https://github.com/decompals/wibo)は自動的にダウンロードします。
 
 Linux
 ------
 
-- [ninja](https://github.com/ninja-build/ninja/wiki/Pre-built-Ninja-packages)�̃C���X�g�[��
+- [ninja](https://github.com/ninja-build/ninja/wiki/Pre-built-Ninja-packages)のインストール
 
-32�r�b�g�o�C�i����Windows���s�t�@�C�����~�j�}����wrap����[wibo](https://github.com/decompals/wibo)�͎����I�Ƀ_�E�����[�h���܂��B
+32ビットバイナリのWindows実行ファイルをミニマルでwrapする[wibo](https://github.com/decompals/wibo)は自動的にダウンロードします。
 
-�r���h
+ビルド
 ========
 
-- ���|�W�g����clone���āF
+- リポジトリをcloneして：
 
   ```sh
   git clone https://github.com/my/repo.git
   ```
 
-- �Q�[���̃f�B�X�N�C���[�W��`orig/GAMEID`�ɃR�s�[���܂��B
-  - �T�|�[�g�����t�H�[�}�b�g�F ISO (GCM)�ARVZ�AWIA�AWBFS�ACISO�ANFS�AGCZ�ATGC
-  - ���r���h�̌�ɁA�f�B�X�N�C���[�W���폜����̂�OK�B
+- ゲームのディスクイメージを`orig/GAMEID`にコピーします。
+  - サポートされるフォーマット： ISO (GCM)、RVZ、WIA、WBFS、CISO、NFS、GCZ、TGC
+  - 初ビルドの後に、ディスクイメージを削除するのはOK。
 
 - Configure:
 
@@ -69,7 +69,7 @@ Linux
   python configure.py
   ```
 
-  `RFPE01`�ȊO�̃o�[�W�������g�������Ȃ�A���̃o�[�W������`--version`�Ŏw�肵�āB
+  `RFPE01`以外のバージョンを使いたいなら、そのバージョンを`--version`で指定して。
 
 - Build:
 
@@ -80,10 +80,10 @@ Linux
 Diffing
 =======
 
-���r���h�����������A`objdiff.json`���v���W�F�N�g�̃��[�g�ɑ��݂��Ă�͂��ł��B
+初ビルドが成功する後、`objdiff.json`がプロジェクトのルートに存在してるはずです。
 
-�ŐV��[encounter/objdiff](https://github.com/encounter/objdiff)�����[�X���_�E�����[�h���āA`File > Project... > Project directory`��ݒ肵�Ă��������BConfiguration�͎����I�Ƀ��[�h����͂��ł��B
+最新の[encounter/objdiff](https://github.com/encounter/objdiff)リリースをダウンロードして、`File > Project... > Project directory`を設定してください。Configurationは自動的にロードするはずです。
 
-���ӂ̃I�u�W�F�N�g��I�����Adiff���n�߂܂��B�v���W�F�N�g�ւ̕ύX�i�\�[�X�A�w�b�_�[�A`configure.py`�A`splits.txt`�����`symbols.txt`�j�͎����I�̃��r���h���΂��܂��B
+左辺のオブジェクトを選択し、diffが始めます。プロジェクトへの変更（ソース、ヘッダー、`configure.py`、`splits.txt`および`symbols.txt`）は自動的のリビルドを飛ばします。
 
 ![](assets/objdiff.png)

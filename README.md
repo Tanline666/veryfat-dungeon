@@ -2,8 +2,10 @@ Wii Fit Plus
 =============
 
 <!-- markdownlint-disable MD033 -->
-[<img src="https://decomp.dev/Tanline666/veryfat-dungeon.svg?w=512&h=256" width="512" height="256" alt="A visual">][Progress]
+[<img src="https://decomp.dev/Tanline666/veryfat-dungeon.svg?w=512&h=256" width="512" height="256" alt="A visual">](Progress)
 <!-- markdownlint-enable MD033 -->
+
+[“ú–{Œê”Å‚Í‚±‚¿‚ç](README.ja.md)
 
 A work-in-progress decompilation of Wii Fit Plus.
 
@@ -66,7 +68,7 @@ Building
   python configure.py
   ```
 
-  To use a version other than `GAMEID` (USA), specify it with `--version`.
+  To use a version other than `RFPE01`, specify it with `--version`.
 
 - Build:
 

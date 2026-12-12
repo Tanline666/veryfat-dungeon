@@ -131,7 +131,7 @@ public:
         return getDevType() == cDEV_CORE || isFreestyle();
     }
     bool isFreestyle() const {
-        return getDevType() == cDEV_FREESTYLE;
+        return getDevType() == (u32)cDEV_FREESTYLE;
     }
 
     s8 getDPDValidFlag() const {

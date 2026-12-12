@@ -1654,6 +1654,10 @@ Pack/RPKernel/IRPSysHostIOSocket.cpp:
 	.text       start:0x801DF784 end:0x801DF848
 	.data       start:0x80740218 end:0x80740228
 
+Pack/RPKernel/RPSysKokeshiManager.cpp:
+	.text       start:0x801E01EC end:0x801E1600
+	.sbss       start:0x80816D38 end:0x80816D40
+
 Pack/RPKernel/RPSysEffectMgr.cpp:
 	.text       start:0x801E1600 end:0x801E3400
 	.data       start:0x80740298 end:0x807403B0

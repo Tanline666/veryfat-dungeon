@@ -23,22 +23,21 @@ public:
     }
 
     void initialize3D(TAudioSound3DMgrArg* arg) {
-
+        mSound3DManager.SetMaxPriorityReduction(arg->maxPrioReduction);
         for (int i = 0; i < N; i++) {
-            mSound3DManagers[i].SetMaxPriorityReduction(arg->maxPrioReduction);
 
             mSound3DListeners[i].SetInteriorSize(arg->interiorSize);
             mSound3DListeners[i].SetMaxVolumeDistance(arg->maxVolumeDistance);
             mSound3DListeners[i].SetUnitDistance(arg->unitDistance);
 
-            mSound3DManagers[i].AddListener(&mSound3DListeners[i]);
+            mSound3DManager.AddListener(&mSound3DListeners[i]);
         }
     }
 
     void setParam3D(TAudioSound3DMgrArg* arg) {
-        for (int i = 0; i < N; i++) {
-            mSound3DManagers[i].SetMaxPriorityReduction(arg->maxPrioReduction);
+        mSound3DManager.SetMaxPriorityReduction(arg->maxPrioReduction);
 
+        for (int i = 0; i < N; i++) {
             mSound3DListeners[i].SetInteriorSize(arg->interiorSize);
             mSound3DListeners[i].SetMaxVolumeDistance(arg->maxVolumeDistance);
             mSound3DListeners[i].SetUnitDistance(arg->unitDistance);
@@ -55,9 +54,9 @@ public:
         }
 
         for (int i = 0; i < N; i++) {
-            u32 heapSize = mSound3DManagers[i].GetRequiredMemSize(archive);
+            u32 heapSize = mSound3DManager.GetRequiredMemSize(archive);
             void* pHeapBuffer = heap->Alloc(heapSize, NULL, NULL);
-            mSound3DManagers[i].Setup(archive, pHeapBuffer, heapSize);
+            mSound3DManager.Setup(archive, pHeapBuffer, heapSize);
         }
     }
 
@@ -65,8 +64,8 @@ public:
         mSoundArchive3D = NULL;
     }
 
-    nw4r::snd::Sound3DManager& getSound3DManager(s32 cam_num) {
-        return mSound3DManagers[cam_num];
+    nw4r::snd::Sound3DManager& getSound3DManager() {
+        return mSound3DManager;
     }
 
     nw4r::snd::Sound3DListener& getSound3DListener(s32 cam_num) {
@@ -83,7 +82,7 @@ public:
     }
 
 private:
-    nw4r::snd::Sound3DManager mSound3DManagers[N];
+    nw4r::snd::Sound3DManager mSound3DManager;
     nw4r::snd::Sound3DListener mSound3DListeners[N];
     nw4r::snd::SoundArchive* mSoundArchive3D;
 

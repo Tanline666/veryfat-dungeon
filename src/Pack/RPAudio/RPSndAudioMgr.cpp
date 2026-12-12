@@ -91,7 +91,7 @@ void RPSndAudioMgr::initialize(Arg* pArg) {
     saveState();
 
     for (int i = 0; i < RP_MAX_CONTROLLERS; i++) {
-        RPSndObject::setCommonManager(&getSound3DManager(i), i);
+        RPSndObject::setCommonManager(&getSound3DManager(), i);
     }
     RPSndObject::initList();
 

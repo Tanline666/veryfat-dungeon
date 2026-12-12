@@ -26,11 +26,6 @@ SimpleAudioMgrWithSound3D::~SimpleAudioMgrWithSound3D() {}
 SimpleAudioMgrWithFx::~SimpleAudioMgrWithFx() {}
 #endif
 
-/******************************************************************************
- *
- * ExpAudioMgr
- *
- ******************************************************************************/
 ExpAudioMgr::ExpAudioMgr() {}
 
 ExpAudioMgr::~ExpAudioMgr() {}
@@ -56,7 +51,7 @@ void ExpAudioMgr::initialize(Arg* pArg) {
     initialize3D(static_cast<ExpAudioMgrArg*>(pArg));
 
     AudioSound3DActor::setCommonPlayer(mPlayer);
-    AudioSound3DActor::setCommonManager(&getSound3DManager(0));
+    AudioSound3DActor::setCommonManager(&getSound3DManager());
 
     if (mHeap.IsValid()) {
         bool ret = initializeFx(&mHeap, static_cast<ExpAudioMgrArg*>(pArg));

@@ -971,6 +971,7 @@ config.libs = [
             Object(NonMatching, "Pack/RPKernel/RPSysCalendar.cpp"),
             Object(NonMatching, "Pack/RPKernel/RPSysException.cpp"),
             Object(Matching, "Pack/RPKernel/IRPSysHostIOSocket.cpp"),
+            Object(NonMatching, "Pack/RPKernel/RPSysKokeshiManager.cpp"),
             Object(NonMatching, "Pack/RPKernel/RPSysEffectMgr.cpp"),
             Object(NonMatching, "Pack/RPKernel/RPSysEffectBase.cpp"),
             Object(NonMatching, "Pack/RPKernel/RPSysLayout.cpp"),

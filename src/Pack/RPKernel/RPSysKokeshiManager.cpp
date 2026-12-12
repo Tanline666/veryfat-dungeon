@@ -58,7 +58,7 @@ const char* RPSysKokeshiManager::HAND_FILE_NAMES[HandType_Max] = {
  * @~english @brief Constructor
  */
 RPSysKokeshiManager::RPSysKokeshiManager()
-    : IRPSysHostIOSocket("Kokeshi Manager") {
+    : IRPSysHostIOSocket("KokeshiManager") {
 
     mpNglBuffer = new (32) u8[RFLGetWorkSize(false)];
     mFriendRandomNum = RFL_DB_CHAR_MAX;

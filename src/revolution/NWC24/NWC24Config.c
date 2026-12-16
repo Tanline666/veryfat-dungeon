@@ -205,7 +205,7 @@ u16 NWC24GetGroupId(void) {
         break;
     }
 
-    case OS_APP_TYPE_CHANNEL: {
+    case OS_APP_TYPE_NAND: {
         pHomeDir = NWC24WorkP->pathWork;
 
         if (NANDGetHomeDir(pHomeDir) == NAND_RESULT_OK) {

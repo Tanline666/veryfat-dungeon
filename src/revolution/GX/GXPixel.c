@@ -2,7 +2,7 @@
 
 #include <math.h>
 
-void GXSetFog(GXFogType type, f32 start, f32 end, f32 nearz, f32 farz,
+void GXSetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz,
               GXColor color) {
     f32 a, c;
     u32 a_bits, c_bits;
@@ -23,25 +23,25 @@ void GXSetFog(GXFogType type, f32 start, f32 end, f32 nearz, f32 farz,
     ortho = GX_FOG_GET_PROJ(type);
 
     if (ortho) {
-        if (farz == nearz || end == start) {
+        if (farz == nearz || endz == startz) {
             a = 0.0f;
             c = 0.0f;
         } else {
-            a = (1.0f / (end - start)) * (farz - nearz);
-            c = (1.0f / (end - start)) * (start - nearz);
+            a = (1.0f / (endz - startz)) * (farz - nearz);
+            c = (1.0f / (endz - startz)) * (startz - nearz);
         }
     } else {
         f32 f28, f25, f24;
         u32 expB, magB, shiftB;
 
-        if (farz == nearz || end == start) {
+        if (farz == nearz || endz == startz) {
             f28 = 0.0f;
             f25 = 0.5f;
             f24 = 0.0f;
         } else {
-            f28 = (farz * nearz) / ((farz - nearz) * (end - start));
+            f28 = (farz * nearz) / ((farz - nearz) * (endz - startz));
             f25 = farz / (farz - nearz);
-            f24 = start / (end - start);
+            f24 = startz / (endz - startz);
         }
 
         expB = 0;
@@ -175,11 +175,11 @@ void GXSetAlphaUpdate(GXBool enable) {
     gxdt->lastWriteWasXF = FALSE;
 }
 
-void GXSetZMode(GXBool enableTest, GXCompare func, GXBool enableUpdate) {
+void GXSetZMode(GXBool compare_enable, GXCompare func, GXBool update_enable) {
     u32 zModeReg = gxdt->zMode;
-    GX_BP_SET_ZMODE_TEST_ENABLE(zModeReg, enableTest);
+    GX_BP_SET_ZMODE_TEST_ENABLE(zModeReg, compare_enable);
     GX_BP_SET_ZMODE_COMPARE(zModeReg, func);
-    GX_BP_SET_ZMODE_UPDATE_ENABLE(zModeReg, enableUpdate);
+    GX_BP_SET_ZMODE_UPDATE_ENABLE(zModeReg, update_enable);
 
     GX_BP_LOAD_REG(zModeReg);
     gxdt->zMode = zModeReg;

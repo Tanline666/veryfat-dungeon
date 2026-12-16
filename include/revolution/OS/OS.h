@@ -31,7 +31,7 @@ typedef enum {
 typedef enum {
     OS_APP_TYPE_IPL = 0x40,
     OS_APP_TYPE_DVD = 0x80,
-    OS_APP_TYPE_CHANNEL = 0x81,
+    OS_APP_TYPE_NAND = 0x81,
 } OSAppType;
 
 typedef enum {
@@ -76,6 +76,10 @@ void __OSFPRInit(void);
 u32 __OSGetHollywoodRev(void);
 void __OSGetIOSRev(OSIOSRev* rev);
 u32 OSGetConsoleType(void);
+/**
+ * @~english @brief Initializes the OS.
+ * @~japanese @brief OSを初期化する。
+ */
 void OSInit(void);
 OSExceptionHandler __OSSetExceptionHandler(u8 type, OSExceptionHandler handler);
 OSExceptionHandler __OSGetExceptionHandler(u8 type);
@@ -83,7 +87,24 @@ void OSDefaultExceptionHandler(u8 type, OSContext* ctx);
 void __OSPSInit(void);
 u32 __OSGetDIConfig(void);
 void OSRegisterVersion(const char* ver);
+/**
+ * @~english @brief Gets the first four characters of the game ID.
+ * @~japanese @brief ゲームIDの最初の4文字を取得する。
+ *
+ * @~english @return In Wii Fit Plus, RFP followed by the region code (e.g.
+ * RFPE)
+ * @~japanese @return Wii Fit Plusでは、RFPに続いてリージョンコード（例：RFPJ）
+ */
 const char* OSGetAppGamename(void);
+/**
+ * @~english @brief Gets the type of the application being currently run.
+ * @~japanese @brief 現在実行しているアプリケーションのタイプを取得する。
+ *
+ * @~english @return If a disk application, returns OS_APP_TYPE_DVD. If a
+ * channel application, returns OS_APP_TYPE_NAND.
+ * @~japanese @return ディスクアプリケーションの場合は
+ * OS_APP_TYPE_DVD。チャンネルアプリケーションの場合は OS_APP_TYPE_NAND。
+ */
 u8 OSGetAppType(void);
 
 #ifdef __cplusplus

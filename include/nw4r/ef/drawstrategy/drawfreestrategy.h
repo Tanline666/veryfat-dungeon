@@ -11,10 +11,10 @@ class DrawFreeStrategy : public DrawStrategyImpl {
 public:
     DrawFreeStrategy();
 
-    virtual void Draw(const DrawInfo& rInfo,
-                      ParticleManager* pManager); // at 0xC
+    virtual void Draw(const DrawInfo& drawInfo,
+                      ParticleManager* pm); // at 0xC
 
-    void InitGraphics(const DrawInfo& rInfo, ParticleManager* pManager);
+    void InitGraphics(const DrawInfo& drawInfo, ParticleManager* pm);
 };
 
 } // namespace ef

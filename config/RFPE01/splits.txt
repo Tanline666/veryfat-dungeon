@@ -811,6 +811,8 @@ egg/gfxe/eggStateGX.cpp:
 
 egg/gfxe/eggCapTexture.cpp:
 	.text       start:0x8009D3D0 end:0x8009D5D0
+	.rodata     start:0x8068FF40 end:0x8068FF60
+	.data       start:0x8070AFC0 end:0x8070AFD0
 
 egg/gfxe/eggCpuTexture.cpp:
 	.text       start:0x8009D5D0 end:0x8009E734
@@ -838,9 +840,17 @@ egg/gfxe/eggModelEx.cpp:
 	.text       start:0x800AC4B8 end:0x800AD708
 	.rodata     start:0x80690290 end:0x806902E0
 
+egg/gfxe/eggScnRootEx.cpp:
+	.text       start:0x800B0190 end:0x800B0948
+
 egg/gfxe/eggScreen.cpp:
 	.text       start:0x800B0948 end:0x800B228C
 	.ctors      start:0x80688D2C end:0x80688D30
+
+egg/gfxe/eggFrustum.cpp:
+	.text       start:0x800B7048 end:0x800B7CA8
+	.ctors      start:0x80688D34 end:0x80688D38
+	.data       start:0x8070B648 end:0x8070B660
 
 egg/math/eggMatrix.cpp:
 	extab       start:0x80006720 end:0x80006750
@@ -1037,6 +1047,9 @@ MSL/Math/k_tan.c:
 	.text       start:0x800D8568 end:0x800D87B8
 	.rodata     start:0x80691540 end:0x806915A8
 	.sdata2     start:0x80819208 end:0x80819240
+
+MetroTRK/dolphin/dolphin_trk.c:
+	.text       start:0x800D9F74 end:0x800DA298
 
 revolution/WUD/WUD.c:
 	.text       start:0x800DF110 end:0x800E55C0
@@ -1269,10 +1282,14 @@ revolution/IPC/ipcMain.c:
 	.sbss       start:0x80816880 end:0x80816894
 
 revolution/IPC/ipcclt.c:
-	.text       start:0x801349B0 end:0x801363A0
+	.text       start:0x801349B0 end:0x8013639C
 	.bss        start:0x80800600 end:0x80800650
 	.sdata      start:0x80813E90 end:0x80813E98
 	.sbss       start:0x80816898 end:0x808168A8
+
+revolution/IPC/memory.c:
+	.text       start:0x801363A0 end:0x801368C8
+	.bss        start:0x808006C0 end:0x80800740
 
 revolution/KPAD/kpad.c:
 	.text       start:0x80136AB0 end:0x8013AE60
@@ -1711,6 +1728,9 @@ Pack/RPGraphics/RPGrpCamera.cpp:
 	.data       start:0x80740830 end:0x80740844
 	.bss        start:0x808113C8 end:0x8081164C
 	.sbss       start:0x80816DB8 end:0x80816DC0
+
+Pack/RPGraphics/RPGrpModelResManager.cpp:
+	.text       start:0x801FD42C end:0x801FE994
 
 Pack/RPGraphics/RPGrpRenderer.cpp:
 	.text       start:0x801FE994 end:0x801FFDF8

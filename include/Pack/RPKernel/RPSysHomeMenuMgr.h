@@ -117,6 +117,8 @@ public:
      */
     void init();
 
+    void initialize();
+
     /**
      * @~english @brief Initializes the HBM library
      */

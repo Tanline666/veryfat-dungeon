@@ -137,8 +137,8 @@ public:
     GetGetNextDrawParticleFunc(int drawOrder); // at 0x14
 
 protected:
-    void _InitTexture(const EmitterDrawSetting& rSetting);
-    void _InitTev(const EmitterDrawSetting& rSetting, const DrawInfo& rInfo);
+    void _InitTexture(const EmitterDrawSetting& ed);
+    void _InitTev(const EmitterDrawSetting& ed, const DrawInfo& drawInfo);
     void _InitColor(ParticleManager* pManager,
                     const EmitterDrawSetting& rSetting, const DrawInfo& rInfo);
     void Initialize(ParticleManager* pManager,

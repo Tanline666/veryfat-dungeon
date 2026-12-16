@@ -73,9 +73,13 @@ public:
     static void GXSetScissor_(u32 s0, u32 s1, u32 s2, u32 s3);
     static void GXSetScissorBoxOffset_(s32 b0, s32 b1);
 
+    static void GXInvalidateTexAll_();
+
     static bool GXSetColorUpdate_(bool enable);
     static bool GXSetAlphaUpdate_(bool enable);
     static bool GXSetDither_(bool enable);
+
+    static void GXSetDstAlpha_(bool enable, u8 alpha);
 
     static void setPixelFormatGX(GXPixelFmt pixFormat, GXZFmt16 zFmt16);
 
@@ -115,6 +119,8 @@ private:
         bool colorUpdate; // at 0xC
         bool alphaUpdate; // at 0xD
         bool dither;      // at 0xE
+        bool dstAlpha;    // at 0xF
+        u8 alpha;         // at 0x10
     };
 
     enum {

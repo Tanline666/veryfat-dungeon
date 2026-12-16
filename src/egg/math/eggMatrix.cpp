@@ -36,9 +36,111 @@ Matrix34f::Matrix34f(f32 m00, f32 m01, f32 m02, f32 m03, f32 m10, f32 m11,
     _23 = m23;
 }
 
+u32 Matrix34f::inverseTo(Matrix34f& rMtx) const {
+    return MTX34Inv(&rMtx, this);
+}
+
 void Matrix34f::makeIdentity() {
     makeZero();
     _00 = _11 = _22 = 1.0f;
+}
+
+void Matrix34f::makeSRT(const Vector3f& s, const Vector3f& r,
+                        const Vector3f& t) {
+    //! Kudos to Vulcan of Pik2Wii! (texline)
+    const f32 sin[3] = {Math<f32>::sin(r.x), Math<f32>::sin(r.y),
+                        Math<f32>::sin(r.z)};
+    const f32 cos[3] = {Math<f32>::cos(r.x), Math<f32>::cos(r.y),
+                        Math<f32>::cos(r.z)};
+
+    const f32 c0_c2 = cos[0] * cos[2];
+    const f32 s0_s1 = sin[0] * sin[1];
+    const f32 c0_s2 = cos[0] * sin[2];
+
+    m[0][0] = s.x * (cos[1] * cos[2]);
+    m[1][0] = s.x * (cos[1] * sin[2]);
+    m[2][0] = s.x * (-sin[1]);
+
+    m[0][1] = s.y * ((s0_s1 * cos[2]) - c0_s2);
+    m[1][1] = s.y * ((s0_s1 * sin[2]) + c0_c2);
+    m[2][1] = s.y * (sin[0] * cos[1]);
+
+    m[0][2] = s.z * ((c0_c2 * sin[1]) + (sin[0] * sin[2]));
+    m[1][2] = s.z * ((c0_s2 * sin[1]) - (sin[0] * cos[2]));
+    m[2][2] = s.z * (cos[0] * cos[1]);
+
+    m[0][3] = t.x;
+    m[1][3] = t.y;
+    m[2][3] = t.z;
+}
+
+void Matrix34f::makeRT(const Vector3f& r, const Vector3f& t) {
+    const f32 sin[3] = {Math<f32>::sin(r.x), Math<f32>::sin(r.y),
+                        Math<f32>::sin(r.z)};
+    const f32 cos[3] = {Math<f32>::cos(r.x), Math<f32>::cos(r.y),
+                        Math<f32>::cos(r.z)};
+
+    const f32 c0_c2 = cos[0] * cos[2];
+    const f32 s0_s1 = sin[0] * sin[1];
+    const f32 c0_s2 = cos[0] * sin[2];
+
+    m[0][0] = (cos[1] * cos[2]);
+    m[1][0] = (cos[1] * sin[2]);
+    m[2][0] = (-sin[1]);
+
+    m[0][1] = (s0_s1 * cos[2]) - c0_s2;
+    m[1][1] = (s0_s1 * sin[2]) + c0_c2;
+    m[2][1] = (sin[0] * cos[1]);
+
+    m[0][2] = (c0_c2 * sin[1]) + (sin[0] * sin[2]);
+    m[1][2] = (c0_s2 * sin[1]) - (sin[0] * cos[2]);
+    m[2][2] = (cos[0] * cos[1]);
+
+    m[0][3] = t.x;
+    m[1][3] = t.y;
+    m[2][3] = t.z;
+}
+
+void Matrix34f::makeR(const Vector3f& r) {
+    const f32 sin[3] = {Math<f32>::sin(r.x), Math<f32>::sin(r.y),
+                        Math<f32>::sin(r.z)};
+    const f32 cos[3] = {Math<f32>::cos(r.x), Math<f32>::cos(r.y),
+                        Math<f32>::cos(r.z)};
+
+    const f32 c0_c2 = cos[0] * cos[2];
+    const f32 s0_s1 = sin[0] * sin[1];
+    const f32 c0_s2 = cos[0] * sin[2];
+
+    m[0][0] = (cos[1] * cos[2]);
+    m[1][0] = (cos[1] * sin[2]);
+    m[2][0] = (-sin[1]);
+
+    m[0][1] = (s0_s1 * cos[2]) - c0_s2;
+    m[1][1] = (s0_s1 * sin[2]) + c0_c2;
+    m[2][1] = (sin[0] * cos[1]);
+
+    m[0][2] = (c0_c2 * sin[1]) + (sin[0] * sin[2]);
+    m[1][2] = (c0_s2 * sin[1]) - (sin[0] * cos[2]);
+    m[2][2] = (cos[0] * cos[1]);
+
+    m[0][3] = 0.0f;
+    m[1][3] = 0.0f;
+    m[2][3] = 0.0f;
+}
+
+void Matrix34f::makeST(const Vector3f& s, const Vector3f& t) {
+    m[0][0] = s.x;
+    m[1][0] = 0.0f;
+    m[2][0] = 0.0f;
+    m[0][1] = 0.0f;
+    m[1][1] = s.y;
+    m[2][1] = 0.0f;
+    m[0][2] = 0.0f;
+    m[1][2] = 0.0f;
+    m[2][2] = s.z;
+    m[0][3] = t.x;
+    m[1][3] = t.y;
+    m[2][3] = t.z;
 }
 
 void Matrix34f::makeQ(const Quatf& rQuat) {

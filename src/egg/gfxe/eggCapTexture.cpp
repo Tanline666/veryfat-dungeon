@@ -24,7 +24,6 @@ void CapTexture::configure() {
     CpuTexture::configure();
     mLoadMap = GX_TEXMAP0;
 
-    // @typo
     static const GXColor DEFUALT_CLEAR_COLOR = {0, 0, 0, 0};
     setClearColor(DEFUALT_CLEAR_COLOR);
     setClearZ(GX_CLEAR_Z_MAX);
@@ -64,17 +63,14 @@ void CapTexture::capture(u16 x, u16 y, bool mipmap, int format) {
     GXSetCopyFilter(GX_FALSE, SAMPLE_PATTERN_OFF, checkVFilterEnable(),
                     checkVFilterEnable() ? mVerticalFilter : VFILTER_OFF);
 
-    if (checkColorUpdate() || checkAlphaUpdate() || checkZBufferUpdate()) {
-        StateGX::AutoColorUpdate color(checkColorUpdate());
-        StateGX::AutoAlphaUpdate alpha(checkAlphaUpdate());
+    StateGX::AutoColorUpdate color(checkColorUpdate());
+    StateGX::AutoAlphaUpdate alpha(checkAlphaUpdate());
 
-        GXSetZMode(GX_TRUE, GX_ALWAYS, checkZBufferUpdate());
-        GXSetCopyClear(mClearColor, mClearZ);
+    GXSetZMode(GX_TRUE, GX_ALWAYS, checkZBufferUpdate());
+    GXSetCopyClear(mClearColor, mClearZ);
+    GXSetCopyClamp(GX_CLAMP_ALL);
 
-        GXCopyTex(getBuffer(), GX_TRUE);
-    } else {
-        GXCopyTex(getBuffer(), GX_FALSE);
-    }
+    GXCopyTex(getBuffer(), GX_TRUE);
 
     GXSetCopyFilter(GX_FALSE, SAMPLE_PATTERN_OFF, GX_FALSE, VFILTER_OFF);
 

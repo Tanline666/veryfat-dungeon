@@ -17,6 +17,7 @@ static s32 hid = -1;
 
 static BOOL __relnchFl = FALSE;
 static IPCRequestEx* __relnchRpc = NULL;
+static IPCRequestEx* __relnchRpcSave = NULL;
 
 static IPCRequestQueue __responses;
 
@@ -160,7 +161,7 @@ static void IpcReplyHandler(s16 intr, OSContext* ctx) {
                                   req->base.ioctlv.vectors[i].length);
             }
 
-            if (__relnchFl && __relnchRpc == req) {
+            if (__relnchFl && __relnchRpcSave == req) {
                 __relnchFl = FALSE;
                 if (__mailboxAck < 1) {
                     __mailboxAck++;

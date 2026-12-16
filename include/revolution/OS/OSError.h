@@ -52,8 +52,8 @@ extern u32 __OSFpscrEnableBits;
 /**
  * @~english @brief Outputs strings to the serial port.
  * @~japanese @brief フォーマット文字列へシリアルポートに出力する。
- * @~english @note Stubbed in the product version.
- * @~japanese @note 製品版にはダミーです。
+ * @~english @note Stubbed in the product and release versions.
+ * @~japanese @note 製品版とリリース版にはダミーです。
  *
  * @param msg
  * @param ...

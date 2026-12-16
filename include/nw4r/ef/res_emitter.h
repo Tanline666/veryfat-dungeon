@@ -9,7 +9,6 @@
 
 #include <revolution/GX.h>
 
-
 namespace nw4r {
 namespace ef {
 
@@ -145,6 +144,15 @@ struct EmitterDrawSetting {
         AHEAD_BB_EMITTER_DESIGN,
         AHEAD_BB_PARTICLE,
         AHEAD_BB_PARTICLE_BOTH,
+    };
+
+    enum RotateAxis {
+        ROTATE_AXIS_X,
+        ROTATE_AXIS_Y,
+        ROTATE_AXIS_Z,
+        ROTATE_AXIS_XYZ,
+
+        ROTATE_AXIS_MAX,
     };
 
     enum OptionTypeCommon { TYPE_CMN_NORMAL, TYPE_CMN_CROSS };

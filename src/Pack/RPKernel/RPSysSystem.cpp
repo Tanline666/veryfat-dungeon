@@ -169,7 +169,7 @@ void RPSysSystem::loadFrameWork() {
     sConfigData.mDisplay->beginRender();
     RP_GET_INSTANCE(RPSysSceneMgr)->drawMgrFader();
     EGG_GET_INSTANCE(EGG::CoreControllerMgr)->beginFrame();
-    //! RPSysHomeMenuMgr function at 801F2864
+    RP_GET_INSTANCE(RPSysHomeMenuMgr)->initialize();
     mLoadCount += mFrameRate;
     if (RP_GET_INSTANCE(RPSysSceneMgr)->isShutDownReserved()) {
         returnToMenu();

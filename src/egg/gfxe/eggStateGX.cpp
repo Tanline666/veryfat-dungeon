@@ -210,12 +210,20 @@ void StateGX::resetTev() {
 void StateGX::resetPE() {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+    GXSetZTexture(GX_ZT_DISABLE, GX_TF_Z24X8, 0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
 
     GXSetFog(GX_FOG_NONE, 0.0f, 1.0f, 0.1f, 1.0f, WHITE);
     GXSetFogRangeAdj(GX_FALSE, 0, NULL);
     GXSetZCompLoc(GX_TRUE);
     GXSetDstAlpha(GX_FALSE, 0);
+}
+
+void StateGX::resetGXCache() {
+    GXSetColorUpdate_(GX_TRUE);
+    GXSetAlphaUpdate_(GX_TRUE);
+    GXSetDither_(GX_TRUE);
+    GXSetDstAlpha_(GX_FALSE, 0);
 }
 
 void StateGX::setPixelFormatGX(GXPixelFmt pixFormat, GXZFmt16 zFmt16) {
@@ -228,12 +236,8 @@ void StateGX::setPixelFormatGX(GXPixelFmt pixFormat, GXZFmt16 zFmt16) {
     }
 }
 
-void StateGX::resetGXCache() {
-    s_cacheGX.flags = 0;
-
-    GXSetColorUpdate_(GX_TRUE);
-    GXSetAlphaUpdate_(GX_TRUE);
-    GXSetDither_(GX_TRUE);
+void StateGX::GXInvalidateTexAll_() {
+    GXInvalidateTexAll();
 }
 
 bool StateGX::GXSetColorUpdate_(bool enable) {
@@ -258,6 +262,12 @@ bool StateGX::GXSetDither_(bool enable) {
     s_cacheGX.dither = enable;
 
     return oldDither;
+}
+
+void StateGX::GXSetDstAlpha_(bool enable, u8 alpha) {
+    GXSetDstAlpha(enable, alpha);
+    s_cacheGX.dstAlpha = enable;
+    s_cacheGX.alpha = alpha;
 }
 
 void StateGX::GXSetProjection_(Mtx44 mtx, GXProjectionType type) {

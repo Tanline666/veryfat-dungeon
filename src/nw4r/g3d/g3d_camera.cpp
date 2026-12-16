@@ -247,7 +247,7 @@ void Camera::SetProjectionMtxDirectly(const math::MTX44* pMtx) {
     }
 }
 
-void Camera::SetScissor(u32 x, u32 y, u32 width, u32 height) {
+void Camera::SetScissor(u32 xOrigin, u32 yOrigin, u32 width, u32 height) {
     NW4R_ASSERT(IsValid(), 395);
 
     if (!IsValid()) {
@@ -256,13 +256,13 @@ void Camera::SetScissor(u32 x, u32 y, u32 width, u32 height) {
 
     CameraData& c = ref();
 
-    c.scissorX = x;
-    c.scissorY = y;
+    c.scissorX = xOrigin;
+    c.scissorY = yOrigin;
     c.scissorWidth = width;
     c.scissorHeight = height;
 }
 
-void Camera::SetScissorBoxOffset(s32 ox, s32 oy) {
+void Camera::SetScissorBoxOffset(s32 xOffset, s32 yOffset) {
     NW4R_ASSERT(IsValid(), 413);
 
     if (!IsValid()) {
@@ -271,8 +271,8 @@ void Camera::SetScissorBoxOffset(s32 ox, s32 oy) {
 
     CameraData& c = ref();
 
-    c.scissorOffsetX = ox;
-    c.scissorOffsetY = oy;
+    c.scissorOffsetX = xOffset;
+    c.scissorOffsetY = yOffset;
 }
 
 void Camera::SetViewport(f32 x, f32 y, f32 width, f32 height) {
@@ -306,8 +306,8 @@ void Camera::SetViewportZRange(f32 near, f32 far) {
     c.viewportFar = far;
 }
 
-void Camera::GetViewport(f32* pX, f32* pY, f32* pWidth, f32* pHeight,
-                         f32* pNear, f32* pFar) const {
+void Camera::GetViewport(f32* xOrigin, f32* yOrigin, f32* width, f32* height,
+                         f32* near, f32* far) const {
     NW4R_ASSERT(IsValid(), 486);
 
     if (!IsValid()) {
@@ -316,25 +316,25 @@ void Camera::GetViewport(f32* pX, f32* pY, f32* pWidth, f32* pHeight,
 
     const CameraData& c = ref();
 
-    if (pX != NULL) {
-        *pX = c.viewportOrigin.x;
+    if (xOrigin != NULL) {
+        *xOrigin = c.viewportOrigin.x;
     }
-    if (pY != NULL) {
-        *pY = c.viewportOrigin.y;
-    }
-
-    if (pWidth != NULL) {
-        *pWidth = c.viewportSize.x;
-    }
-    if (pHeight != NULL) {
-        *pHeight = c.viewportSize.y;
+    if (yOrigin != NULL) {
+        *yOrigin = c.viewportOrigin.y;
     }
 
-    if (pNear != NULL) {
-        *pNear = c.viewportNear;
+    if (width != NULL) {
+        *width = c.viewportSize.x;
     }
-    if (pFar != NULL) {
-        *pFar = c.viewportFar;
+    if (height != NULL) {
+        *height = c.viewportSize.y;
+    }
+
+    if (near != NULL) {
+        *near = c.viewportNear;
+    }
+    if (far != NULL) {
+        *far = c.viewportFar;
     }
 }
 

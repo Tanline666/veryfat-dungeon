@@ -257,6 +257,20 @@ private:
 
     void GetOrthographicParam_(nw4r::math::MTX44* pMtx) const;
     void GetPerspectiveParam_(f32 p[GX_PROJECTION_SZ]) const;
+    /**
+     * @~english @brief Gets the parameters required for orthographic
+     * projection.
+     * @~japanese @brief 正射影の必要なパラメータを取得する。
+     *
+     * @~english @param pT Pointer to buffer storing view volume's top edge
+     * @~japanese @param pT 視体積の上辺を格納するバッファへのポインタ
+     * @~english @param pB Pointer to buffer storing view volume's bottom edge
+     * @~japanese @param pB 視体積の下辺を格納するバッファへのポインタ
+     * @~english @param pL Pointer to buffer storing view volume's left edge
+     * @~japanese @param pL 視体積の左辺を格納するバッファへのポインタ
+     * @~english @param pR Pointer to buffer storing view volume's right edge
+     * @~japanese @param pR 視体積の右辺を格納するバッファへのポインタ
+     */
     void GetOrthographicParam_(f32* pT, f32* pB, f32* pL, f32* pR) const;
 
 private:

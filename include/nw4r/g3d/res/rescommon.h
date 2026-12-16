@@ -60,7 +60,7 @@ namespace g3d {
  * @~japanese @brief リソースアクセサの基底クラステンプレート。
  *
  * @~english @tparam T Resource data struct
- * @~japanese @tparam T リソースデータストラクト
+ * @~japanese @tparam T リソースデータのストラクト
  */
 template <typename T> class ResCommon {
 public:

@@ -14,12 +14,13 @@ public:
     CapTexture(u16 width, u16 height, GXTexFmt format)
         : CpuTexture(width, height, format) {}
 
-    virtual void configure();          // at 0xC
-    virtual void load(GXTexMapID map); // at 0x14
+    virtual void configure(); // at 0xC
+
+    void load(GXTexMapID map);
 
     void capture(u16 x, u16 y, bool mipmap = false, int format = -1);
 
-    GXTexMapID getLoadMap() const {
+    u8 getLoadMap() const {
         return mLoadMap;
     }
     void setLoadMap(GXTexMapID loadMap) {
@@ -106,13 +107,15 @@ private:
 
 private:
     void setVFilterInternal(const u8* const pFilter) {
+        //! TODO(texline) This is wrong. Copying should be word, half-word,
+        //! byte, not seven bytes
         for (int i = 0; i < GX_VFILTER_SZ; i++) {
             mVerticalFilter[i] = pFilter[i];
         }
     }
 
 private:
-    GXTexMapID mLoadMap;               // at 0x18
+    u8 mLoadMap;                       // at 0x18
     GXColor mClearColor;               // at 0x1C
     u32 mClearZ;                       // at 0x20
     u8 mVerticalFilter[GX_VFILTER_SZ]; // at 0x24

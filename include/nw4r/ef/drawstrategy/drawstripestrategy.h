@@ -83,6 +83,13 @@ private:
      * @param pManager
      */
     void InitGraphics(const DrawInfo& rDrawInfo, ParticleManager* pManager);
+
+    static void CalcAhead_Particle_Stripe(math::VEC3* yAxis,
+                                          AheadContextStripe* context,
+                                          Particle* particle);
+    static void CalcAhead_ParticleBoth_Stripe(math::VEC3* yAxis,
+                                              AheadContextStripe* context,
+                                              Particle* particle);
 };
 
 } // namespace ef

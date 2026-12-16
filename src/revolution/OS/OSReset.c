@@ -203,7 +203,7 @@ void OSRestart(u32 resetCode) {
     __OSStopPlayRecord();
     __OSUnRegisterStateEvent();
 
-    if (type == OS_APP_TYPE_CHANNEL) {
+    if (type == OS_APP_TYPE_NAND) {
         OSDisableScheduler();
         __OSShutdownDevices(OS_SD_EVENT_RESTART);
         OSEnableScheduler();

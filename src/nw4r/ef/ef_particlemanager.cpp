@@ -582,10 +582,9 @@ math::MTX34* ParticleManager::CalcGlobalMtx(math::MTX34* pResult) {
         math::MTX34 orig;
         mManagerEM->CalcGlobalMtx(&orig);
 
-        mManagerEM->RestructMatrix(&mMtx, &orig, mFlag & FLAG_MTX_INHERIT_SCALE,
-                                   mFlag & FLAG_MTX_INHERIT_ROT,
-                                   mInheritTranslate,
-                                   mFlag & FLAG_MTX_INHERIT_PIVOT);
+        Emitter::RestructMatrix(&mMtx, &orig, mFlag & FLAG_MTX_INHERIT_SCALE,
+                                mFlag & FLAG_MTX_INHERIT_ROT, mInheritTranslate,
+                                mFlag & FLAG_MTX_INHERIT_PIVOT);
 
         mMtxDirty = false;
     }

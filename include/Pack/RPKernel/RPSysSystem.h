@@ -33,7 +33,7 @@ public:
     virtual EGG::Heap* GetSystemHeap() {
         return mSystemHeap;
     }
-    virtual EGG::Display* GetDisplay() {
+    virtual EGG::AsyncDisplay* GetDisplay() {
         return mDisplay;
     }
     virtual EGG::XfbManager* GetXfbMgr() {
@@ -69,7 +69,7 @@ protected:
     u32 mSystemHeapSize;
     EGG::Video* mVideo;
     EGG::XfbManager* mXfbMgr;
-    EGG::Display* mDisplay;
+    EGG::AsyncDisplay* mDisplay;
     EGG::PerformanceView* mPerfView;
     EGG::SceneManager* mSceneMgr;
     EGG::IAudioMgr* mAudioMgr;

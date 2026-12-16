@@ -1298,7 +1298,7 @@ class CameraMtxState {
 public:
     CameraMtxState();
 
-    void SetCameraProjMtx(const Camera& rCam, int id, bool view);
+    void SetCameraProjMtx(const Camera& cam, int mtxID, bool bView);
 
     const math::MTX34* GetInvCameraMtxPtr() const {
         if (!(mFlag & FLAG_INV_MTX_READY)) {
@@ -1374,18 +1374,19 @@ CameraMtxState::CameraMtxState() : mFlag(0), mViewIdx(0) {
     }
 }
 
-void CameraMtxState::SetCameraProjMtx(const Camera& rCam, int id, bool view) {
-    if (id >= NUM_CAMERA || id < 0) {
+void CameraMtxState::SetCameraProjMtx(const Camera& cam, int mtxID,
+                                      bool bView) {
+    if (mtxID >= NUM_CAMERA || mtxID < 0) {
         return;
     }
 
-    rCam.GetCameraMtx(&mCameraMtx[id]);
-    rCam.GetProjectionMtx(&mProjMtx[id]);
-    rCam.GetProjectionTexMtx(&mProjTexMtx[id]);
-    rCam.GetEnvironmentTexMtx(&mEnvTexMtx[id]);
+    cam.GetCameraMtx(&mCameraMtx[mtxID]);
+    cam.GetProjectionMtx(&mProjMtx[mtxID]);
+    cam.GetProjectionTexMtx(&mProjTexMtx[mtxID]);
+    cam.GetEnvironmentTexMtx(&mEnvTexMtx[mtxID]);
 
-    if (view) {
-        mViewIdx = static_cast<u16>(id);
+    if (bView) {
+        mViewIdx = static_cast<u16>(mtxID);
         mFlag &= ~FLAG_INV_MTX_READY;
     }
 }
@@ -1868,8 +1869,8 @@ void LoadLightSet(int id, u32* pDiffMask, u32* pSpecMask, AmbLightObj* pAmb) {
     }
 }
 
-void SetCameraProjMtx(const Camera& rCam, int id, bool view) {
-    sCameraMtxState.SetCameraProjMtx(rCam, id, view);
+void SetCameraProjMtx(const Camera& cam, int mtxID, bool bView) {
+    sCameraMtxState.SetCameraProjMtx(cam, mtxID, bView);
 }
 
 const math::MTX34* GetCameraMtxPtr() {

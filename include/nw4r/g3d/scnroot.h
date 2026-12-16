@@ -24,13 +24,13 @@ public:
     enum ScnRootFlag { SCNROOTFLAG_FORCE_RESMDLDRAWMODE = (1 << 0) };
 
 public:
-    static ScnRoot* Construct(MEMAllocator* pAllocator, u32* pSize,
-                              u32 maxChildren, u32 maxScnObj, u32 numLightObj,
-                              u32 numLightSet);
+    static ScnRoot* Construct(MEMAllocator* pHeap, u32* pSize,
+                              u32 maxNumChildren, u32 maxNumScnObj,
+                              u32 numLightObj, u32 numLightSet);
 
-    static ScnRoot* Construct(MEMAllocator* pAllocator, u32* pSize,
-                              u32 maxChildren, u32 maxScnObj) {
-        return Construct(pAllocator, pSize, maxChildren, maxScnObj,
+    static ScnRoot* Construct(MEMAllocator* pHeap, u32* pSize,
+                              u32 maxNumChildren, u32 maxNumScnObj) {
+        return Construct(pHeap, pSize, maxNumChildren, maxNumScnObj,
                          G3DState::NUM_LIGHT, G3DState::NUM_LIGHT_SET);
     }
 

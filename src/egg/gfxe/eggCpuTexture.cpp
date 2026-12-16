@@ -110,7 +110,8 @@ CpuTexture::CpuTexture()
       mWrapT(GX_CLAMP),
       mMinFilter(GX_LINEAR),
       mMagFilter(GX_LINEAR),
-      mpBuffer(NULL) {}
+      mpBuffer(NULL),
+      mpAllocedBuffer(NULL) {}
 
 CpuTexture::CpuTexture(u16 width, u16 height, GXTexFmt format)
     : mWidth(width),
@@ -120,26 +121,27 @@ CpuTexture::CpuTexture(u16 width, u16 height, GXTexFmt format)
       mWrapT(GX_CLAMP),
       mMinFilter(GX_LINEAR),
       mMagFilter(GX_LINEAR),
-      mpBuffer(NULL) {}
+      mpBuffer(NULL),
+      mpAllocedBuffer(NULL) {}
+
+CpuTexture::~CpuTexture() {
+    if (mFlags & 4) {
+        delete[] (&mpAllocedBuffer);
+    }
+}
 
 void CpuTexture::configure() {
     mFlags = cFlag_Configured;
 }
 
-void CpuTexture::getTexObj(GXTexObj* pObj) const {
-#line 230
-    EGG_ASSERT_MSG(checkIsConfigure(), "Please call configure() after construct!");
-    EGG_ASSERT(pObj);
-    EGG_ASSERT(mpBuffer);
-
-    GXInitTexObj(pObj, getBuffer(), getWidth(), getHeight(), getFormat(),
-                 getWrapS(), getWrapT(), GX_FALSE);
-
-    GXInitTexObjLOD(pObj, getMinFilter(), getMagFilter(), 0.0f, 0.0f, 0.0f,
-                    GX_FALSE, GX_FALSE, GX_ANISO_1);
+void CpuTexture::setBuffer(void* pBuffer) {
+    if (pBuffer) {
+        mpBuffer = pBuffer;
+    }
+    clearFlag(cFlag_HasHeader);
 }
 
-void CpuTexture::load(GXTexMapID map) {
+void CpuTexture::load(GXTexMapID map) const {
 #line 247
     EGG_ASSERT(mpBuffer);
 
@@ -149,18 +151,33 @@ void CpuTexture::load(GXTexMapID map) {
     GXLoadTexObj(&obj, map);
 }
 
+void CpuTexture::getTexObj(GXTexObj* pObj) const {
+#line 230
+    EGG_ASSERT_MSG(checkIsConfigure(), "Please call configure() after construct!");
+    EGG_ASSERT(pObj);
+    EGG_ASSERT(mpImage);
+
+    GXInitTexObj(pObj, getBuffer(), getWidth(), getHeight(), getFormat(),
+                 getWrapS(), getWrapT(), GX_FALSE);
+
+    GXInitTexObjLOD(pObj, getMinFilter(), getMagFilter(), 0.0f, 0.0f, 0.0f,
+                    GX_FALSE, GX_FALSE, GX_ANISO_1);
+}
+
 void CpuTexture::invalidate() const {
 #line 259
     EGG_ASSERT(mpBuffer);
 
-    DCInvalidateRange(mpBuffer, getTexBufferSize());
+    DCInvalidateRange(mpBuffer, GXGetTexBufferSize(getWidth(), getHeight(),
+                                                   getFormat(), GX_FALSE, 1));
 }
 
 void CpuTexture::flush() const {
 #line 268
     EGG_ASSERT(mpBuffer);
 
-    DCFlushRange(mpBuffer, getTexBufferSize());
+    DCFlushRange(mpBuffer, GXGetTexBufferSize(getWidth(), getHeight(),
+                                              getFormat(), GX_FALSE, 1));
 }
 
 u32 CpuTexture::getTexBufferSize() const {
@@ -168,7 +185,7 @@ u32 CpuTexture::getTexBufferSize() const {
                               1);
 }
 
-void CpuTexture::initResTIMG() const {
+void CpuTexture::syncHeader() const {
 #line 294
     EGG_ASSERT_MSG(checkIsConfigure(), "Please call configure() after construct!");
     EGG_ASSERT(checkHasHeader());
@@ -176,7 +193,7 @@ void CpuTexture::initResTIMG() const {
     ResTIMG* pHeader = getHeader();
 
     pHeader->format = getFormat();
-    pHeader->transparency = JUT_TRANSPARENCY_DISABLE;
+    pHeader->transparency = JUT_TRANSPARENCY_ENABLE;
     pHeader->width = getWidth();
     pHeader->height = getHeight();
     pHeader->wrapS = getWrapS();
@@ -199,7 +216,7 @@ void CpuTexture::initResTIMG() const {
 }
 
 ResTIMG* CpuTexture::getResTIMG() const {
-    initResTIMG();
+    syncHeader();
     return getHeader();
 }
 
@@ -251,7 +268,7 @@ void CpuTexture::fillNormalMapSphere() {
     flush();
 }
 
-void CpuTexture::fillGradation(GraType kind, int dir, u16 tableStart,
+void CpuTexture::fillGradation(GraType kind, u8 dir, u16 tableStart,
                                u16 tableGoal, const GXColor& c1,
                                const GXColor& c2, bool wrap, bool setAll) {
 
@@ -312,17 +329,21 @@ void CpuTexture::alloc() {
     setBuffer(pBuffer);
 }
 
-void CpuTexture::allocWithHeaderDebug() {
-#line 480
-    EGG_ASSERT(getTexBufferSize() > 0);
+void CpuTexture::allocWithHeaderDebug(Heap* pHeap) {
+    EGG::Heap* pBufHeap;
 
-    u8* pBuffer = new (32) u8[getTexBufferSize() + sizeof(ResTIMG)];
-#line 482
+    if (!pHeap) {
+        pBufHeap = pHeap;
+    } else {
+        pBufHeap = Heap::getCurrentHeap();
+    }
+
+    EGG_ASSERT(getTexBufferSize() > 0);
+    u8* pBuffer = new (pBufHeap) u8[getTexBufferSize()];
     EGG_ASSERT(pBuffer);
 
     setBuffer(pBuffer + sizeof(ResTIMG));
-    setFlag(cFlag_HasHeader);
-    initResTIMG();
+    setFlag(4);
 }
 
 void CpuTexture::setColor(u16 x, u16 y, GXColor color) {

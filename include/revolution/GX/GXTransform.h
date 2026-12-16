@@ -59,17 +59,17 @@ void GXSetViewport(f32 ox, f32 oy, f32 sx, f32 sy, f32 near, f32 far);
 void GXGetViewportv(f32 view[GX_VIEWPORT_SZ]);
 void GXSetZScaleOffset(f32 scale, f32 offset);
 /**
- * @~english @brief Sets the scissor box region.
- * @~japanese @brief シザリング矩形の領域を設定する。
+ * @~english @brief Sets the scissor box.
+ * @~japanese @brief シザリング矩形を設定する。
  *
- * @~english @param x Upper left position of the scissor box region (X-axis)
- * @~japanese @param x シザリング矩形の領域の左上の位置（X座軸）
- * @~english @param y Upper left position of the scissor box region (Y-axis)
- * @~japanese @param y シザリング矩形の領域の左上の位置（Y座軸）
- * @~english @param w Width of scissor box region
- * @~japanese @param w シザリング矩形の領域の幅
- * @~english @param h Height of scissor box region
- * @~japanese @param h シザリング矩形の領域の高さ
+ * @~english @param x X-coordinate of the scissor box origin point
+ * @~japanese @param x シザリング矩形原点のX座軸
+ * @~english @param y Y-coordinate of the scissor box origin point
+ * @~japanese @param y シザリング矩形原点のY座軸
+ * @~english @param width Scissor box width
+ * @~japanese @param width シザリング矩形の幅
+ * @~english @param height Scissor box height
+ * @~japanese @param height シザリング矩形の高さ
  */
 void GXSetScissor(u32 x, u32 y, u32 w, u32 h);
 /**

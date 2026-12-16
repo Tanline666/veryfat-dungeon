@@ -10,17 +10,21 @@
 namespace EGG {
 
 class CpuTexture {
+public:
+    virtual ~CpuTexture();    // at 0x8
+    virtual void configure(); // at 0xC
+
 private:
-    u16 mFlags;    // at 0x0
-    u16 mWidth;    // at 0x2
-    u16 mHeight;   // at 0x4
-    u8 mFormat;    // at 0x6
-    u8 mWrapS;     // at 0x7
-    u8 mWrapT;     // at 0x8
-    u8 mMinFilter; // at 0x9
-    u8 mMagFilter; // at 0xA
-    char UNK_0xB[0x10 - 0xB];
-    void* mpBuffer; // at 0x10
+    u16 mWidth;            // at 0x4
+    u16 mHeight;           // at 0x6
+    u8 mFlags;             // at 0x8
+    u8 mFormat;            // at 0x9
+    u8 mWrapS;             // at 0xA
+    u8 mWrapT;             // at 0xB
+    u8 mMinFilter;         // at 0xC
+    u8 mMagFilter;         // at 0xD
+    void* mpBuffer;        // at 0x10
+    void* mpAllocedBuffer; // at 0x14
 
 public:
     enum GraType {
@@ -33,24 +37,20 @@ public:
         GRADATION_QUARTIC_EASEOUT,   // y=1-(1-x)^4
     };
 
-public:
-    // @bug Texture buffer is leaked
-    virtual ~CpuTexture() {}  // at 0x8
-    virtual void configure(); // at 0xC
     void getTexObj(GXTexObj* pObj) const;
-    void load(GXTexMapID map);
+    void load(GXTexMapID map) const;
 
     CpuTexture();
     CpuTexture(u16 width, u16 height, GXTexFmt format);
 
     void alloc();
-    void allocWithHeaderDebug();
+    void allocWithHeaderDebug(Heap* pHeap);
 
     ResTIMG* getResTIMG() const;
     u32 getTexBufferSize() const;
 
     void fillNormalMapSphere();
-    void fillGradation(GraType kind, int dir, u16 tableStart, u16 tableGoal,
+    void fillGradation(GraType kind, u8 dir, u16 tableStart, u16 tableGoal,
                        const GXColor& c1, const GXColor& c2, bool wrap,
                        bool setAll);
 
@@ -125,18 +125,14 @@ public:
         mMagFilter = filter;
     }
 
+    void* getAllocedBuffer() const {
+        return mpAllocedBuffer;
+    }
+
     void* getBuffer() const {
         return mpBuffer;
     }
-    void setBuffer(void* pBuffer) {
-#line 180
-        EGG_ASSERT(pBuffer);
-#line 180
-        EGG_ASSERT(( u32 )pBuffer % 32 == 0);
-
-        mpBuffer = pBuffer;
-        clearFlag(cFlag_HasHeader);
-    }
+    void setBuffer(void* pBuffer);
 
 private:
     enum {
@@ -145,7 +141,7 @@ private:
     };
 
 private:
-    void initResTIMG() const;
+    void syncHeader() const;
 
     ResTIMG* getHeader() const {
         // clang-format off

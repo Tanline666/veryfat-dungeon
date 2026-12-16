@@ -65,7 +65,7 @@ void RPGrpView::PrepareDraw() {
     }
 
     if (mProjType == EProjType_Persp) {
-        sClipper.Calc(GetEnableScreen());
+        sClipper.Calc(GetScreen());
     }
 }
 
@@ -237,8 +237,9 @@ bool RPGrpView::Clip(const nw4r::math::VEC3& rPos, f32 radius) const {
  * @~english @param pScreen Screen rendering surface
  */
 void RPGrpView::Clipper::Calc(const RPGrpScreen* pScreen) {
-    f32 ny = pScreen->GetNearZ() * pScreen->GetTanFovy();
-    f32 nx = ny * pScreen->GetWidth() / pScreen->GetHeight();
+    f32 ny = pScreen->GetNearZ() * (1.0f / pScreen->GetTanFovy());
+    f32 nx = ny * (pScreen->GetWidth() / pScreen->GetHeight()) *
+             (pScreen->GetScale().x / pScreen->GetScale().y);
 
     nw4r::math::VEC3 bl(-nx, -ny, -pScreen->GetNearZ());
     nw4r::math::VEC3 tl(-nx, ny, -pScreen->GetNearZ());

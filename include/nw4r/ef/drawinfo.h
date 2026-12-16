@@ -2,9 +2,11 @@
 #define NW4R_EF_DRAW_INFO_H
 #include <nw4r/types_nw4r.h>
 
+#include <nw4r/ef/util.h>
 #include <nw4r/math.h>
 
 #include <revolution/GX.h>
+
 
 namespace nw4r {
 namespace ef {
@@ -64,6 +66,40 @@ public:
     }
     void SetViewMtx(const math::MTX34& rMtx) {
         mViewMtx = rMtx;
+    }
+
+    const math::MTX34& GetViewMtxCooked(math::MTX34* result) const {
+        NW4R_NULL_ASSERT(result, 123);
+
+        *result = mViewMtx;
+
+        if (mZOffset != NULL) {
+            f32 proj[GX_PROJECTION_SZ];
+            GXGetProjectionv(proj);
+            switch (static_cast<GXProjectionType>(proj[0])) {
+            case GX_PERSPECTIVE: {
+                math::VEC3 emPos;
+                math::VEC3TransformCoord(&emPos, &mViewMtx, &mZOffsetOrig);
+                if (Normalize(&emPos, &emPos)) {
+                    if (emPos.z >= 0.0f) {
+                        result->_03 += emPos.x * mZOffset;
+                        result->_13 += emPos.y * mZOffset;
+                        result->_23 += emPos.z * mZOffset;
+                    } else {
+                        result->_03 -= emPos.x * mZOffset;
+                        result->_13 -= emPos.y * mZOffset;
+                        result->_23 -= emPos.z * mZOffset;
+                    }
+                } else {
+                    result->_23 += mZOffset;
+                }
+            } break;
+            case GX_ORTHOGRAPHIC:
+                result->_23 += mZOffset;
+                break;
+            }
+        }
+        return *result;
     }
 
     const math::MTX34* GetProjMtx() const {

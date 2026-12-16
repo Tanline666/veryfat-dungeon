@@ -10,6 +10,10 @@
 namespace nw4r {
 namespace g3d {
 
+/**
+ * @~english @brief Camera data struct.
+ * @~japanese @brief カメラデータのストラクト。
+ */
 struct CameraData {
     enum Flag {
         FLAG_CAM_LOOKAT = (1 << 0),
@@ -58,6 +62,10 @@ struct CameraData {
     s32 scissorOffsetY;        // at 0x108
 };
 
+/**
+ * @~english @brief Class for accessing camera data.
+ * @~japanese @brief カメラデータをアクセスするためのクラス。
+ */
 class Camera : public ResCommon<CameraData> {
 public:
     /**
@@ -142,22 +150,168 @@ public:
      * @~japanese @param rInfo 新しいカメラ姿勢情報ストラクトへの参照
      */
     void SetPosture(const PostureInfo& rInfo);
-    void SetCameraMtxDirectly(const math::MTX34& rMtx);
+    /**
+     * @~english @brief Directly sets the camera matrix.
+     * @~japanese @brief カメラ行列を直接設定する。
+     *
+     * @~english @param mtx Reference to camera matrix
+     * @~japanese @param mtx カメラ行列への参照
+     */
+    void SetCameraMtxDirectly(const math::MTX34& mtx);
+    /**
+     * @~english @brief Sets the perspective projection using the viewing angle
+     * and aspect ratio.
+     * @~japanese @brief 透視射影を視野角とアスペクト比から設定する。
+     *
+     * @~english @param fovy Vertical direction of viewing angle in degrees
+     * @~japanese @param fovy 度数法単位での視野角の縦方向
+     * @~english @param aspect Aspect ratio expressed as a fraction
+     * @~japanese @param aspect 小数で表したアスペクト比
+     * @~english @param near Distance to the near clipping plane
+     * @~japanese @param near ニアクリッピング面までの距離
+     * @~english @param far Distance to the far clipping plane
+     * @~japanese @param far ファークリッピング面までの距離
+     */
     void SetPerspective(f32 fovy, f32 aspect, f32 near, f32 far);
+    /**
+     * @~english @brief Sets the parameters for orthographic projection.
+     * @~japanese @brief 正射影のためのパラメータを設定する。
+     *
+     * @~english @param top Y-coordinate for the top edge of the view volume in
+     * the near clipping plane
+     * @~japanese @param top ニアクリッピング面での視体積上辺のY座標
+     * @~english @param bottom Y-coordinate for the bottom edge of the view
+     * volume in the near clipping plane
+     * @~japanese @param bottom ニアクリッピング面での視体積下辺のY座標
+     * @~english @param left X-coordinate for the left edge of the view
+     * volume in the near clipping plane
+     * @~japanese @param left ニアクリッピング面での視体積左辺のX座標
+     * @~english @param right X-coordinate for the right edge of the view
+     * volume in the near clipping plane
+     * @~japanese @param right ニアクリッピング面での視体積右辺のX座標
+     * @~english @param near Distance to the near clipping plane
+     * @~japanese @param near ニアクリッピング面までの距離
+     * @~english @param far Distance to the far clipping plane
+     * @~japanese @param far ファークリッピング面までの距離
+     */
     void SetOrtho(f32 top, f32 bottom, f32 left, f32 right, f32 near, f32 far);
-    void SetProjectionMtxDirectly(const math::MTX44* pMtx);
+    /**
+     * @~english @brief Directly sets the camera's projection matrix.
+     * @~japanese @brief カメラの射影行列を直接設定する。
+     *
+     * @~english @param mtx Pointer to projection matrix
+     * @~japanese @param mtx 射影行列へのポインタ
+     */
+    void SetProjectionMtxDirectly(const math::MTX44* mtx);
 
-    void SetScissor(u32 x, u32 y, u32 width, u32 height);
-    void SetScissorBoxOffset(s32 ox, s32 oy);
+    /**
+     * @~english @brief Sets the scissor box parameters.
+     * @~japanese @brief シザリング矩形のパラメータを設定する。
+     *
+     * @~english @param xOrigin X-coordinate of the scissor box origin point
+     * @~japanese @param xOrigin シザリング矩形原点のX座軸
+     * @~english @param yOrigin Y-coordinate of the scissor box origin point
+     * @~japanese @param yOrigin シザリング矩形原点のY座軸
+     * @~english @param width Scissor box width
+     * @~japanese @param width シザリング矩形の幅
+     * @~english @param height Scissor box height
+     * @~japanese @param height シザリング矩形の高さ
+     */
+    void SetScissor(u32 xOrigin, u32 yOrigin, u32 width, u32 height);
+    void SetScissorBoxOffset(s32 xOffset, s32 yOffset);
 
-    void SetViewport(f32 x, f32 y, f32 width, f32 height);
+    /**
+     * @~english @brief Sets the viewport and scissor box parameters.
+     * @~japanese @brief ビューポートとシザリング矩形のパラメータを設定する。
+     *
+     * @~english @param xOrigin X-coordinate of the viewport origin point
+     * @~japanese @param xOrigin ビューポート原点のX座軸
+     * @~english @param yOrigin Y-coordinate of the viewport origin point
+     * @~japanese @param yOrigin ビューポート原点のY座軸
+     * @~english @param width Viewport width
+     * @~japanese @param width ビューポートの幅
+     * @~english @param height Viewport height
+     * @~japanese @param height ビューポートの高さ
+     */
+    void SetViewport(f32 xOrigin, f32 yOrigin, f32 width, f32 height);
+    /**
+     * @~english @brief Sets the distance to the near and far clipping planes
+     * within the viewport.
+     * @~japanese @brief
+     * ビューポートでのニアとファークリッピング面までの距離を設定する。
+     *
+     * @~english @param near Distance to the near clipping plane
+     * @~japanese @param near ニアクリッピング面までの距離
+     * @~english @param far Distance to the far clipping plane
+     * @~japanese @param far ファークリッピング面までの距離
+     */
     void SetViewportZRange(f32 near, f32 far);
-    void GetViewport(f32* pX, f32* pY, f32* pWidth, f32* pHeight, f32* pNear,
-                     f32* pFar) const;
+    /**
+     * @~english @brief Gets the camera viewport parameters.
+     * @~japanese @brief カメラのビューポートパラメータを取得する。
+     *
+     * @~english @param[out] xOrigin Pointer to buffer storing x-coordinate of
+     * the viewport origin point
+     * @~japanese @param[out] xOrigin ビューポート原点の X
+     * 座軸を格納するバッファへのポインタ
+     * @~english @param[out] yOrigin Pointer to buffer storing y-coordinate of
+     * the viewport origin point
+     * @~japanese @param[out] yOrigin ビューポート原点の Y
+     * 座軸を格納するバッファへのポインタ
+     * @~english @param[out] width Pointer to buffer storing viewport width
+     * @~japanese @param[out] width
+     * ビューポートの幅を格納するバッファへのポインタ
+     * @~english @param[out] height Pointer to buffer storing viewport height
+     * @~japanese @param[out] height
+     * ビューポートの高さを格納するバッファへのポインタ
+     * @~english @param[out] near Pointer to buffer storing distance to the near
+     * clipping plane
+     * @~japanese @param[out] near
+     * ニアクリッピング面までの距離を格納するバッファへのポインタ
+     * @~english @param[out] far Pointer to buffer storing distance to the far
+     * clipping plane
+     * @~japanese @param[out] far
+     * ファークリッピング面までの距離を格納するバッファへのポインタ
+     */
+    void GetViewport(f32* xOrigin, f32* yOrigin, f32* width, f32* height,
+                     f32* near, f32* far) const;
 
+    /**
+     * @~english @brief Gets the camera matrix.
+     * @~japanese @brief カメラ行列を取得する。
+     *
+     * @~english @param[out] pMtx Pointer to buffer storing camera matrix
+     * @~japanese @param[out] pMtx カメラ行列を格納するバッファへのポインタ
+     */
     void GetCameraMtx(math::MTX34* pMtx) const;
+    /**
+     * @~english @brief Gets the projection matrix.
+     * @~japanese @brief 射影行列を取得する。
+     *
+     * @~english @param[out] pMtx Pointer to buffer storing projection matrix
+     * @~japanese @param[out] pMtx 射影行列を格納するバッファへのポインタ
+     */
     void GetProjectionMtx(math::MTX44* pMtx) const;
+    /**
+     * @~english @brief Gets the projection texture matrix.
+     * @~japanese @brief 射影テクスチャ行列を取得する。
+     *
+     * @~english @param[out] pMtx Pointer to buffer storing projection texture
+     * matrix
+     * @~japanese @param[out] pMtx
+     * 射影テクスチャ行列を格納するバッファへのポインタ
+     */
     void GetProjectionTexMtx(math::MTX34* pMtx) const;
+    /**
+     * @~english @brief Gets the matrix used for normal vector processing.
+     * @~japanese @brief 法線ベクトル処理用の行列を取得する。
+     * @~english @details Said matrix is used when performing environmental
+     * mapping.
+     * @~japanese @details その行列は、環境マップする時に使うことです。
+     *
+     * @~english @param[out] pMtx Pointer to buffer storing matrix
+     * @~japanese @param[out] pMtx 行列を格納するバッファへのポインタ
+     */
     void GetEnvironmentTexMtx(math::MTX34* pMtx) const;
 
     void GXSetViewport() const;
@@ -165,6 +319,13 @@ public:
     void GXSetScissor() const;
     void GXSetScissorBoxOffset() const;
 
+    /**
+     * @~english @brief Gets the camera's projection type.
+     * @~japanese @brief カメラの射影タイプを取得する。
+     *
+     * @~english @return Projection type
+     * @~japanese @return 射影タイプ
+     */
     GXProjectionType GetProjectionType() const {
         return ref().projType;
     }

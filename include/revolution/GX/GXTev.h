@@ -128,8 +128,34 @@ void GXSetTevSwapModeTable(GXTevSwapSel table, GXTevColorChan r,
                            GXTevColorChan g, GXTevColorChan b,
                            GXTevColorChan a);
 
+/**
+ * @~english @brief Configures TEV alpha comparison functions.
+ * @~japanese @brief TEVのアルファ比較関数を設定する。
+ *
+ * @~english @param comp0 Comparison subfunction 0
+ * @~japanese @param comp0 比較サブファンクション0
+ * @~english @param ref0 Reference value for comp0
+ * @~japanese @param ref0 comp0のための参照値
+ * @~english @param op Operator for combining comp0 and comp1 results
+ * @~japanese @param op comp0とcomp1の結果を組み合わせるための演算子
+ * @~english @param comp1 Comparison subfunction 1
+ * @~japanese @param comp1 比較サブファンクション1
+ * @~english @param ref1 Reference value for comp1
+ * @~japanese @param ref1 comp1のための参照値
+ */
 void GXSetAlphaCompare(GXCompare comp0, u8 ref0, GXAlphaOp op, GXCompare comp1,
                        u8 ref1);
+/**
+ * @~english @brief Configures Z texture operations.
+ * @~japanese @brief Zテクスチャ処理を設定する。
+ *
+ * @~english @param op Z texture operation
+ * @~japanese @param op Zテクスチャ処理
+ * @~english @param fmt Z texel format
+ * @~japanese @param fmt Zテクセルのフォーマット
+ * @~english @param bias Bias value for addition and subtraction
+ * @~japanese @param bias 加算と減算に関するバイアス値
+ */
 void GXSetZTexture(GXZTexOp op, GXTexFmt fmt, u32 bias);
 /**
  * @~english @brief Sets the texture coordinate, texture map, and

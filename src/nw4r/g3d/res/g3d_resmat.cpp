@@ -283,9 +283,9 @@ ResTexSrt ResTexSrt::CopyTo(void* pDst) const {
     return ResTexSrt(pData);
 }
 
-bool ResTexSrt::SetEffectMtx(u32 id, const math::MTX34* pMtx) {
-    if (id < ResTexSrtData::NUM_OF_TEXTURE) {
-        TexMtxEffect& rEffect = ref().effect[id];
+bool ResTexSrt::SetEffectMtx(u32 idx, const math::MTX34* pMtx) {
+    if (idx < ResTexSrtData::NUM_OF_TEXTURE) {
+        TexMtxEffect& rEffect = ref().effect[idx];
 
         if (pMtx != NULL) {
             math::MTX34Copy(static_cast<math::MTX34*>(&rEffect.effectMtx),

@@ -48,6 +48,12 @@ BOOL __OSCallShutdownFunctions(u32 pass, u32 event);
 void __OSShutdownDevices(u32 event);
 u8 __OSGetDiscState(u8 out);
 void OSShutdownSystem(void);
+/**
+ * @~english @brief Restarts the application.
+ * @~japanese @brief アプリケーションをリスタートする。
+ *
+ * @param resetCode
+ */
 void OSRestart(u32 resetCode);
 void __OSReboot(u32 resetCode, u32 bootDol);
 void OSReturnToMenu(void);
@@ -63,9 +69,9 @@ u32 OSGetResetCode(void);
  * @~japanese @deprecated 本体をリセットする。OSRestart、OSRebootSystem、
  * OSReturnToMenuに取って代われたから、この関数を呼び出したら本体が止まる。
  *
- * \~ @param arg0 Dummy
- * \~ @param arg1 Dummy
- * \~ @param arg2 Dummy
+ * @~ @param arg0 Dummy
+ * @~ @param arg1 Dummy
+ * @~ @param arg2 Dummy
  */
 void OSResetSystem(u32 arg0, u32 arg1, u32 arg2);
 

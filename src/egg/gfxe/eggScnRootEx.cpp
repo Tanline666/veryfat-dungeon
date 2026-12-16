@@ -14,7 +14,7 @@ ScnRootEx::ScnRootEx(nw4r::g3d::ScnRoot* pScnRoot)
       mSceneSettings(cSceneSetting_Default),
       mFlags(0),
       mDrawSettings(cDrawSetting_Default),
-      mpScreen(NULL) {
+      mScreen() {
 
 #line 64
     EGG_ASSERT(pScnRoot);
@@ -23,14 +23,8 @@ ScnRootEx::ScnRootEx(nw4r::g3d::ScnRoot* pScnRoot)
     pScnRoot->GetCamera(id).GetCameraMtx(&mCameraMtx);
 
     mpShadowTextureManager = new ShadowTextureManager();
-#line 68
-    EGG_ASSERT(mpShadowTextureManager);
 
-    mpScreen = new Screen();
-#line 71
-    EGG_ASSERT(mpScreen);
-
-    unk4C = 0;
+    mScreen = *new Screen();
 }
 
 void ScnRootEx::configure() {}
@@ -47,8 +41,7 @@ ScnRootEx::~ScnRootEx() {
     delete mpShadowTextureManager;
     mpShadowTextureManager = NULL;
 
-    delete mpScreen;
-    mpScreen = NULL;
+    delete &mScreen;
 }
 
 void ScnRootEx::UpdateFrame() {
@@ -149,13 +142,13 @@ void ScnRootEx::calc_after_CalcWorld() {
 }
 
 void ScnRootEx::SetCurrentCamera(u8 idx, const Screen& rScreen) {
-    mpScreen->CopyFromAnother(rScreen);
+    mScreen.CopyFromAnother(rScreen);
     mpScnRoot->SetCurrentCamera(idx);
 
     nw4r::g3d::Camera current = mpScnRoot->GetCurrentCamera();
     current.GetCameraMtx(&mCameraMtx);
 
-    mpScreen->CopyToG3D(current);
+    mScreen.CopyToG3D(current);
     DrawGX::SetCameraMtx(mCameraMtx);
 }
 
@@ -175,7 +168,7 @@ void ScnRootEx::draw_before_CalcView() {
     if (mpLightManager != NULL &&
         (mSceneSettings & cSceneSetting_LightTexture)) {
 
-        const Screen::DataEfb& rEfb = mpScreen->GetDataEfb();
+        const Screen::DataEfb& rEfb = mScreen.GetDataEfb();
 
         LightTextureManager* pLightTextureManager =
             mpLightManager->GetLightTextureManager();
@@ -186,7 +179,7 @@ void ScnRootEx::draw_before_CalcView() {
     }
 
     if (mSceneSettings & cSceneSetting_ShadowTexture) {
-        mpShadowTextureManager->Draw(mpScreen);
+        mpShadowTextureManager->Draw(&mScreen);
     }
 }
 

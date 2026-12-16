@@ -519,8 +519,8 @@ typedef enum _GXPrimitive {
 } GXPrimitive;
 
 typedef enum _GXProjectionType {
-    GX_PERSPECTIVE, //!< @~japanese 透視射影
-    GX_ORTHOGRAPHIC //!< @~japanese 正射影
+    GX_PERSPECTIVE, //!< @~english Perspective projection @~japanese 透視射影
+    GX_ORTHOGRAPHIC //!< @~english Orthographic projection @~japanese 正射影
 } GXProjectionType;
 
 typedef enum _GXSpotFn {

@@ -9,7 +9,6 @@
 
 #include <revolution/GX.h>
 
-
 namespace nw4r {
 namespace g3d {
 
@@ -190,7 +189,7 @@ void LoadLightSet(int id, u32* pDiffColorMask, u32* pDiffAlphaMask,
                   u32* pSpecColorMask, u32* pSpecAlphaMask, AmbLightObj* pAmb);
 void LoadLightSet(int id, u32* pDiffMask, u32* pSpecMask, AmbLightObj* pAmb);
 
-void SetCameraProjMtx(const Camera& rCam, int id, bool view);
+void SetCameraProjMtx(const Camera& cam, int mtxID, bool bView);
 const math::MTX34* GetCameraMtxPtr();
 const math::MTX34* GetInvCameraMtxPtr();
 const math::MTX34* GetCameraMtxPtr(int id);

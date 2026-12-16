@@ -22,9 +22,9 @@ public:
     // clang-format on
 
     void makeZero() {
-        _03 = _02 = _01 = _00 = 0.0f;
-        _13 = _12 = _11 = _10 = 0.0f;
-        _23 = _22 = _21 = _20 = 0.0f;
+        for (int i = 0; i < 12; i++) {
+            a[i] = 0.0f;
+        }
     }
 
     Matrix34f& operator=(const Matrix34f& rOther) {
@@ -77,7 +77,23 @@ public:
         return Vector3f(x, y, z);
     }
 
+    u32 inverseTo(Matrix34f& rMtx) const;
+
     void makeIdentity();
+
+    /**
+     * @~english @brief Creates a 3x4 matrix storing SRT values from the
+     * specified vectors.
+     * @~japanese @brief 指定したベクトルのSRT値を格納する3x4行列を作成する。
+     *
+     * @param s
+     * @param r
+     * @param t
+     */
+    void makeSRT(const Vector3f& s, const Vector3f& r, const Vector3f& t);
+    void makeRT(const Vector3f& r, const Vector3f& t);
+    void makeR(const Vector3f& r);
+    void makeST(const Vector3f& s, const Vector3f& t);
 
     void makeQ(const Quatf& rQuat);
     void makeS(const Vector3f& rScale);

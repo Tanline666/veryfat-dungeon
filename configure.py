@@ -215,7 +215,7 @@ config.asflags = [
 config.ldflags = [
     "-fp hardware",
     "-nodefaults",
-    # "-g",
+    # "-gdwarf-2",
 ]
 if args.debug:
     config.ldflags.append("-g")  # Or -gdwarf-2 for Wii linkers
@@ -258,6 +258,7 @@ cflags_base = [
     "-ir include/revolution/BTE",  # thanks broadcom...(kiwi)
     "-DREVOLUTION",  # BTE changes
     # "-sym on",
+    # "-sym dwarf-2",
 ]
 
 if args.target == "RELEASE":
@@ -520,7 +521,7 @@ config.libs = [
             Object(Matching, "nw4r/db/db_console.cpp"),
             Object(Matching, "nw4r/db/db_exception.cpp"),
             Object(Matching, "nw4r/db/db_mapFile.cpp"),
-            Object(NonMatching, "nw4r/db/db_DbgPrintBase.cpp"),
+            Object(Matching, "nw4r/db/db_DbgPrintBase.cpp"),
             Object(Matching, "nw4r/db/db_assert.cpp"),
         ],
     },

@@ -44,6 +44,8 @@ nw4r/db/db_mapFile.cpp:
 
 nw4r/db/db_DbgPrintBase.cpp:
 	.text       start:0x80009FB0 end:0x8000BB0C
+	.sbss       start:0x80816088 end:0x80816098
+	.sdata2     start:0x80817988 end:0x8081799C
 
 nw4r/db/db_assert.cpp:
 	.text       start:0x8000BB10 end:0x8000C048

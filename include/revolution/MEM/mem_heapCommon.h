@@ -115,6 +115,10 @@ static s32 MEMGetHeapTotalSize(const MEMiHeapHead* heap) {
     return GetOffsetFromPtr(heap, heap->end);
 }
 
+static void* MEMGetHeapStartAddress(MEMiHeapHead* heap) {
+    return (void*)heap;
+}
+
 static void* MEMGetHeapEndAddress(const MEMiHeapHead* heap) {
     return heap->end;
 }

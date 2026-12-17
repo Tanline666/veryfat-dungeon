@@ -64,6 +64,8 @@ void MEMVisitAllocatedForExpHeap(MEMiHeapHead* pHeap, MEMHeapVisitor visitor,
                                  u32 param);
 u32 MEMAdjustExpHeap(MEMiHeapHead* heap);
 
+u16 MEMSetGroupIDForExpHeap(MEMiHeapHead* heap, u16 groupID);
+
 static MEMiHeapHead* MEMCreateExpHeap(void* start, u32 size) {
     return MEMCreateExpHeapEx(start, size, 0);
 }

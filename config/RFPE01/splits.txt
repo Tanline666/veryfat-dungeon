@@ -79,6 +79,7 @@ nw4r/ef/ef_emitter.cpp:
 
 nw4r/ef/ef_animcurve.cpp:
 	.text       start:0x8000F9E0 end:0x800148E0
+	.data       start:0x80708450 end:0x80708650
 
 nw4r/ef/ef_postfield.cpp:
 	.text       start:0x800148E0 end:0x80017F70
@@ -1792,6 +1793,9 @@ Pack/RPAudio/RPSndMoveParam.cpp:
 Pack/RPAudio/RPSndHomeMenuArcMgr.cpp:
 	.text       start:0x802096AC end:0x80209854
 	.data       start:0x80741060 end:0x807410D8
+
+Pack/RPUtility/RPUtlLayoutSimpleBase.cpp:
+	.text       start:0x8020A480 end:0x8020AB08
 
 Pack/RPUtility/RPUtlLoadSaveDataScene.cpp:
 	.text       start:0x8020AB08 end:0x8020BDB8

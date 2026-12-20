@@ -1052,6 +1052,7 @@ config.libs = [
         "cflags": cflags_rp,
         "progress_category": "utility",
         "objects": [
+            Object(NonMatching, "Pack/RPUtility/RPUtlLayoutSimpleBase.cpp"),
             Object(NonMatching, "Pack/RPUtility/RPUtlLoadSaveDataScene.cpp"),
             Object(NonMatching, "Pack/RPUtility/RPUtlDohMath.cpp"),
             Object(NonMatching, "Pack/RPUtility/RPUtlDohGraphSun.cpp"),

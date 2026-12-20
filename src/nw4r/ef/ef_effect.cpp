@@ -326,11 +326,6 @@ Emitter* Effect::GetEmitter(u16 idx) {
         ut::List_GetNth(&mActivityList.mActiveList, idx));
 }
 
-/******************************************************************************
- *
- * For-each implementation
- *
- ******************************************************************************/
 u32 Effect::ForeachParticleManager(ForEachFunc pFunc, ForEachParam param,
                                    bool ignoreLifeStatus) {
     u32 calls = 0;

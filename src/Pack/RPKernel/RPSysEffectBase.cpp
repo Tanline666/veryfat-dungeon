@@ -413,7 +413,7 @@ void RPSysEffect::setColor(u8 r, u8 g, u8 b, u8 a) {
         mHandle.GetPtr()->Modifier_SetSimpleLightType(
             nw4r::ef::ParticleManager::ParticleModifier::SIMPLELIGHT_AMBIENT);
 
-        mHandle.GetPtr()->Modifier_SetSimpleLightAmbient(color);
+        mHandle.GetPtr()->Modifier_SetSimpleLightAmbient(color, FALSE);
     }
 }
 
@@ -483,7 +483,7 @@ void RPSysEffect::setParticleScale(nw4r::math::VEC2& rScale) {
         return;
     }
 
-    mHandle.GetPtr()->Modifier_SetScale(rScale);
+    mHandle.GetPtr()->Modifier_SetScale(rScale, FALSE);
 }
 
 /**
@@ -527,7 +527,7 @@ void RPSysEffect::setDefaultParticleRotate(const nw4r::math::VEC3& rRotate) {
  */
 void RPSysEffect::setParticleRotate(const nw4r::math::VEC3& rRotate) {
     if (isValid()) {
-        mHandle.GetPtr()->Modifier_SetRotate(rRotate);
+        mHandle.GetPtr()->Modifier_SetRotate(rRotate, FALSE);
     }
 }
 

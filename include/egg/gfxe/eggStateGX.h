@@ -111,6 +111,10 @@ public:
         s_heightEfb = height;
     }
 
+    static void setModifyRatio(f32 modify) {
+        s_modifyRatio = modify;
+    }
+
 private:
     struct GXCache {
         u32 flags;        // at 0x0

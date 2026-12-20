@@ -33,15 +33,15 @@ void NandFileStream::Initialize_() {
     mFileInfo.stream = this;
 }
 
-NandFileStream::NandFileStream(const char* pPath, u32 mode) {
+NandFileStream::NandFileStream(const char* path, u32 openFlag) {
     Initialize_();
-    Open(pPath, mode);
+    Open(path, openFlag);
 }
 
-NandFileStream::NandFileStream(const NANDFileInfo* pInfo, u32 mode,
-                               bool enableClose) {
+NandFileStream::NandFileStream(const NANDFileInfo* openedFile, u32 openFlag,
+                               bool closeEnable) {
     Initialize_();
-    Open(pInfo, mode, enableClose);
+    Open(openedFile, openFlag, closeEnable);
 }
 
 NandFileStream::~NandFileStream() {
@@ -50,15 +50,15 @@ NandFileStream::~NandFileStream() {
     }
 }
 
-bool NandFileStream::Open(const char* pPath, u32 mode) {
+bool NandFileStream::Open(const char* path, u32 openFlag) {
     if (mCloseOnDestroyFlg) {
         Close();
     }
 
-    mCanRead = mode & NAND_ACCESS_READ;
-    mCanWrite = mode & NAND_ACCESS_WRITE;
+    mCanRead = openFlag & NAND_ACCESS_READ;
+    mCanWrite = openFlag & NAND_ACCESS_WRITE;
 
-    if (NANDOpen(pPath, &mFileInfo.nandInfo, mode) != NAND_RESULT_OK) {
+    if (NANDOpen(path, &mFileInfo.nandInfo, openFlag) != NAND_RESULT_OK) {
         return false;
     }
 
@@ -82,21 +82,21 @@ bool NandFileStream::Open(const char* pPath, u32 mode) {
     return true;
 }
 
-bool NandFileStream::Open(const NANDFileInfo* pInfo, u32 mode,
-                          bool enableClose) {
+bool NandFileStream::Open(const NANDFileInfo* openedFile, u32 openFlag,
+                          bool closeEnable) {
     if (mCloseOnDestroyFlg) {
         Close();
     }
 
-    mCanRead = mode & NAND_ACCESS_READ;
-    mCanWrite = mode & NAND_ACCESS_WRITE;
+    mCanRead = openFlag & NAND_ACCESS_READ;
+    mCanWrite = openFlag & NAND_ACCESS_WRITE;
 
-    mFileInfo.nandInfo = *pInfo;
+    mFileInfo.nandInfo = *openedFile;
 
     if (mCanRead) {
         u32 fileSize;
         if (NANDGetLength(&mFileInfo.nandInfo, &fileSize) != NAND_RESULT_OK) {
-            if (enableClose) {
+            if (closeEnable) {
                 NANDClose(&mFileInfo.nandInfo);
             }
             return false;
@@ -107,7 +107,7 @@ bool NandFileStream::Open(const NANDFileInfo* pInfo, u32 mode,
     mFilePosition.Seek(0, SEEK_ORIGIN_BEG);
 
     mCloseOnDestroyFlg = false;
-    mCloseEnableFlg = enableClose;
+    mCloseEnableFlg = closeEnable;
     mAvailable = true;
 
     return true;
@@ -120,10 +120,10 @@ void NandFileStream::Close() {
     }
 }
 
-s32 NandFileStream::Read(void* pDst, u32 size) {
+s32 NandFileStream::Read(void* buf, u32 length) {
     NANDSeek(&mFileInfo.nandInfo, mFilePosition.Tell(), NAND_SEEK_BEG);
 
-    s32 result = NANDRead(&mFileInfo.nandInfo, pDst, size);
+    s32 result = NANDRead(&mFileInfo.nandInfo, buf, length);
     if (result > 0) {
         mFilePosition.Skip(result);
     }

@@ -42,8 +42,8 @@ inline u32 RANDOM_INIT(u16 objectSeed, u16 keySeed, u16 keyIdx, u32 keyDiv) {
         u8 part[4];
     } result;
 
-    result.whole = objectSeed * 0x3F81F635 + keySeed * 0x30A74193 +
-                   keyIdx * 0x371097E7 + keyDiv * 0x7B929 + 0x4BF53;
+    result.whole = objectSeed * 0x3F81F635UL + keySeed * 0x30A74193UL +
+                   keyIdx * 0x371097E7UL + keyDiv * 0x7B929UL + 0x4BF53UL;
 
     result.part[2] ^= result.part[3];
     result.part[1] ^= result.part[2];

@@ -41,14 +41,14 @@ private:
      * @~japanese @brief エフェクト計算コールバックを管理するストラクト。
      */
     struct CallBack {
-        typedef void (*PrevEmissionFunc)(Emitter* pEmitter,
-                                         ParticleManager* pManager, int* pCount,
-                                         u32* pFlags,
-                                         f32 (*pParams)[NUM_PARAMS], u16* pLife,
-                                         f32* pLifeRnd, math::MTX34* pSpace);
+        typedef void (*PrevEmissionFunc)(Emitter* em, ParticleManager* pm,
+                                         int* count, u32* flags,
+                                         f32 (*params)[NUM_PARAMS],
+                                         u16* aPtclLife, f32* aPtclLifeRnd,
+                                         math::MTX34* space);
 
-        typedef void (*PtclCalcFunc)(ParticleManager* pManager, ut::List* pList,
-                                     Particle* pParticle);
+        typedef void (*PtclCalcFunc)(ParticleManager* pm, ut::List* utList,
+                                     Particle* head);
 
         PrevEmissionFunc mPrevEmission; // at 0x0
         PtclCalcFunc mPrevPtclCalc;     // at 0x4
@@ -92,11 +92,11 @@ public:
      */
     virtual void DestroyFunc(); // at 0xC
 
-    virtual bool Initialize(EffectSystem* pSystem, EmitterResource* pResource,
+    virtual bool Initialize(EffectSystem* manager, EmitterResource* eh,
                             u16 calcRemain); // at 0x10
-    virtual Emitter* CreateEmitter(ResEmitter res, u8 drawWeight,
-                                   u16 calcRemain) {
-        return CreateEmitter(res.ptr(), drawWeight, calcRemain);
+    virtual Emitter* CreateEmitter(ResEmitter eh, u8 drawWeight = 128,
+                                   u16 calcRemain = 0) {
+        return CreateEmitter(eh.ptr(), drawWeight, calcRemain);
     } // at 0x14
 
     /**
@@ -118,7 +118,8 @@ public:
 
     bool Closing(Emitter* target);
 
-    Emitter* CreateEmitter(EmitterResource* eh, u8 drawWeight, u16 calcRemain);
+    Emitter* CreateEmitter(EmitterResource* eh, u8 drawWeight = 128,
+                           u16 calcRemain = 0);
     u32 RetireEmitter(Emitter* target);
 
     /**
@@ -141,17 +142,34 @@ public:
     u16 GetNumEmitter() const;
     Emitter* GetEmitter(u16 idx);
 
-    u32 ForeachParticleManager(ForEachFunc pFunc, ForEachParam param,
-                               bool ignoreLifeStatus);
-    u32 ForeachEmitterFrom(ForEachFunc pFunc, ForEachParam param,
-                           bool ignoreLifeStatus, Emitter* pEmitter);
+    /**
+     * @~english @brief Traverses the lower-level ParticleManagers and calls the
+     * given function.
+     * @~japanese @brief
+     * 下位のParticleManagerをトラバースし、指定した関数を呼び出す。
+     *
+     * @~english @param foreachFunc Callback function
+     * @~japanese @param foreachFunc コールバック関数
+     * @~english @param param The second argument passed to foreachFunc
+     * @~japanese @param param foreachFuncに渡す第2引数
+     * @~english @param includeWait Whether LifeStatus includes Wait items
+     * @~japanese @param includeWait LifeStatusがWaitのものを含むかどうか
+     * @~english @return Total number of ParticleManagers that called
+     * foreachFunc
+     * @~japanese @return foreachFuncを呼び出したParticleManagerの総数
+     */
+    u32 ForeachParticleManager(ForEachFunc foreachFunc, ForEachParam param,
+                               bool includeWait);
+    u32 ForeachEmitterFrom(ForEachFunc foreachFunc, ForEachParam param,
+                           bool includeWait, Emitter* baseEmitter);
 
     void ParticleManagerAdd(ParticleManager* pm) {
         NW4R_POINTER_ASSERT(pm, 235);
         mDrawOrderFunc->Add(this, pm);
     }
-    void ParticleManagerRemove(ParticleManager* pManager) {
-        mDrawOrderFunc->Remove(this, pManager);
+    void ParticleManagerRemove(ParticleManager* pm) {
+        NW4R_POINTER_ASSERT(pm, 242);
+        mDrawOrderFunc->Remove(this, pm);
     }
 
     void Modifier_SetSimpleLightType(u8 type, bool ignoreLifeStatus = false) {
@@ -160,31 +178,29 @@ public:
             static_cast<u32>(type), ignoreLifeStatus);
     }
 
-    void Modifier_SetSimpleLightAmbient(const GXColor& rColor,
-                                        bool ignoreLifeStatus = false) {
+    void Modifier_SetSimpleLightAmbient(const GXColor& ambient,
+                                        bool includeWait) {
         ForeachParticleManager(
             ParticleManager::ModifierTravFunc_SetSimpleLightAmbient,
-            reinterpret_cast<u32>(&rColor), ignoreLifeStatus);
+            reinterpret_cast<u32>(&ambient), includeWait);
     }
 
     // @bug Surely meant to be a const reference...
-    void Modifier_SetScale(math::VEC2& rScale, bool ignoreLifeStatus = false) {
+    void Modifier_SetScale(math::VEC2& newScale, bool includeWait) {
         ForeachParticleManager(ParticleManager::ModifierTravFunc_SetScale,
-                               reinterpret_cast<u32>(&rScale),
-                               ignoreLifeStatus);
+                               reinterpret_cast<u32>(&newScale), includeWait);
     }
 
-    void Modifier_SetRotate(const math::VEC3& rRot,
-                            bool ignoreLifeStatus = false) {
+    void Modifier_SetRotate(const math::VEC3& newRotate, bool includeWait) {
         ForeachParticleManager(ParticleManager::ModifierTravFunc_SetRotate,
-                               reinterpret_cast<u32>(&rRot), ignoreLifeStatus);
+                               reinterpret_cast<u32>(&newRotate), includeWait);
     }
 
     bool GetFlagDisableCalc() const {
         return mFlags & FLAG_DISABLE_CALC;
     }
-    void SetFlagDisableCalc(bool disable) {
-        if (disable) {
+    void SetFlagDisableCalc(bool stat) {
+        if (stat) {
             mFlags |= FLAG_DISABLE_CALC;
         } else {
             mFlags &= ~FLAG_DISABLE_CALC;
@@ -194,8 +210,8 @@ public:
     bool GetFlagDisableDraw() const {
         return mFlags & FLAG_DISABLE_DRAW;
     }
-    void SetFlagDisableDraw(bool disable) {
-        if (disable) {
+    void SetFlagDisableDraw(bool stat) {
+        if (stat) {
             mFlags |= FLAG_DISABLE_DRAW;
         } else {
             mFlags &= ~FLAG_DISABLE_DRAW;
@@ -205,8 +221,8 @@ public:
     bool GetFlagExistCalcRemain() const {
         return mFlags & FLAG_EXIST_CALC_REMAIN;
     }
-    void SetFlagExistCalcRemain(bool exist) {
-        if (exist) {
+    void SetFlagExistCalcRemain(bool stat) {
+        if (stat) {
             mFlags |= FLAG_EXIST_CALC_REMAIN;
         } else {
             mFlags &= ~FLAG_EXIST_CALC_REMAIN;
@@ -230,8 +246,8 @@ public:
         return &mVelocity;
     }
 
-    void SetVelocity(const nw4r::math::VEC3& rVelocity) {
-        mVelocity = rVelocity;
+    void SetVelocity(const nw4r::math::VEC3& vec) {
+        mVelocity = vec;
     }
 };
 
